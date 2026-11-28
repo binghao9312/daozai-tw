@@ -94,16 +94,16 @@ fn setup_data() -> (PathBuf, PathBuf) {
         files.join(name)
     };
     let shelf = [
-        mk("产品方案.pdf", 2_431_000),
-        mk("设计稿 v3.png", 1_284_000),
-        mk("周报.docx", 48_200),
+        mk("產品方案.pdf", 2_431_000),
+        mk("設計稿 v3.png", 1_284_000),
+        mk("週報.docx", 48_200),
         files.join("素材"),
     ];
-    let drag = mk("会议纪要.md", 6_300);
+    let drag = mk("會議紀要.md", 6_300);
     let body: String = shelf.iter().map(|p| format!("{}\n", p.display())).collect();
     std::fs::write(data.join("shelf.txt"), body).unwrap();
     std::fs::write(data.join("settings.txt"), "pet=1\nminimal=0\n").unwrap();
-    std::fs::write(data.join("todo.txt"), "o|-|回复设计评审意见\nx|2026-10-28|整理上周数据\n").unwrap();
+    std::fs::write(data.join("todo.txt"), "o|-|回覆設計評審意見\nx|2026-10-28|整理上週資料\n").unwrap();
     std::fs::write(data.join("water.txt"), "bottle=2000\ngoal=2000\nstart=2026-10-28\n").unwrap();
     let mut hours = [0u32; 24];
     hours[9] = 250;
@@ -174,11 +174,11 @@ fn script(drag: PathBuf) -> Vec<Act> {
         Wait(0.2),
         Click, // 加一个
         Wait(0.5),
-        Type("写"),
+        Type("寫"),
         Wait(0.12),
         Type("周"),
         Wait(0.12),
-        Type("报"),
+        Type("報"),
         Wait(0.5),
         Enter,
         Wait(0.9),
@@ -299,10 +299,10 @@ fn main() {
     let ctx = egui::Context::default();
     let mut app = App::new(&ctx, Options { fetch_lyrics: false, pet_idle: 4.0 });
 
-    let title = "晚风与海";
-    let artist = "示例乐队";
+    let title = "晚風與海";
+    let artist = "示例樂隊";
     let dur = 214.0;
-    let lrc = "[00:58.00]把今天折成纸船\n[01:03.50]放进晚风里慢慢走\n[01:08.80]海面亮起一盏灯\n[01:13.60]像谁在远处等候\n[01:19.00]我们不必急着靠岸\n[01:24.40]月光会替我回头\n[01:30.00]把心事交给潮汐\n[01:35.50]明天也会温柔\n[01:41.00]晚风吹过 你的名字\n[01:46.50]轻轻落在 海的尽头\n[01:52.00]每一朵浪花 都在说\n[01:57.50]别害怕 慢慢走\n[02:03.00]我们不必急着靠岸\n[02:08.40]月光会替我回头\n[02:14.00]风停在你的窗口\n[02:19.60]灯火一盏一盏亮透\n[02:25.20]我们沿着海岸线\n[02:30.80]把夏天慢慢走旧\n[02:36.40]晚风吹过 你的名字\n[02:42.00]轻轻落在 海的尽头\n[02:47.60]每一朵浪花 都在说\n[02:53.20]别害怕 慢慢走\n[03:00.00]（间奏）\n[03:20.00]把今天折成纸船\n";
+    let lrc = "[00:58.00]把今天折成紙船\n[01:03.50]放進晚風裡慢慢走\n[01:08.80]海面亮起一盞燈\n[01:13.60]像誰在遠處等候\n[01:19.00]我們不必急著靠岸\n[01:24.40]月光會替我回頭\n[01:30.00]把心事交給潮汐\n[01:35.50]明天也會溫柔\n[01:41.00]晚風吹過 你的名字\n[01:46.50]輕輕落在 海的盡頭\n[01:52.00]每一朵浪花 都在說\n[01:57.50]別害怕 慢慢走\n[02:03.00]我們不必急著靠岸\n[02:08.40]月光會替我回頭\n[02:14.00]風停在你的視窗\n[02:19.60]燈火一盞一盞亮透\n[02:25.20]我們沿著海岸線\n[02:30.80]把夏天慢慢走舊\n[02:36.40]晚風吹過 你的名字\n[02:42.00]輕輕落在 海的盡頭\n[02:47.60]每一朵浪花 都在說\n[02:53.20]別害怕 慢慢走\n[03:00.00]（間奏）\n[03:20.00]把今天折成紙船\n";
     app.set_lyrics(title, artist, dur, lyrics::parse_lrc(lrc));
     let mut media = Media {
         np: NowPlaying { title: title.into(), artist: artist.into(), playing: false, position: 63.0, duration: dur, ..Default::default() },
@@ -444,7 +444,7 @@ fn main() {
             t,
             clock: format!("{:02}:{:02}", total / 3600, total / 60 % 60),
             today: "2026-10-28".into(),
-            date: "10月28日 周三".into(),
+            date: "10月28日 週三".into(),
             battery: Some(76),
             charging: true,
             network: None,
@@ -544,7 +544,7 @@ fn main() {
     drop(pipe);
     let _ = ff.wait();
     let _ = std::fs::remove_dir_all(root);
-    eprintln!("{frame_no} 帧 → {out_path}");
+    eprintln!("{frame_no} 幀 → {out_path}");
 }
 
 /// 将实际渲染的六个页面、休息状态与提醒导出，供回归检查。
@@ -562,17 +562,17 @@ fn gallery() {
             let t=frame as f64/60.0;
             if scene<5 {app.show_page(scene);} if (11..14).contains(&scene){app.open_settings_category(scene-10);}
             if scene==9 && frame==0 {app.alert("喝水时间到了","休息一下，喝 250 ml 水吧",2,false);}
-            if scene==14 && frame==0 {app.alert("专注计时","该休息了",1,false);}
-            if scene==15 && frame==0 {app.alert("系统音量","音量 67%",5,false);}
+            if scene==14 && frame==0 {app.alert("專注計時","該休息了",1,false);}
+            if scene==15 && frame==0 {app.alert("系統音量","音量 67%",5,false);}
             if scene==16 {app.settings.minimal=true;}
-            if scene==17 && frame==0 {app.receive_notification("聊天应用".into(),"whatsapp.preview".into(),"你好，下午见".into());}
+            if scene==17 && frame==0 {app.receive_notification("聊天應用".into(),"whatsapp.preview".into(),"你好，下午見".into());}
             if scene==18 && frame>0 {app.show_sit_view(42.0);}
-            if scene==19 && frame==0 {app.alert(daozai::app::SIT_TITLE,"已连续坐了 60 分钟",2,false);}
+            if scene==19 && frame==0 {app.alert(daozai::app::SIT_TITLE,"已連續坐了 60 分鐘",2,false);}
             if scene==20 && frame==1 {app.show_sit_view(42.0);app.open_settings_category(1);}
             if scene==21 && frame>0 {app.show_sit_view(65.0);}
             if scene==22 && frame==1 {app.open_settings_category(1);app.show_health_time();}
             let idle=if scene==7{60.0}else if scene==8{200.0}else{0.0};
-            let env=Env{t,clock:"10:28:00".into(),today:"2026-10-28".into(),date:"10月28日 周三".into(),battery:Some(76),charging:true,cursor:if scene<6{Some(Pos2::new(320.0,60.0))}else{None},idle_seconds:Some(idle),recording:true,..Default::default()};
+            let env=Env{t,clock:"10:28:00".into(),today:"2026-10-28".into(),date:"10月28日 週三".into(),battery:Some(76),charging:true,cursor:if scene<6{Some(Pos2::new(320.0,60.0))}else{None},idle_seconds:Some(idle),recording:true,..Default::default()};
             let raw=egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,Vec2::new(640.0,190.0))),time:Some(t),viewports:std::iter::once((egui::ViewportId::ROOT,egui::ViewportInfo{native_pixels_per_point:Some(2.0),..Default::default()})).collect(),..Default::default()};
             let output=ctx.run(raw,|ctx|{egui::CentralPanel::default().frame(egui::Frame::new().fill(Color32::from_rgb(23,28,45))).show(ctx,|ui|{let win=ui.max_rect();app.frame(ui,win,&env);});});
             ras.update_textures(&output.textures_delta);

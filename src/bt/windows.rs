@@ -253,7 +253,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore="按需读取本机已连接设备，等待两个来源返回"]
+    #[ignore="按需讀取本機已連線裝置，等待兩個來源返回"]
     fn bluetooth_live_sources(){
         let service=crate::bt::spawn();let start=std::time::Instant::now();let mut snapshots=0;
         while start.elapsed()<std::time::Duration::from_secs(20){
@@ -265,6 +265,6 @@ mod tests {
                 }
             }
         }
-        assert!(snapshots>0,"Windows 设备枚举应返回完整快照");
+        assert!(snapshots>0,"Windows 裝置列舉應返回完整快照");
     }
 }

@@ -169,7 +169,7 @@ impl StatusCountdown {
 impl CountdownFormat {
     pub(crate) fn value(self, left: i64, done_label: Option<&str>) -> String {
         if left <= 0 {
-            return done_label.unwrap_or("已结束").into();
+            return done_label.unwrap_or("已結束").into();
         }
         match self {
             CountdownFormat::DayMinute => {

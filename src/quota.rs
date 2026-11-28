@@ -47,8 +47,8 @@ impl Provider {
     fn parse(s: &str) -> Option<Self> {
         if s.eq_ignore_ascii_case("grokbot"){return Some(Self::GrokBot);}
         if s.eq_ignore_ascii_case("doubao"){return Some(Self::Doubao);}
-        if s=="通用余额"{return Some(Self::RelayGeneral);}
-        if s=="自定义查询"{return Some(Self::RelayCustom);}
+        if s=="通用餘額"{return Some(Self::RelayGeneral);}
+        if s=="自定義查詢"{return Some(Self::RelayCustom);}
         Self::ALL.into_iter().find(|p|p.name().eq_ignore_ascii_case(s))
     }
 }

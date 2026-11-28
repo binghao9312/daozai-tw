@@ -1,4 +1,4 @@
-"""从仓库根目录运行。依赖 Python 3、psutil；结果写入指定的新目录。"""
+"""從倉庫根目錄執行。依賴 Python 3、psutil；結果寫入指定的新目錄。"""
 import argparse
 from datetime import date, timedelta
 import ctypes
@@ -34,7 +34,7 @@ def compile_wasm(source, destination):
                     str(source), "-o", str(destination)], check=True)
 
 def measure_without_window(prefix, report, environment):
-    """单独测量每秒取数、调用插件和存储比较的进程开销。"""
+    """單獨測量每秒取數、呼叫外掛和儲存比較的程序開銷。"""
     with subprocess.Popen([*prefix, "steady", str(report)], env=environment) as child:
         process = psutil.Process(child.pid)
         time.sleep(2)
@@ -47,7 +47,7 @@ def measure_without_window(prefix, report, environment):
         cpu_ms = (sum(process.cpu_times()[:2]) - cpu_start) * 1000
         duration = time.perf_counter() - started
         if child.wait(timeout=12) != 0 or json.loads(report.read_text("utf8"))["refresh"] != 35:
-            raise RuntimeError("无窗口刷新未完成")
+            raise RuntimeError("無視窗重新整理未完成")
         return {"cpu_ms": cpu_ms, "sample_s": duration, "rss_bytes_median": statistics.median(rss)}
 
 for kind in ["js", "wasm"]:
@@ -73,7 +73,7 @@ for kind in ["js", "wasm"]:
     image = out / (kind + ".png")
     subprocess.run([*prefix, "screenshot", str(image)], env=env, timeout=40, check=True)
     assert image.is_file(), image
-    # 复制件上改一行业务表达式；从保存起计时，包含启动进程及生成第一张可见画面。
+    # 複製件上改一行業務表示式；從儲存起計時，包含啟動程序及生成第一張可見畫面。
     ext = "js" if kind == "js" else "rs"
     source = fixtures / ("countdown." + ext)
     original = source.read_bytes()
@@ -95,14 +95,14 @@ for kind in ["js", "wasm"]:
         shutil.copyfile(repo/"spike/plugins/countdown.wasm",fixtures/"countdown.wasm")
 
     if kind == "js":
-        # 除了捕获抛错，再确认文件模块入口本身不存在。
+        # 除了捕獲拋錯，再確認檔案模組入口本身不存在。
         check = b"if (fault(5) !== -1 || typeof fetch !== 'undefined') throw Error('unexpected host API');"
         source.write_bytes(original + b"\n" + check)
         run("once", "host-api")
         metrics["unavailable_globals"] = ["require", "std", "os", "fetch"]
         source.write_bytes(original)
 
-    # 用同一宿主把现有数字控件的上下限迁入两种运行环境。
+    # 用同一宿主把現有數字控制元件的上下限遷入兩種執行環境。
     migration=repo/"spike/migration"/("interval."+ext)
     if kind=="js":
         shutil.copyfile(migration,source)
@@ -111,7 +111,7 @@ for kind in ["js", "wasm"]:
     limits=[]
     for value in [4,45,181]:
         target_date=(date.today()+timedelta(days=value)).isoformat()
-        received=run("once","interval-"+str(value),"提醒间隔",target_date)["days"]
+        received=run("once","interval-"+str(value),"提醒間隔",target_date)["days"]
         assert received == max(5,min(180,value))
         limits.append(received)
     metrics["migration_values"]=limits
@@ -124,7 +124,7 @@ for kind in ["js", "wasm"]:
         start = time.perf_counter()
         cpu = sum(p.cpu_times()[:2])
         samples = []
-        # 进程时间分辨率可能大于整段 CPU 增量，另取 Windows 硬件周期计数。
+        # 程序時間解析度可能大於整段 CPU 增量，另取 Windows 硬體週期計數。
         kernel = ctypes.WinDLL("kernel32",use_last_error=True)
         def cycles():
             value=ctypes.c_ulonglong()
@@ -140,7 +140,7 @@ for kind in ["js", "wasm"]:
         metrics["sample_s"]=time.perf_counter()-start
         metrics["rss_bytes_median"]=statistics.median(samples)
         metrics["rss_bytes_peak"]=max(samples)
-        # 只关闭本次采样创建的窗口，通过进程 ID 匹配。
+        # 只關閉本次取樣建立的視窗，透過程序 ID 匹配。
         user = ctypes.WinDLL("user32", use_last_error=True)
         callback_type = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
         def close_owned_window(hwnd, unused):

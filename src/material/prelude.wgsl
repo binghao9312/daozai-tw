@@ -49,7 +49,7 @@ fn daozai_body_sdf(p : vec2<f32>, inset : f32, minimum : f32) -> f32 {
     var local = p - frame.body.xy - frame.body.zw * 0.5;
     let radius = max(min(frame.shape.x - inset, min(half_size.x, half_size.y)), 0.0);
     if (frame.notch.z > 0.5) {
-        // 侧边刘海先按 shape::EdgeMap 的逆变换换成贴顶轮廓。
+        // 側邊劉海先按 shape::EdgeMap 的逆變換換成貼頂輪廓。
         if (frame.count.y == 1u) {
             local = local.yx;
             half_size = half_size.yx;
@@ -60,7 +60,7 @@ fn daozai_body_sdf(p : vec2<f32>, inset : f32, minimum : f32) -> f32 {
             local.y = -local.y;
         }
         if (inset == 0.0) {
-            // 按宿主 shape::sections 的逻辑点限幅，保证展开过程中的肩部位置一致。
+            // 按宿主 shape::sections 的邏輯點限幅，保證展開過程中的肩部位置一致。
             let fh = max(min(frame.notch.y, half_size.y), 0.5 * frame.env.z);
             return daozai_notch_sdf(local, half_size, radius, frame.notch.x, max(fh, 0.0001));
         }
@@ -101,7 +101,7 @@ override daozai_srgb_target : bool = false;
 fn daozai_fs(i : DaozaiVertexOut) -> @location(0) vec4<f32> {
     let color = material(MaterialIn(i.uv * frame.capture.zw, i.uv));
     if (daozai_srgb_target) {
-        // egui 的非 sRGB 目标直接接收 gamma 编码的颜色，sRGB 目标在写入时自行编码。
+        // egui 的非 sRGB 目標直接接收 gamma 編碼的顏色，sRGB 目標在寫入時自行編碼。
         let rgb = max(color.rgb, vec3<f32>(0.0));
         let linear = select(pow((rgb + 0.055) / 1.055, vec3<f32>(2.4)), rgb / 12.92, rgb < vec3<f32>(0.04045));
         return vec4<f32>(linear, color.a);

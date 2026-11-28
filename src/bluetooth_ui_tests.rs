@@ -2,17 +2,17 @@ use super::*;
 use crate::{bt::{Device,DeviceKind,BatteryReading,BatterySource},app::BLUETOOTH_PAGE};
 
 fn fixture()->Vec<Device> {
-    [("耳机",DeviceKind::Headphones,Some(82)),("MX Master 3S",DeviceKind::Mouse,Some(18)),("MX Keys Mini",DeviceKind::Keyboard,Some(64)),("桌面音箱",DeviceKind::Speaker,None)].into_iter().enumerate().map(|(i,(name,kind,battery))|Device{
+    [("耳機",DeviceKind::Headphones,Some(82)),("MX Master 3S",DeviceKind::Mouse,Some(18)),("MX Keys Mini",DeviceKind::Keyboard,Some(64)),("桌面音箱",DeviceKind::Speaker,None)].into_iter().enumerate().map(|(i,(name,kind,battery))|Device{
         id:format!("device-{i}"),name:name.into(),kind,battery,reading:battery.map(|percent|BatteryReading::new(percent,BatterySource::Gatt,std::time::Instant::now(),None)),..Default::default()
     }).collect()
 }
 fn receiver_fixture()->Device {
-    Device{id:"usb:test".into(),name:"罗技 Bolt 接收器".into(),kind:DeviceKind::Receiver24G,..Default::default()}
+    Device{id:"usb:test".into(),name:"羅技 Bolt 接收器".into(),kind:DeviceKind::Receiver24G,..Default::default()}
 }
 
 fn powered_receiver_fixture()->Device {
     Device{
-        name:"VXE R1 系列无线接收器".into(),
+        name:"VXE R1 系列無線接收器".into(),
         battery:Some(72),
         reading:Some(BatteryReading::new(72,BatterySource::UsbReceiver,std::time::Instant::now(),Some(true))),
         ..receiver_fixture()
@@ -31,7 +31,7 @@ fn wireless_custom_resident_persists_from_detail_toggle(){
     assert_eq!(h.app.wireless_resident().iter().map(|d|d.id.as_str()).collect::<Vec<_>>(),["device-1","device-2"]);
     let tile=h.ctx.read_response(egui::Id::new(("card",true,("wireless-device","device-0")))).unwrap();
     h.click(tile.rect.center());h.frame(vec![]);
-    let pin=h.ctx.read_response(egui::Id::new(("card",true,("wireless-pin","device-0")))).expect("详情应提供常驻显示开关");
+    let pin=h.ctx.read_response(egui::Id::new(("card",true,("wireless-pin","device-0")))).expect("詳情應提供常駐顯示開關");
     h.click(pin.rect.center());
     assert_eq!(h.app.wireless_focus.as_deref(),Some("device-0"));
     assert!(h.app.settings.bluetooth_resident_custom);
@@ -91,17 +91,17 @@ fn wireless_history_does_not_suppress_disconnect_notifications(){
 #[test]
 fn wireless_rings_show_unknown_compact_and_paging(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();h.bt=fixture();h.app.settings.bluetooth_notifications=false;
-    for i in 4..6 {let mut d=h.bt[1].clone();d.id=format!("device-{i}");d.name=format!("第 {i} 台");h.bt.push(d);}
+    for i in 4..6 {let mut d=h.bt[1].clone();d.id=format!("device-{i}");d.name=format!("第 {i} 臺");h.bt.push(d);}
     open_page(&mut h);
-    let t=texts(&h);assert!(t.iter().any(|s|s=="···"),"未上报电量用小点占位");assert!(!t.iter().any(|s|s.contains(" / ")),"6 台以内一页放下");
+    let t=texts(&h);assert!(t.iter().any(|s|s=="···"),"未上報電量用小點佔位");assert!(!t.iter().any(|s|s.contains(" / ")),"6 臺以內一頁放下");
     let boxes:Vec<_>=(0..6).map(|i|h.ctx.read_response(egui::Id::new(("card",true,("wireless-device",format!("device-{i}"))))).unwrap().rect).collect();
-    assert!(boxes.windows(2).all(|p|(p[0].top()-p[1].top()).abs()<0.1&&p[0].right()<=p[1].left()+0.1),"紧凑排法仍在同一行且不重叠");
+    assert!(boxes.windows(2).all(|p|(p[0].top()-p[1].top()).abs()<0.1&&p[0].right()<=p[1].left()+0.1),"緊湊排法仍在同一行且不重疊");
     for id in ["nav-l","nav-r"] {
         let arrow=h.ctx.read_response(egui::Id::new(("card",true,id))).unwrap().interact_rect;
-        assert!(boxes.iter().all(|tile|!tile.intersect(arrow).is_positive()),"无线设备的点击区域不能盖住翻页箭头");
+        assert!(boxes.iter().all(|tile|!tile.intersect(arrow).is_positive()),"無線裝置的點選區域不能蓋住翻頁箭頭");
     }
     let mut d=h.bt[1].clone();d.id="device-6".into();h.bt.push(d);h.frame(vec![]);h.frame(vec![]);
-    assert!(texts(&h).iter().any(|s|s=="1 / 2"),"7 台以上每页 4 台");
+    assert!(texts(&h).iter().any(|s|s=="1 / 2"),"7 臺以上每頁 4 臺");
     h.click(H::local(348.0,175.0));assert_eq!(h.app.wireless_offset,1);
     h.bt.truncate(2);h.frame(vec![]);assert_eq!(h.app.wireless_offset,0);
 }
@@ -123,11 +123,11 @@ fn wireless_detail_explains_which_battery_data_is_missing() {
     h.bt[0].battery=None;
     h.bt[0].reading=None;
     h.frame(vec![]);
-    assert!(texts(&h).iter().any(|s|s=="正在讀取電量"),"刚连上、还没读到电量时显示正在读取");
+    assert!(texts(&h).iter().any(|s|s=="正在讀取電量"),"剛連上、還沒讀到電量時顯示正在讀取");
     assert!(!texts(&h).iter().any(|s|s=="充電狀態未知"));
     // 超过读取宽限期仍没有电量：按已连接显示，不再是灰色的“正在读取”。
     h.t+=10.0;h.frame(vec![]);
-    assert!(texts(&h).iter().any(|s|s=="正在讀取電量"),"15 秒内仍按正在读取显示");
+    assert!(texts(&h).iter().any(|s|s=="正在讀取電量"),"15 秒內仍按正在讀取顯示");
     h.t+=6.0;h.frame(vec![]);
     let t=texts(&h);
     assert!(t.iter().any(|s|s=="已連線")&&t.iter().any(|s|s=="裝置沒有提供電量"));
@@ -144,7 +144,7 @@ fn wireless_receiver_shows_presence_and_stays_out_of_resident_controls() {
     h.receivers=vec![receiver_fixture()];
     open_page(&mut h);
     let t=texts(&h);
-    assert!(t.iter().any(|s|s=="已連線")&&t.iter().any(|s|s=="2.4G"),"接收器一插上就是已连接，并带 2.4G 角标");
+    assert!(t.iter().any(|s|s=="已連線")&&t.iter().any(|s|s=="2.4G"),"接收器一插上就是已連線，並帶 2.4G 角標");
     assert!(!t.iter().any(|s|s=="···"));
     assert_eq!(h.app.wireless_resident().iter().map(|d|d.id.as_str()).collect::<Vec<_>>(),["device-0"]);
 
@@ -153,7 +153,7 @@ fn wireless_receiver_shows_presence_and_stays_out_of_resident_controls() {
     h.frame(vec![]);
     assert_eq!(h.app.wireless_focus.as_deref(),Some("usb:test"));
     let labels=texts(&h);
-    for label in ["罗技 Bolt 接收器","已連線","2.4G","2.4G 接收器 · 電量未知"] {
+    for label in ["羅技 Bolt 接收器","已連線","2.4G","2.4G 接收器 · 電量未知"] {
         assert!(labels.iter().any(|s|s==label),"缺少 {label}");
     }
     assert!(!labels.iter().any(|s|matches!(s.as_str(),"常駐顯示"|"充電狀態未知"|"正在讀取電量")));
@@ -164,7 +164,7 @@ fn wireless_receiver_shows_presence_and_stays_out_of_resident_controls() {
     });
     h.shapes=out.shapes;
     let settings_labels=texts(&h);
-    assert!(settings_labels.iter().any(|s|s.contains("耳机 · 82%")));
+    assert!(settings_labels.iter().any(|s|s.contains("耳機 · 82%")));
     assert!(!settings_labels.iter().any(|s|s.contains("Bolt")));
 
     h.receivers.clear();
@@ -199,7 +199,7 @@ fn wireless_page_tracks_receiver_extensions_without_losing_bluetooth_or_builtin_
     let mut h=H::new();
     let bluetooth=fixture().remove(0);
     let builtin=receiver_fixture();
-    let extension=Device{id:"usb:extension".into(),name:"扩展接收器".into(),..builtin.clone()};
+    let extension=Device{id:"usb:extension".into(),name:"擴充套件接收器".into(),..builtin.clone()};
     h.bt=vec![bluetooth.clone()];
     h.receivers=vec![builtin.clone()];
     open_page(&mut h);
@@ -238,7 +238,7 @@ fn wireless_detail_marks_charging_with_text_only_when_fresh(){
     assert!(texts(&h).iter().any(|s|s=="讀數已保持 4 分鐘"));
     assert_eq!(crate::bluetooth_ui::color(&h.bt[2],None),crate::bluetooth_ui::level_color(64));
     h.bt[2].reading.as_mut().unwrap().observed-=std::time::Duration::from_secs(181);h.frame(vec![]);
-    assert!(!texts(&h).iter().any(|s|s=="充電中"),"过期读数不能继续显示充电状态");
+    assert!(!texts(&h).iter().any(|s|s=="充電中"),"過期讀數不能繼續顯示充電狀態");
 }
 
 #[test]
@@ -249,11 +249,11 @@ fn wireless_rings_stay_centered_with_two_to_four_devices(){
         open_page(&mut h);
         let boxes:Vec<_>=(0..count).map(|i|h.ctx.read_response(egui::Id::new(("card",true,("wireless-device",format!("device-{i}"))))).unwrap().rect).collect();
         let center=(boxes.first().unwrap().left()+boxes.last().unwrap().right())/2.0;
-        assert!((center-H::local(PW/2.0,0.0).x).abs()<0.5,"{count} 台设备应整组居中");
+        assert!((center-H::local(PW/2.0,0.0).x).abs()<0.5,"{count} 臺裝置應整組居中");
     }
     let mut h=H::new();h.bt=fixture();h.bt.truncate(1);h.app.settings.bluetooth_notifications=false;open_page(&mut h);
-    assert!(h.ctx.read_response(egui::Id::new(("card",true,("wireless-pin","device-0")))).is_some(),"只有一台时直接显示详情");
-    assert!(h.ctx.read_response(egui::Id::new(("card",true,"wireless-back"))).is_none(),"单台详情不需要返回");
+    assert!(h.ctx.read_response(egui::Id::new(("card",true,("wireless-pin","device-0")))).is_some(),"只有一臺時直接顯示詳情");
+    assert!(h.ctx.read_response(egui::Id::new(("card",true,"wireless-back"))).is_none(),"單臺詳情不需要返回");
 }
 
 #[test]
@@ -274,7 +274,7 @@ fn wireless_device_opens_and_returns_inside_island(){
         h.click(tile.rect.center());
         assert_eq!(h.app.wireless_focus.as_deref(),Some("device-1"));
         h.click(point);
-        assert!(h.app.wireless_focus.is_none(),"再点详情中的电量环或读数应返回列表");
+        assert!(h.app.wireless_focus.is_none(),"再點詳情中的電量環或讀數應返回列表");
         assert_eq!(h.app.page(),BLUETOOTH_PAGE);
     }
 }
@@ -285,7 +285,7 @@ fn ring_only_resident_shows_numbers_for_low_or_charging(){
     h.app.settings.bluetooth_resident_custom=true;h.app.settings.bluetooth_pinned=vec!["device-0".into(),"device-1".into()];
     h.app.settings.bluetooth_resident_style=1;set_level(&mut h.bt[1],15);
     h.frame(vec![]);
-    let t=texts(&h);assert!(t.iter().any(|s|s=="15%"),"偏低的设备显示数字");assert!(!t.iter().any(|s|s=="82%"),"电量充足的只显示环");
+    let t=texts(&h);assert!(t.iter().any(|s|s=="15%"),"偏低的裝置顯示數字");assert!(!t.iter().any(|s|s=="82%"),"電量充足的只顯示環");
     let narrow=h.app.wireless_bar_width();
     h.app.settings.bluetooth_resident_style=0;h.frame(vec![]);
     assert!(texts(&h).iter().any(|s|s=="82%"));assert!(h.app.wireless_bar_width()>narrow);
@@ -299,16 +299,16 @@ fn battery_events_notify_once_and_respect_setting(){
     let sent=|h:&H,body:&str|h.app.history.iter().filter(|a|a.body==body).count();
     set_level(&mut h.bt[1],21);h.frame(vec![]);
     set_level(&mut h.bt[1],19);h.t+=1.0;h.frame(vec![]);
-    assert_eq!(sent(&h,"MX Master 3S · 電量偏低 · 19%"),1,"跌入偏低时提示");
+    assert_eq!(sent(&h,"MX Master 3S · 電量偏低 · 19%"),1,"跌入偏低時提示");
     assert!(h.app.wireless_fx.get("device-1").is_some_and(|fx|fx.nudge.is_some()&&fx.morph.is_some_and(|m|m.0==21)));
     set_level(&mut h.bt[1],21);h.t+=3.0;h.frame(vec![]);
     set_level(&mut h.bt[1],19);h.t+=3.0;h.frame(vec![]);
-    assert_eq!(sent(&h,"MX Master 3S · 電量偏低 · 19%"),1,"10 分钟内不重复提示");
+    assert_eq!(sent(&h,"MX Master 3S · 電量偏低 · 19%"),1,"10 分鐘內不重複提示");
     h.bt[2].reading.as_mut().unwrap().charging=Some(true);h.t+=1.0;h.frame(vec![]);
     assert_eq!(sent(&h,"MX Keys Mini · 開始充電 · 64%"),1);
     h.app.settings.bluetooth_battery_notifications=false;
     h.bt[0].reading.as_mut().unwrap().charging=Some(true);h.t+=1.0;h.frame(vec![]);
-    assert_eq!(sent(&h,"耳机 · 開始充電 · 82%"),0,"关闭电量提示后不再提示");
+    assert_eq!(sent(&h,"耳機 · 開始充電 · 82%"),0,"關閉電量提示後不再提示");
 }
 
 #[test]
@@ -332,7 +332,7 @@ fn wireless_native_preview(){
         let height=if resident{50}else{210};
         let mut raster=crate::preview_raster::Raster::new(640,height);
         for frame in 0..65 {
-            let env=crate::app::Env{t:frame as f64/60.0,clock:"10:24:00".into(),date:"11月18日 周三".into(),bt:h.bt.clone(),bt_ready:true,receivers:h.receivers.clone(),cursor:if resident{None}else{Some(H::local(200.0,100.0))},..Default::default()};
+            let env=crate::app::Env{t:frame as f64/60.0,clock:"10:24:00".into(),date:"11月18日 週三".into(),bt:h.bt.clone(),bt_ready:true,receivers:h.receivers.clone(),cursor:if resident{None}else{Some(H::local(200.0,100.0))},..Default::default()};
             let out=h.ctx.run(egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,egui::vec2(640.0,height as f32))),..Default::default()},|ctx|{egui::CentralPanel::default().frame(egui::Frame::new()).show(ctx,|ui|{h.app.frame(ui,Rect::from_min_size(Pos2::ZERO,egui::vec2(WIN_W,WIN_H)),&env);});});
             raster.update_textures(&out.textures_delta);
             if frame==64 {raster.buf.fill([0.15,0.17,0.21,1.0]);raster.draw(&h.ctx.tessellate(out.shapes,1.0),1.0);}
@@ -441,8 +441,8 @@ fn wireless_settings_controls_are_in_their_own_page() {
     let output=wireless_settings_capture(&mut h,560.0);
     let mut raster=crate::preview_raster::Raster::new(690,560);
     for (tab,name,visible,hidden) in [
-        (10,"wireless-page-management",vec!["無線裝置電量"],vec!["常駐樣式","常駐裝置","電量提醒","安装兼容包…"]),
-        (crate::extras::SETTINGS_TAB_WIRELESS,"wireless-settings",vec!["島上常駐","常駐樣式","常駐裝置","電量提醒"],vec!["藍芽裝置連線","设备兼容","反馈设备适配","本地插件"]),
+        (10,"wireless-page-management",vec!["無線裝置電量"],vec!["常駐樣式","常駐裝置","電量提醒","安裝相容包…"]),
+        (crate::extras::SETTINGS_TAB_WIRELESS,"wireless-settings",vec!["島上常駐","常駐樣式","常駐裝置","電量提醒"],vec!["藍芽裝置連線","裝置相容","反饋裝置適配","本地插件"]),
         (6,"wireless-notifications",vec!["藍芽裝置連線"],vec!["無線裝置電量","電量提醒"]),
     ] {
         h.app.settings_tab=tab;
@@ -454,7 +454,7 @@ fn wireless_settings_controls_are_in_their_own_page() {
         }
         let labels=texts(&h);
         for label in visible {assert!(labels.iter().any(|s|s==label),"缺少 {label}");}
-        for label in hidden {assert!(!labels.iter().any(|s|s==label),"意外显示 {label}");}
+        for label in hidden {assert!(!labels.iter().any(|s|s==label),"意外顯示 {label}");}
         if let Some(dest)=std::env::var_os("DAOZAI_BLUETOOTH_PREVIEW_DIR") {
             let dest=std::path::PathBuf::from(dest);
             std::fs::create_dir_all(&dest).unwrap();
@@ -513,15 +513,15 @@ fn wireless_compat_settings_follow_install_and_switch() {
         for _ in 0..3 {frame(h,tab);}
         let labels=texts(h);
         let expected=version.is_some();
-        for label in ["设备兼容","启用兼容包","反馈设备适配"] {
-            assert_eq!(labels.iter().any(|s|s==label),expected,"设置页 {tab} 的 {label}");
+        for label in ["裝置相容","啟用相容包","反饋裝置適配"] {
+            assert_eq!(labels.iter().any(|s|s==label),expected,"設定頁 {tab} 的 {label}");
         }
-        assert_eq!(labels.iter().find(|s|s.starts_with("无线设备兼容包 v")).map(String::as_str),
-            version,"设置页 {tab} 显示的兼容包版本");
-        assert_eq!(labels.iter().any(|s|s.starts_with("兼容接收器")),expected,"设置页 {tab} 的名单入口");
-        assert!(!labels.iter().any(|s|matches!(s.as_str(),"本地插件"|"安装兼容包…"|"卸载")));
+        assert_eq!(labels.iter().find(|s|s.starts_with("無線裝置相容包 v")).map(String::as_str),
+            version,"設定頁 {tab} 顯示的相容包版本");
+        assert_eq!(labels.iter().any(|s|s.starts_with("兼容接收器")),expected,"設定頁 {tab} 的名單入口");
+        assert!(!labels.iter().any(|s|matches!(s.as_str(),"本地插件"|"安裝相容包…"|"解除安裝")));
         let title=h.shapes.iter().find_map(|shape|match &shape.shape {
-            egui::Shape::Text(text) if text.galley.text()=="启用兼容包"=>Some(text.visual_bounding_rect()),
+            egui::Shape::Text(text) if text.galley.text()=="啟用相容包"=>Some(text.visual_bounding_rect()),
             _=>None,
         });
         let has_plugin_tag=title.is_some_and(|title|h.shapes.iter().any(|shape| {
@@ -529,7 +529,7 @@ fn wireless_compat_settings_follow_install_and_switch() {
                 && text.visual_bounding_rect().left()>=title.right()
                 && (text.visual_bounding_rect().center().y-title.center().y).abs()<8.0)
         }));
-        assert_eq!(has_plugin_tag,expected,"设置页 {tab} 的兼容包标题旁应有插件小标");
+        assert_eq!(has_plugin_tag,expected,"設定頁 {tab} 的相容包標題旁應有外掛小標");
     };
     let click=|h:&mut H,pos:Pos2|{
         for pressed in [true,false] {
@@ -541,7 +541,7 @@ fn wireless_compat_settings_follow_install_and_switch() {
         }
     };
     let switch=|h:&mut H|{
-        let pos=frame(h,wireless).expect("已安装兼容包应显示启停开关");
+        let pos=frame(h,wireless).expect("已安裝相容包應顯示啟停開關");
         click(h,pos);
     };
     let toggle_receivers=|h:&mut H|{
@@ -551,14 +551,14 @@ fn wireless_compat_settings_follow_install_and_switch() {
                 Some(text.visual_bounding_rect().center())
             }
             _=>None,
-        }).expect("已安装兼容包应显示名单入口");
+        }).expect("已安裝相容包應顯示名單入口");
         click(h,pos);
         for _ in 0..16 {frame(h,wireless);}
     };
     let check_receiver=|h:&H,name:&str,id:&str,visible:bool|{
         let labels=texts(h);
         for label in [name,id] {
-            assert_eq!(labels.iter().any(|s|s==label),visible,"接收器名单的 {label}");
+            assert_eq!(labels.iter().any(|s|s==label),visible,"接收器名單的 {label}");
         }
     };
     let save_preview=|h:&H,name:&str|{
@@ -574,41 +574,41 @@ fn wireless_compat_settings_follow_install_and_switch() {
     check(&mut h,wireless,None);
     h.app.plugins.test_market_install_wireless_compat().unwrap();
     let store=h.app.wireless_compat_store();
-    assert!(store.package().is_none(),"安装后的插件默认停用");
-    check(&mut h,wireless,Some("无线设备兼容包 v1.0.0"));
-    check_receiver(&h,"罗技 Nano 接收器","046D:C542",false);
+    assert!(store.package().is_none(),"安裝後的外掛預設停用");
+    check(&mut h,wireless,Some("無線裝置相容包 v1.0.0"));
+    check_receiver(&h,"羅技 Nano 接收器","046D:C542",false);
     save_preview(&h,"wireless-compat-collapsed.png");
     check(&mut h,0,None);
     toggle_receivers(&mut h);
-    check_receiver(&h,"罗技 Nano 接收器","046D:C542",true);
-    assert!(texts(&h).iter().any(|s|s.contains("1 个 2.4G USB 接收器")));
+    check_receiver(&h,"羅技 Nano 接收器","046D:C542",true);
+    assert!(texts(&h).iter().any(|s|s.contains("1 個 2.4G USB 接收器")));
     toggle_receivers(&mut h);
-    check_receiver(&h,"罗技 Nano 接收器","046D:C542",false);
+    check_receiver(&h,"羅技 Nano 接收器","046D:C542",false);
     toggle_receivers(&mut h);
     switch(&mut h);
     assert_eq!(store.package().unwrap().version(),"1.0.0");
     for _ in 0..16 {frame(&mut h,wireless);}
-    let pos=frame(&mut h,wireless).expect("开关应仍可见");
+    let pos=frame(&mut h,wireless).expect("開關應仍可見");
     assert!(h.shapes.iter().any(|shape|matches!(&shape.shape,egui::Shape::Rect(rect)
         if rect.fill==egui::Color32::from_rgb(140,127,208) && rect.rect.center().distance(pos)<0.1)),
-        "已启用的兼容包开关应为紫色");
+        "已啟用的相容包開關應為紫色");
     switch(&mut h);
-    assert!(store.package().is_none(),"停用后收回兼容数据");
-    check(&mut h,wireless,Some("无线设备兼容包 v1.0.0"));
-    check_receiver(&h,"罗技 Nano 接收器","046D:C542",true);
-    check_receiver(&h,"VXE 蜻蜓 R1 无线接收器","373B:10C9",false);
+    assert!(store.package().is_none(),"停用後收回相容資料");
+    check(&mut h,wireless,Some("無線裝置相容包 v1.0.0"));
+    check_receiver(&h,"羅技 Nano 接收器","046D:C542",true);
+    check_receiver(&h,"VXE 蜻蜓 R1 無線接收器","373B:10C9",false);
 
     h.app.plugins.test_market_update_wireless_compat().unwrap();
-    assert!(store.package().is_none(),"更新后保留停用状态");
-    check(&mut h,wireless,Some("无线设备兼容包 v1.0.1"));
-    check_receiver(&h,"罗技 Nano 接收器","046D:C542",true);
-    check_receiver(&h,"VXE 蜻蜓 R1 无线接收器","373B:10C9",true);
-    assert!(texts(&h).iter().any(|s|s.contains("2 个 2.4G USB 接收器")));
+    assert!(store.package().is_none(),"更新後保留停用狀態");
+    check(&mut h,wireless,Some("無線裝置相容包 v1.0.1"));
+    check_receiver(&h,"羅技 Nano 接收器","046D:C542",true);
+    check_receiver(&h,"VXE 蜻蜓 R1 無線接收器","373B:10C9",true);
+    assert!(texts(&h).iter().any(|s|s.contains("2 個 2.4G USB 接收器")));
     save_preview(&h,"wireless-compat-expanded.png");
     h.app.plugins.test_uninstall_wireless_compat().unwrap();
     check(&mut h,wireless,None);
-    check_receiver(&h,"罗技 Nano 接收器","046D:C542",false);
-    check_receiver(&h,"VXE 蜻蜓 R1 无线接收器","373B:10C9",false);
+    check_receiver(&h,"羅技 Nano 接收器","046D:C542",false);
+    check_receiver(&h,"VXE 蜻蜓 R1 無線接收器","373B:10C9",false);
 }
 
 #[test]

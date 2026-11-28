@@ -319,7 +319,7 @@ mod tests {
             for weight in [super::W::Regular,super::W::Semibold,super::W::Bold]{
                 let font=super::font(14.0,weight);
                 for ch in shown.chars().chain(tibetan.chars()).filter(|c|!c.is_whitespace()){
-                    assert!(ctx.fonts(|f|f.has_glyph(&font,ch)),"缺少字形：U+{:04X}，字体：{font:?}",ch as u32);
+                    assert!(ctx.fonts(|f|f.has_glyph(&font,ch)),"缺少字形：U+{:04X}，字型：{font:?}",ch as u32);
                 }
             }
         });

@@ -519,11 +519,11 @@ impl Gpu {
         let friendly = String::from_utf16_lossy(&name[..name.iter().position(|&n| n == 0).unwrap_or(name.len())]);
         match kind {
             DXGK_ENGINE_TYPE_3D => Some("3D"),
-            DXGK_ENGINE_TYPE_VIDEO_DECODE => Some("视频解码"),
-            DXGK_ENGINE_TYPE_VIDEO_ENCODE => Some("视频编码"),
-            DXGK_ENGINE_TYPE_VIDEO_PROCESSING => Some("视频处理"),
-            DXGK_ENGINE_TYPE_COPY => Some("复制"),
-            DXGK_ENGINE_TYPE_OTHER if friendly.to_lowercase().starts_with("compute") => Some("计算"),
+            DXGK_ENGINE_TYPE_VIDEO_DECODE => Some("影片解碼"),
+            DXGK_ENGINE_TYPE_VIDEO_ENCODE => Some("影片編碼"),
+            DXGK_ENGINE_TYPE_VIDEO_PROCESSING => Some("影片處理"),
+            DXGK_ENGINE_TYPE_COPY => Some("複製"),
+            DXGK_ENGINE_TYPE_OTHER if friendly.to_lowercase().starts_with("compute") => Some("計算"),
             _ => None,
         }
     }
@@ -646,7 +646,7 @@ mod tests {
         assert!(r.memory_cache.is_some() && r.memory_kernel.is_some() && r.memory_free.is_some());
         println!("{:?} {:?} {:?} {:?} {:?}", r.cpu_mhz, r.cpu_kernel, r.disk_active, r.link_speed, &r.by_cpu);
         let quiet = sampler.read(Instant::now(), false);
-        assert!(quiet.by_memory.is_empty() && quiet.volumes.is_empty(), "收起后不再统计程序和分区");
+        assert!(quiet.by_memory.is_empty() && quiet.volumes.is_empty(), "收起後不再統計程式和分割槽");
     }
     #[test]
     fn windows_samples_live_cpu_and_memory() {

@@ -89,13 +89,13 @@ fn with_server<T>(
             match listener.accept() {
                 Ok((mut socket, _)) => {
                     count += 1;
-                    assert!(count <= 20, "CalDAV 请求超过测试预期");
+                    assert!(count <= 20, "CalDAV 請求超過測試預期");
                     respond(Request::read(&mut socket)).send(&mut socket);
                 }
                 Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
                     thread::sleep(Duration::from_millis(2))
                 }
-                Err(error) => panic!("CalDAV 测试服务监听失败：{error}"),
+                Err(error) => panic!("CalDAV 測試服務監聽失敗：{error}"),
             }
         }
         count
@@ -199,7 +199,7 @@ fn basic_calendar_keeps_directory_fallback_and_reports_resource_permissions() {
                     ("REPORT", "/dav/") => {
                         Reply(207, String::new(), if denied { DENIED } else { EMPTY })
                     }
-                    _ => panic!("意外的 Basic 日历请求"),
+                    _ => panic!("意外的 Basic 日曆請求"),
                 }
             },
             |mut config| {
@@ -247,7 +247,7 @@ fn wps_digest_discovers_calendar_and_reads_events() {
                 ("PROPFIND", "/caldav/principals/account/") => (207, HOME),
                 ("PROPFIND", "/caldav/calendar/account/") => (207, CALENDAR),
                 ("REPORT", "/caldav/calendar/account/r/work/") => (207, EVENT),
-                _ => panic!("意外的 CalDAV 请求：{} {}", request.method, request.target),
+                _ => panic!("意外的 CalDAV 請求：{} {}", request.method, request.target),
             };
             Reply(code, String::new(), body)
         },
@@ -322,9 +322,9 @@ fn digest_retries_expired_nonce_and_signs_the_redirected_target() {
                 }
                 6 => {
                     verify_digest(&request, "multiget-nonce", "SHA-256");
-                    Reply(207, String::new(), "<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>one.ics</d:href><c:calendar-data>BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:redirected-event\nDTSTART:20261112T040000Z\nSUMMARY:跳转后的日程\nEND:VEVENT\nEND:VCALENDAR</c:calendar-data></d:response></d:multistatus>")
+                    Reply(207, String::new(), "<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>one.ics</d:href><c:calendar-data>BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:redirected-event\nDTSTART:20261112T040000Z\nSUMMARY:跳轉後的日程\nEND:VEVENT\nEND:VCALENDAR</c:calendar-data></d:response></d:multistatus>")
                 }
-                _ => panic!("Digest 重试不应继续"),
+                _ => panic!("Digest 重試不應繼續"),
             }
         },
         |mut cfg| {

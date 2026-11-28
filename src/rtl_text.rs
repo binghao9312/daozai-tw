@@ -305,8 +305,8 @@ mod tests {
     #[test]
     fn numbers_and_latin_stay_left_to_right_inside_uyghur() {
         let shown = display("ناخشا 2024 Song");
-        assert!(shown.contains("2024"), "数字保持从左往右：{shown}");
-        assert!(shown.contains("Song"), "英文保持从左往右：{shown}");
+        assert!(shown.contains("2024"), "數字保持從左往右：{shown}");
+        assert!(shown.contains("Song"), "英文保持從左往右：{shown}");
         // 段落从右往左：英文在数字左边，维语词在最右边。
         let song = shown.find("Song").unwrap();
         let year = shown.find("2024").unwrap();
@@ -320,13 +320,13 @@ mod tests {
         let open = shown.find('(').unwrap();
         let close = shown.find(')').unwrap();
         assert_eq!(open, 0, "{shown}");
-        assert!(close > open && shown[close..].contains(' '), "括号闭合在维语词之前：{shown}");
+        assert!(close > open && shown[close..].contains(' '), "括號閉合在維語詞之前：{shown}");
     }
 
     #[test]
     fn chinese_line_with_an_uyghur_word_keeps_chinese_order() {
-        let shown = display("歌曲 ناخشا 好听");
-        assert!(shown.starts_with("歌曲 ") && shown.ends_with(" 好听"), "段落以中文开头时仍从左往右：{shown}");
+        let shown = display("歌曲 ناخشا 好聽");
+        assert!(shown.starts_with("歌曲 ") && shown.ends_with(" 好聽"), "段落以中文開頭時仍從左往右：{shown}");
     }
 
     #[test]
@@ -341,7 +341,7 @@ mod tests {
         // بَ：注音符号紧跟在字母后面，反转后也不能跑到另一个字母上。
         let shown: Vec<char> = display("بَت").chars().collect();
         let mark = shown.iter().position(|c| *c == '\u{064E}').unwrap();
-        assert_eq!(shown[mark - 1] as u32, 0xFE91, "符号紧跟在 ب 后面：{shown:?}");
+        assert_eq!(shown[mark - 1] as u32, 0xFE91, "符號緊跟在 ب 後面：{shown:?}");
     }
 
     #[test]
@@ -351,8 +351,8 @@ mod tests {
         let shown = display_wrapped("بىر ئىككى ئۈچ", 25.0, width);
         let lines: Vec<&str> = shown.split('\n').collect();
         assert_eq!(lines.len(), 2);
-        assert_eq!(lines[0], display("بىر ئىككى"), "第一行是句子开头的两个词");
+        assert_eq!(lines[0], display("بىر ئىككى"), "第一行是句子開頭的兩個詞");
         assert_eq!(lines[1], display("ئۈچ"));
-        assert!(matches!(display_wrapped("中文歌词", 10.0, width), Cow::Borrowed(_)));
+        assert!(matches!(display_wrapped("中文歌詞", 10.0, width), Cow::Borrowed(_)));
     }
 }

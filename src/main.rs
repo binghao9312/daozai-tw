@@ -175,7 +175,7 @@ impl Shell {
                     window.take_capture_exclusion_error()
                 })
             }),
-            None => desired.then(|| "当前窗口无法应用截图和录屏隐藏。".into()),
+            None => desired.then(|| "當前視窗無法應用截圖和錄屏隱藏。".into()),
         };
         let applied = desired && error.is_none();
         if was_enabled != applied {
@@ -185,7 +185,7 @@ impl Shell {
         let failed = error.is_some();
         if failed {
             if was_enabled && !app.settings_open {
-                app.say("截图和录屏隐藏未生效");
+                app.say("截圖和錄屏隱藏未生效");
             }
             app.capture_exclusion_error = error;
         }
@@ -349,9 +349,9 @@ impl Shell {
             if !material_debug {
                 persist_material_failure(&mut app);
             }
-            app.alert("材质加载失败", error, 0, false);
+            app.alert("材質載入失敗", error, 0, false);
         } else if daozai::material::falling_back() {
-            app.say("材质加载失败，已恢复普通绘制");
+            app.say("材質載入失敗，已恢復普通繪製");
         } else {
             #[cfg(feature = "sdk-js")]
             if !material_debug
@@ -359,10 +359,10 @@ impl Shell {
                 && app.material_spec().is_some()
                 && native.as_ref().and_then(daozai::native::Window::material_window).is_none()
             {
-                let error = "无法使用 Direct3D 12 透明交换链，已恢复普通绘制";
+                let error = "無法使用 Direct3D 12 透明交換鏈，已恢復普通繪製";
                 daozai::material::Runtime::report_failure(error);
                 persist_material_failure(&mut app);
-                app.alert("材质加载失败", error, 0, false);
+                app.alert("材質載入失敗", error, 0, false);
             }
         }
         #[cfg(all(windows, feature = "sdk-material"))]
@@ -670,7 +670,7 @@ impl eframe::App for Shell {
             if !delay.is_zero(){std::thread::sleep(delay);}
             self.frame_at=Instant::now();
         }
-        mark!("帧间隔等待");
+        mark!("幀間隔等待");
         #[cfg(windows)]
         self.poll_tray();
         #[cfg(windows)]
@@ -767,7 +767,7 @@ impl eframe::App for Shell {
             } else {
                 self.backdrop=None;
             }
-            mark!("系统状态与取样");
+            mark!("系統狀態與取樣");
             let wireless_on=self.app.module_on(app::BLUETOOTH_PAGE);
             if self.app.settings.bluetooth_notifications || wireless_on {
                 if self.bt_rx.is_none() {self.bt_rx=Some(daozai::bt::spawn());}
@@ -789,7 +789,7 @@ impl eframe::App for Shell {
                 self.receiver_rx=None;
                 self.receivers.clear();
             }
-            mark!("蓝牙与无线");
+            mark!("藍芽與無線");
             let previous_pending=self.app.pending_messengers.clone();
             for event in self.messengers.poll_taskbar(ctx,&self.app.settings){match event{
                 TaskbarEvent::Status(client,status)=>self.app.set_messenger_status(client,status),
@@ -825,7 +825,7 @@ impl eframe::App for Shell {
                             self.app.viewed_client(source,pid);
                         }
                     }
-                    None=>if foreground_changed{messenger::windows::trace(format!("前臺切換但不是消息客户端主窗口：{}；島上未讀 {:?}",messenger::windows::describe_foreground(),self.app.pending_messengers.iter().map(|u|(u.source.name(),u.pid)).collect::<Vec<_>>()));},
+                    None=>if foreground_changed{messenger::windows::trace(format!("前景切換但不是訊息客戶端主視窗：{}；島上未讀 {:?}",messenger::windows::describe_foreground(),self.app.pending_messengers.iter().map(|u|(u.source.name(),u.pid)).collect::<Vec<_>>()));},
                 }
             }
             if self.tray_opening.as_ref().is_some_and(|(unread,_)|!self.app.pending_messengers.contains(unread)){
@@ -878,9 +878,9 @@ impl eframe::App for Shell {
                 if !success{self.app.say(message);}
             }
         }
-        mark!("消息客户端");
+        mark!("訊息客戶端");
         let env = self.env(ctx);
-        mark!("环境");
+        mark!("環境");
         #[cfg(windows)]
         if self.native.as_ref().is_some_and(|w|w.page_scroll_cancelled()) {self.app.cancel_page_scroll();}
         self.reconcile_modules(ctx);
@@ -927,7 +927,7 @@ impl eframe::App for Shell {
             }
             while let Some(ev)=self.quota.try_recv(self.app.quota_config()){self.app.quota_event(ev);}
         }
-        mark!("邮件日程额度");
+        mark!("郵件日程額度");
         let mut out = None;
         let pre_cost=frame_start.elapsed();
         let pre_parts={let mut last=Duration::ZERO;marks.iter().filter_map(|(name,at)|{let part=at.saturating_sub(last);last=*at;(part>=Duration::from_micros(500)).then(||format!("{name} {:.1}",part.as_secs_f64()*1000.0))}).collect::<Vec<_>>().join("、")};
@@ -1285,7 +1285,7 @@ impl eframe::App for Shell {
             if std::env::var_os("DAOZAI_FRAME_TRACE").is_some() {
                 let (page,open)=self.app.debug_state();
                 daozai::resources::append_log(&daozai::model::config_dir().join("diagnostics"),"frames",
-                    &format!("间隔 {:.0} ms｜页面 {}｜展开 {}｜上帧逻辑 {:.1}（前置 {:.1}、设置窗口 {:.1}、其余 {:.1}、材质与提醒 {:.1}）｜逻辑之外 {:.1}｜本帧岛体 {:.1}（插件 {:.1}）｜窗口 {:.1}｜本帧前置：{}｜过渡 {} 交互起点 {} 兼容 {}",
+                    &format!("間隔 {:.0} ms｜頁面 {}｜展開 {}｜上幀邏輯 {:.1}（前置 {:.1}、設定視窗 {:.1}、其餘 {:.1}、材質與提醒 {:.1}）｜邏輯之外 {:.1}｜本幀島體 {:.1}（外掛 {:.1}）｜視窗 {:.1}｜本幀前置：{}｜過渡 {} 互動起點 {} 相容 {}",
                         interval.as_secs_f64()*1000.0,page,open,logic.as_secs_f64()*1000.0,
                         parts[0].as_secs_f64()*1000.0,parts[1].as_secs_f64()*1000.0,parts[2].as_secs_f64()*1000.0,parts[3].as_secs_f64()*1000.0,
                         interval.saturating_sub(logic).as_secs_f64()*1000.0,draw_cost.as_secs_f64()*1000.0,
@@ -1589,7 +1589,7 @@ fn request_material_restart(app: &mut App, ctx: &egui::Context, fallback: bool) 
         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         true
     } else {
-        app.say("无法重新启动岛仔，请从托盘退出后手动打开");
+        app.say("無法重新啟動島仔，請從托盤退出後手動開啟");
         ctx.request_repaint();
         false
     }
@@ -1598,7 +1598,7 @@ fn request_material_restart(app: &mut App, ctx: &egui::Context, fallback: bool) 
 #[cfg(all(windows, feature = "sdk-js", feature = "sdk-material"))]
 fn persist_material_failure(app: &mut App) {
     if let Err(error) = app.deactivate_material() {
-        daozai::material::Runtime::report_failure(&format!("无法保存材质停用状态：{error}"));
+        daozai::material::Runtime::report_failure(&format!("無法儲存材質停用狀態：{error}"));
     }
 }
 
@@ -1610,7 +1610,7 @@ fn disable_material(app: &mut App, ctx: &egui::Context, error: String, _installe
         persist_material_failure(app);
     }
     if !request_material_restart(app, ctx, true) {
-        app.alert("材质加载失败", error, 0, false);
+        app.alert("材質載入失敗", error, 0, false);
     }
 }
 

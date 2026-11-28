@@ -18,7 +18,7 @@ use url::{Host, Url};
 
 const LIMIT: u64 = 256 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(10);
-const ADDRESS_ERROR: &str = "请输入白名单域名下的 HTTPS 地址，端口使用 443";
+const ADDRESS_ERROR: &str = "請輸入白名單域名下的 HTTPS 地址，埠使用 443";
 const SERVICE: &str = "daozai.plugin-https-source";
 pub(super) const MIN_REFRESH_SECONDS: u32 = 60;
 pub(super) const MAX_REFRESH_SECONDS: u32 = 86400;
@@ -199,7 +199,7 @@ impl Network {
         let secret = match &self.credential {
             Some(config) => {
                 let secret =
-                    load_secret(id)?.ok_or_else(|| io::Error::other("请重新授权数据源密钥"))?;
+                    load_secret(id)?.ok_or_else(|| io::Error::other("請重新授權資料來源金鑰"))?;
                 let value = config.header_value(&secret)?;
                 Some((config, secret, value))
             }
@@ -225,13 +225,13 @@ impl Network {
         check_cancelled(cancelled)?;
         let response = request
             .call()
-            .map_err(|_| io::Error::other("HTTPS 数据源无法读取"))?;
+            .map_err(|_| io::Error::other("HTTPS 資料來源無法讀取"))?;
         let text = response_text(response, cancelled)?;
         if secret
             .as_ref()
             .is_some_and(|(_, secret, _)| text.contains(secret))
         {
-            return Err(io::Error::other("HTTPS 数据源返回了凭据"));
+            return Err(io::Error::other("HTTPS 資料來源返回了憑據"));
         }
         Ok(text)
     }
@@ -376,7 +376,7 @@ impl Credential {
             || secret.trim() != secret
             || !secret.bytes().all(|b| matches!(b, b' '..=b'~'))
         {
-            return Err(io::Error::other("密钥须为 1–2048 个可打印 ASCII 字符"));
+            return Err(io::Error::other("金鑰須為 1–2048 個可列印 ASCII 字元"));
         }
         Ok(format!(
             "{}{secret}",
@@ -460,7 +460,7 @@ fn public_ip(ip: IpAddr) -> bool {
 fn public_addresses(addresses: impl Iterator<Item = SocketAddr>) -> io::Result<Vec<SocketAddr>> {
     let addresses: Vec<_> = addresses.filter(|addr| public_ip(addr.ip())).collect();
     if addresses.is_empty() {
-        return Err(io::Error::other("HTTPS 域名未解析到公网地址"));
+        return Err(io::Error::other("HTTPS 域名未解析到公網地址"));
     }
     Ok(addresses)
 }
@@ -476,7 +476,7 @@ fn resolve_public(address: &str, deadline: Instant, gold: bool) -> io::Result<Ve
     }
     let target = format!("{host}.:443");
     if RESOLVING.swap(true, Ordering::AcqRel) {
-        return Err(io::Error::other("系统 DNS 正在查询"));
+        return Err(io::Error::other("系統 DNS 正在查詢"));
     }
     let (send, receive) = mpsc::sync_channel(1);
     if let Err(error) = std::thread::Builder::new()
@@ -492,7 +492,7 @@ fn resolve_public(address: &str, deadline: Instant, gold: bool) -> io::Result<Ve
     }
     let addresses = receive
         .recv_timeout(deadline.saturating_duration_since(Instant::now()))
-        .map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "HTTPS 域名解析超时"))??;
+        .map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "HTTPS 域名解析超時"))??;
     if gold && host == "xaus.com" && !addresses.iter().any(|addr| public_ip(addr.ip()))
         && addresses.iter().any(|addr| matches!(addr.ip(), IpAddr::V4(ip)
             if matches!(ip.octets(), [198, 18 | 19, _, _])))
@@ -502,9 +502,9 @@ fn resolve_public(address: &str, deadline: Instant, gold: bool) -> io::Result<Ve
         let response = ureq::AgentBuilder::new().try_proxy_from_env(false).redirects(0).build()
             .get("https://1.1.1.1/dns-query?name=xaus.com&type=A")
             .timeout(remaining).set("Accept", "application/dns-json")
-            .call().map_err(|_| io::Error::other("无法查询金价源公网地址"))?;
+            .call().map_err(|_| io::Error::other("無法查詢金價源公網地址"))?;
         if response.status() != 200 {
-            return Err(io::Error::other("无法查询金价源公网地址"));
+            return Err(io::Error::other("無法查詢金價源公網地址"));
         }
         return gold_dns_answers(response.into_reader());
     }
@@ -515,7 +515,7 @@ fn gold_dns_answers(reader: impl Read) -> io::Result<Vec<SocketAddr>> {
     let reply: serde_json::Value = serde_json::from_reader(reader.take(4096))?;
     let answers = reply.get("Answer").and_then(serde_json::Value::as_array)
         .filter(|_| reply["Status"].as_u64() == Some(0))
-        .ok_or_else(|| io::Error::other("无法查询金价源公网地址"))?;
+        .ok_or_else(|| io::Error::other("無法查詢金價源公網地址"))?;
     public_addresses(answers.iter().filter_map(|answer| {
         if answer["type"].as_u64() != Some(1) { return None; }
         let ip: Ipv4Addr = answer["data"].as_str()?.parse().ok()?;
@@ -525,33 +525,33 @@ fn gold_dns_answers(reader: impl Read) -> io::Result<Vec<SocketAddr>> {
 
 fn response_text(response: ureq::Response, cancelled: &AtomicBool) -> io::Result<String> {
     if !(200..300).contains(&response.status()) {
-        return Err(io::Error::other("HTTPS 数据源没有直接返回数据"));
+        return Err(io::Error::other("HTTPS 資料來源沒有直接返回資料"));
     }
     read_text(response.into_reader(), cancelled, LIMIT)
 }
 
 fn keyring_entry(id: &str) -> io::Result<keyring::Entry> {
-    keyring::Entry::new(SERVICE, id).map_err(|_| io::Error::other("无法访问 Windows 凭据管理器"))
+    keyring::Entry::new(SERVICE, id).map_err(|_| io::Error::other("無法訪問 Windows 憑據管理器"))
 }
 
 pub(super) fn load_secret(id: &str) -> io::Result<Option<String>> {
     match keyring_entry(id)?.get_password() {
         Ok(value) => Ok(Some(value)),
         Err(keyring::Error::NoEntry) => Ok(None),
-        Err(_) => Err(io::Error::other("无法读取数据源密钥")),
+        Err(_) => Err(io::Error::other("無法讀取資料來源金鑰")),
     }
 }
 
 pub(super) fn save_secret(id: &str, secret: &str) -> io::Result<()> {
     keyring_entry(id)?
         .set_password(secret)
-        .map_err(|_| io::Error::other("无法保存数据源密钥"))
+        .map_err(|_| io::Error::other("無法儲存資料來源金鑰"))
 }
 
 pub(super) fn delete_secret(id: &str) -> io::Result<()> {
     match keyring_entry(id)?.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(_) => Err(io::Error::other("无法删除数据源密钥")),
+        Err(_) => Err(io::Error::other("無法刪除資料來源金鑰")),
     }
 }
 
@@ -768,7 +768,7 @@ mod tests {
     #[test]
     fn credential_headers_are_validated_and_redacted() {
         let mut config = Credential {
-            label: "密钥".into(),
+            label: "金鑰".into(),
             header: "X-Service-Key".into(),
             prefix: Some("Bearer ".into()),
         };

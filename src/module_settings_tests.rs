@@ -31,7 +31,7 @@ fn disabled_module_settings_dismiss_existing_popups_and_allow_reenabling() {
                 pos:enable,button:egui::PointerButton::Primary,pressed,modifiers:Default::default(),
             }]);
         }
-        assert!(h.app.module_on(page),"独立设置页应可重新启用模块：{page}");
+        assert!(h.app.module_on(page),"獨立設定頁應可重新啟用模組：{page}");
         assert!(crate::model::Settings::load().visible_pages[page]);
     }
 }

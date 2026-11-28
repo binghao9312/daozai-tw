@@ -288,11 +288,11 @@ pub(crate) fn draw_attribution(
 ) {
     let mut width = WIDTH;
     if let Some(time) = time {
-        let time = format!("最近取数 {}", time.format("%m-%d %H:%M"));
+        let time = format!("最近取數 {}", time.format("%m-%d %H:%M"));
         width -= c.text_w(&time, size::TINY, W::Regular) + 8.0;
         c.centered_text(LEFT + WIDTH, top + 3.0, &time, size::TINY, W::Regular, theme::DIM, H::Right);
     }
-    let label = c.fit(&format!("数据来源 {label}"), size::TINY, W::Regular, width);
+    let label = c.fit(&format!("資料來源 {label}"), size::TINY, W::Regular, width);
     let color = if url.is_some() { theme::BLUE } else { theme::DIM };
     c.centered_text(LEFT, top + 3.0, &label, size::TINY, W::Regular, color, H::Left);
     if let Some(url) = url {
@@ -347,7 +347,7 @@ fn draw_default(c: &Card, status: &PluginStatus, privacy: &SensitiveValues) {
         c.centered_text(
             head_x,
             110.0,
-            &format!("更新于 {time}"),
+            &format!("更新於 {time}"),
             size::TINY,
             W::Regular,
             theme::DIM,
@@ -536,7 +536,7 @@ fn draw_layout(
 ) {
     let height = layout_card_height(layout, Some(status));
     if height == 0.0 {
-        draw_message(c, "当前没有可显示的数据", None, theme::DIM);
+        draw_message(c, "當前沒有可顯示的資料", None, theme::DIM);
         return;
     }
     let (viewport_x, viewport_width, viewport_height) = layout_viewport(status.canvas.is_some());
@@ -668,7 +668,7 @@ fn draw_components(
                     c.centered_text(
                         x,
                         center_y,
-                        &format!("更新于 {time}"),
+                        &format!("更新於 {time}"),
                         size::TINY,
                         W::Regular,
                         theme::DIM,

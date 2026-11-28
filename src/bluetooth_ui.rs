@@ -445,9 +445,9 @@ impl App {
         c.circle(if on{tx+17.0}else{tx+7.0},ty,5.0,if on{Color32::BLACK}else{theme::DIM});
         c.centered_text(tx+31.0,ty,"常駐顯示",10.5,W::Regular,if on{theme::WHITE}else{theme::DIM},H::Left);
         let hint=match (on,automatic.is_some()) {
-            (true,true)=>"取消這台裝置的常駐，保留其他常駐裝置",
-            (true,false)=>"取消這台裝置的常駐",
-            (false,_)=>"在收起的島上常駐顯示這台裝置",
+            (true,true)=>"取消這臺裝置的常駐，保留其他常駐裝置",
+            (true,false)=>"取消這臺裝置的常駐",
+            (false,_)=>"在收起的島上常駐顯示這臺裝置",
         };
         if c.hit(tx-4.0,ty-11.0,92.0,22.0,("wireless-pin",&device.id)).on_hover_text(hint).clicked() {
             if let Some(devices)=automatic {

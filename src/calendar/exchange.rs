@@ -519,7 +519,7 @@ mod tests {
             service.test(cfg, "pw".into());
             let result = service.ev.recv_timeout(std::time::Duration::from_secs(3)).unwrap();
             worker.join().unwrap();
-            let super::super::Event::Test { ok, message, count, config } = result else { panic!("应返回连接测试结果"); };
+            let super::super::Event::Test { ok, message, count, config } = result else { panic!("應返回連線測試結果"); };
             assert!(ok, "{provider:?} {message}");
             assert_eq!(count, 0);
             assert!(message.contains("1 條日程無法解析"));

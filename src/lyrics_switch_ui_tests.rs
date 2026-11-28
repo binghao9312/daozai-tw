@@ -120,12 +120,12 @@ fn island_lyrics_explain_why_only_the_cover_and_title_show(){
 fn player_version_without_progress_shows_the_title_instead_of_frozen_lyrics(){
     use crate::smtc::music_compat::{self as compat,Item,Support};
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();lyrics_on(&mut h);
-    let media=song("kugou","红玫瑰","陈奕迅",240.0);
+    let media=song("kugou","紅玫瑰","陳奕迅",240.0);
     compat::set("KuGou.exe",Item::Progress,Support::Ok);
     showing(&mut h,&media,"[00:01]第一句\n[00:05]第二句");
     assert_eq!(h.app.island_lyric().map(|(_,line)|line),Some("第二句"));
     // 酷狗版本读不到进度：歌词无法同步，岛上改显示歌名（暖色），不显示停住的歌词。
-    compat::set("KuGou.exe",Item::Progress,Support::Unavailable("版本不在适配表里".into()));
+    compat::set("KuGou.exe",Item::Progress,Support::Unavailable("版本不在適配表裡".into()));
     h.frame(vec![]);
     assert!(h.app.music_lyrics_limited());
     assert_eq!(h.app.island_lyric(),None);
@@ -150,29 +150,29 @@ fn song_with_system_position_keeps_lyrics_after_player_fallback_fails(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
     let mut h=H::new();lyrics_on(&mut h);
     let (release,_)=busy(&mut h);
-    compat::set("cloudmusic.exe",Item::Progress,Support::Unavailable("备用进度读取失败".into()));
-    showing(&mut h,&song("cloudmusic.exe","缺少进度的歌","歌手",0.0),"[00:01]旧歌词");
+    compat::set("cloudmusic.exe",Item::Progress,Support::Unavailable("備用進度讀取失敗".into()));
+    showing(&mut h,&song("cloudmusic.exe","缺少進度的歌","歌手",0.0),"[00:01]舊歌詞");
     let without_position=h.app.island_lyric().is_none();
-    let mut next=song("cloudmusic.exe","带系统进度的歌","歌手",220.0);
+    let mut next=song("cloudmusic.exe","帶系統進度的歌","歌手",220.0);
     next.sampled_at=Some(std::time::Instant::now());
-    showing(&mut h,&next,"[00:01]新歌词");
+    showing(&mut h,&next,"[00:01]新歌詞");
     let with_position=h.app.island_lyric().map(|(_,line)|line.to_owned());
     compat::clear("cloudmusic.exe",Item::Progress);
     finish(&mut h,release);
-    assert!(without_position,"读不到当前歌曲进度时应显示歌名");
-    assert_eq!(with_position.as_deref(),Some("新歌词"));
+    assert!(without_position,"讀不到當前歌曲進度時應顯示歌名");
+    assert_eq!(with_position.as_deref(),Some("新歌詞"));
 }
 
 #[test]
 #[cfg(windows)]
-#[ignore="按需导出：设置音乐页、收起时读不到进度的歌名，以及播放器版本较旧时的更新提醒"]
+#[ignore="按需匯出：設定音樂頁、收起時讀不到進度的歌名，以及播放器版本較舊時的更新提醒"]
 fn music_compat_gallery(){
     use crate::smtc::music_compat::{self as compat,Item,Support};
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
-    let dest=std::path::PathBuf::from(std::env::var_os("DAOZAI_MUSIC_COMPAT_PREVIEW").expect("设置导出目录"));
+    let dest=std::path::PathBuf::from(std::env::var_os("DAOZAI_MUSIC_COMPAT_PREVIEW").expect("設定匯出目錄"));
     std::fs::create_dir_all(&dest).unwrap();
     compat::set_version("QQMusic.exe","21.10.0.0");
-    compat::set_version("bodian_pc.exe","1.2.0");compat::set("bodian_pc.exe",Item::Reader,Support::Unavailable("播放组件版本不在适配表里（已适配波点 1.1.7）".into()));
+    compat::set_version("bodian_pc.exe","1.2.0");compat::set("bodian_pc.exe",Item::Reader,Support::Unavailable("播放元件版本不在適配表裡（已適配波點 1.1.7）".into()));
     compat::set_version("cloudmusic.exe","3.1.43.9019");compat::set("cloudmusic.exe",Item::Progress,Support::Learned);
     compat::set_version("KuGou.exe","20.1.61.28014");
     compat::set("KuGou.exe",Item::Progress,Support::Ok);compat::set("KuGou.exe",Item::Duration,Support::Ok);compat::set("KuGou.exe",Item::Seek,Support::Ok);
@@ -205,17 +205,17 @@ fn music_compat_gallery(){
     // 岛上：正常同步歌词 与 读不到进度时的暖色歌名。
     for (name,limited) in [("island-lyrics-normal",false),("island-lyrics-limited",true),("island-update-notice",true),("island-update-notice-plain",true)] {
         let mut h=H::new();lyrics_on(&mut h);h.app.settings.pet=false;
-        compat::set("KuGou.exe",Item::Progress,if limited{Support::Unavailable("版本不在适配表里".into())}else{Support::Ok});
+        compat::set("KuGou.exe",Item::Progress,if limited{Support::Unavailable("版本不在適配表裡".into())}else{Support::Ok});
         if name.starts_with("island-update-notice") {compat::set_version("KuGou.exe",if name.ends_with("plain"){"19.8.3.25813"}else{"19.8.3.25812"});compat::outdated("KuGou.exe");}
         if name.ends_with("plain") {h.app.settings.island_lyrics=false;}
-        let media=song("kugou","七月七日晴","许慧欣",240.0);
-        showing(&mut h,&media,"[00:01]第一句\n[00:05]不能哭泣 不能放弃");
+        let media=song("kugou","七月七日晴","許慧欣",240.0);
+        showing(&mut h,&media,"[00:01]第一句\n[00:05]不能哭泣 不能放棄");
         let ppp=2.0;let (w,hgt)=(crate::app::CANVAS_W,WIN_H);
         let mut raster=feature_raster();
         let frames=if name.starts_with("island-update-notice"){40}else{60};
         for f in 0..frames {
             h.t+=1.0/60.0;
-            let env=Env{t:h.t,clock:"09:41:00".into(),today:"2026-11-21".into(),date:"11月21日 周六".into(),media:h.media.clone(),bt_ready:true,..Default::default()};
+            let env=Env{t:h.t,clock:"09:41:00".into(),today:"2026-11-21".into(),date:"11月21日 週六".into(),media:h.media.clone(),bt_ready:true,..Default::default()};
             let raw=egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,Vec2::new(w,hgt))),time:Some(h.t),focused:true,
                 viewports:std::iter::once((egui::ViewportId::ROOT,egui::ViewportInfo{native_pixels_per_point:Some(ppp),..Default::default()})).collect(),..Default::default()};
             let app=&mut h.app;
@@ -238,14 +238,14 @@ fn artist_filled_in_later_requeries_lyrics_with_the_full_credit(){
     // 波点：换歌后本机歌曲库约 30 秒才写入，先只有歌名，随后补上歌手和歌曲 ID。
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();lyrics_on(&mut h);
     let (release,_)=busy(&mut h);
-    let bare=song("bodian_pc.exe","微风细雨","",229.3);
+    let bare=song("bodian_pc.exe","微風細雨","",229.3);
     h.media=bare.clone();h.frame(vec![]);
     let first=h.app.ly.pending.is_some().then(||h.app.ly.song.as_ref().map(|song|(song.title.clone(),song.artist.clone()))).flatten();
-    println!("只有歌名时排队的查询：{first:?}，key={}",h.app.ly.key);
-    let mut full=bare.clone();full.artist="邓丽君".into();full.song_id=Some(27148558);
+    println!("只有歌名時排隊的查詢：{first:?}，key={}",h.app.ly.key);
+    let mut full=bare.clone();full.artist="鄧麗君".into();full.song_id=Some(27148558);
     h.media=full;h.frame(vec![]);
     let second=h.app.ly.pending.is_some().then(||h.app.ly.song.as_ref().map(|song|(song.title.clone(),song.artist.clone()))).flatten();
-    println!("补上歌手后排队的查询：{second:?}，key={}",h.app.ly.key);
-    assert_eq!(second,Some(("微风细雨".into(),"邓丽君".into())),"补上歌手后要按完整署名重新查询");
+    println!("補上歌手後排隊的查詢：{second:?}，key={}",h.app.ly.key);
+    assert_eq!(second,Some(("微風細雨".into(),"鄧麗君".into())),"補上歌手後要按完整署名重新查詢");
     finish(&mut h,release);
 }

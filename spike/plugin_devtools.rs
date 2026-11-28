@@ -176,7 +176,7 @@ impl LocalPlugins {
                         .insert(id, WatchedPackage::new(record, package));
                 }
                 Err(error) => {
-                    let message = format!("自动重载失败：{error}");
+                    let message = format!("自動過載失敗：{error}");
                     self.errors.insert(id.clone(), message.clone());
                     self.devtools.logs.append(&id, vec![message]);
                 }
@@ -189,7 +189,7 @@ impl LocalPlugins {
         let previous = &record.package.as_ref().unwrap().manifest;
         let package = Package::read(&record.origin)?;
         if package.manifest.id != id || previous.runtime != package.manifest.runtime {
-            return Err(fail("已安装插件的 ID 和运行环境须保持一致"));
+            return Err(fail("已安裝外掛的 ID 和執行環境須保持一致"));
         }
         #[cfg(windows)]
         let previous_network = previous.network.clone();
@@ -338,7 +338,7 @@ pub(super) fn run_script(
                             None => format!("{entry}：{message}"),
                         }
                     })
-                    .unwrap_or_else(|| format!("{entry}：脚本抛出异常"));
+                    .unwrap_or_else(|| format!("{entry}：指令碼丟擲異常"));
                 Err(fail(&detail))
             }
             Err(other) => Err(fail(&format!("{entry}：{other}"))),
@@ -359,7 +359,7 @@ fn script_location(stack: &str) -> Option<(u32, u32)> {
 #[cfg(windows)]
 pub(super) fn capability_report(manifest: &Value) -> String {
     let runtime = manifest["runtime"].as_str().unwrap_or("");
-    let mut report = String::from("能力自检");
+    let mut report = String::from("能力自檢");
     for name in manifest["capabilities"]
         .as_array()
         .into_iter()
@@ -379,7 +379,7 @@ pub(super) fn capability_report(manifest: &Value) -> String {
                     | "mail.view"
                     | "navigation.shortcuts"
                     | "wireless.receivers" => "可用",
-                    _ => "实验",
+                    _ => "實驗",
                 }
             }
             _ => "未支持",

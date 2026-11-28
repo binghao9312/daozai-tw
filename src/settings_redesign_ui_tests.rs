@@ -7,12 +7,12 @@ fn merged_mail_switch_migrates_old_off_to_module_off(){
     h.app.settings.visible_pages[crate::app::MAIL_PAGE]=true;h.app.settings.mail_enabled=false;
     assert!(!h.app.mail_active());
     h.app.migrate_merged_switches();
-    assert!(!h.app.settings.visible_pages[crate::app::MAIL_PAGE],"旧的新邮件提醒关闭，迁移为邮箱模块关闭");
-    assert!(h.app.settings.mail_enabled,"内部开关恢复为开，以后只由模块开关控制");
-    assert!(!h.app.mail_active(),"迁移前后都不收信");
-    assert!(crate::model::Settings::load().mail_enabled,"迁移结果要保存");
+    assert!(!h.app.settings.visible_pages[crate::app::MAIL_PAGE],"舊的新郵件提醒關閉，遷移為郵箱模組關閉");
+    assert!(h.app.settings.mail_enabled,"內部開關恢復為開，以後只由模組開關控制");
+    assert!(!h.app.mail_active(),"遷移前後都不收信");
+    assert!(crate::model::Settings::load().mail_enabled,"遷移結果要儲存");
     h.app.set_page_visible(crate::app::MAIL_PAGE,true);
-    assert!(h.app.mail_active(),"重新打开模块即恢复收信，不再需要第二个开关");
+    assert!(h.app.mail_active(),"重新開啟模組即恢復收信，不再需要第二個開關");
 }
 
 #[test]
@@ -44,7 +44,7 @@ fn merged_mail_switch_keeps_last_page_behavior(){
     h.app.settings.mail_enabled=false;
     h.app.migrate_merged_switches();
     assert!(h.app.settings.visible_pages[crate::app::MAIL_PAGE]);
-    assert!(!h.app.settings.mail_enabled,"关不掉模块时保留旧的内部开关");
+    assert!(!h.app.settings.mail_enabled,"關不掉模組時保留舊的內部開關");
     assert!(!h.app.mail_active());
 }
 
@@ -70,7 +70,7 @@ fn settings_every_tab_renders_with_modules_on_and_off(){
         for tab in 0..=16 {
             h.app.settings_tab=tab;
             for _ in 0..2 {let _=h.ctx.run(egui::RawInput::default(),|ctx|h.app.settings_ui(ctx,false));}
-            assert_eq!(h.app.settings_tab,tab,"绘制分页 {tab} 不应自行跳转");
+            assert_eq!(h.app.settings_tab,tab,"繪製分頁 {tab} 不應自行跳轉");
         }
     }
 }
@@ -91,7 +91,7 @@ fn settings_sidebar_keeps_about_visible_at_minimum_height(){
     let frame=output.lock().unwrap().take().unwrap();
     for label in ["常規","天氣","關於"] {
         let rect=frame.shapes.iter().find_map(|s|match &s.shape{egui::Shape::Text(t) if t.galley.text()==label && t.pos.x<180.0=>Some(t.visual_bounding_rect()),_=>None})
-            .unwrap_or_else(||panic!("侧栏缺少 {label}"));
+            .unwrap_or_else(||panic!("側欄缺少 {label}"));
         assert!(rect.bottom()<=450.0,"{label} 超出窗口底部：{rect:?}");
     }
 }

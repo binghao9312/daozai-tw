@@ -96,7 +96,7 @@ impl Component {
                         if enabled { b"1" } else { b"0" },
                     )
                 })
-                .map_err(|_| "无法保存电量增强开关")?;
+                .map_err(|_| "無法儲存電量增強開關")?;
             state.enabled = enabled;
             state.error = None;
             if !enabled {
@@ -137,7 +137,7 @@ impl Component {
                         installation: None,
                     })
                 } else {
-                    Err("需要检查组件更新".into())
+                    Err("需要檢查元件更新".into())
                 }
                 .or_else(|error| {
                     if allow_download && !work.load(Ordering::Relaxed) {
@@ -168,7 +168,7 @@ impl Component {
         if result.is_err() {
             let mut state = self.state.lock().unwrap_or_else(|error| error.into_inner());
             state.work = None;
-            state.error = Some("无法启动组件安装任务".into());
+            state.error = Some("無法啟動元件安裝任務".into());
         }
     }
 }
@@ -198,7 +198,7 @@ fn manifest_url() -> Url {
     Url::parse(&format!(
         "https://gitee.com{REPOSITORY_PATH}/raw/master/wireless-battery/component.json"
     ))
-    .expect("固定的电量组件清单地址")
+    .expect("固定的電量元件清單地址")
 }
 
 fn read_manifest(reader: impl Read) -> Result<Package, &'static str> {
@@ -210,12 +210,12 @@ fn read_manifest(reader: impl Read) -> Result<Package, &'static str> {
         sha256: String,
     }
 
-    const INVALID: &str = "电量组件发布信息无效";
+    const INVALID: &str = "電量元件釋出資訊無效";
     let mut bytes = Vec::new();
     reader
         .take(MANIFEST_LIMIT + 1)
         .read_to_end(&mut bytes)
-        .map_err(|_| "无法读取电量组件发布信息")?;
+        .map_err(|_| "無法讀取電量元件釋出資訊")?;
     if bytes.len() as u64 > MANIFEST_LIMIT {
         return Err(INVALID);
     }
@@ -300,18 +300,18 @@ fn request_component(
     resource: Resource,
     cancel: &AtomicBool,
 ) -> Result<ureq::Response, String> {
-    const REDIRECT_ERROR: &str = "电量组件下载地址发生非预期跳转";
+    const REDIRECT_ERROR: &str = "電量元件下載地址發生非預期跳轉";
     let manifest = matches!(resource, Resource::Manifest);
     let network_error = if manifest {
-        "无法获取电量组件，请检查网络后重试"
+        "無法獲取電量元件，請檢查網路後重試"
     } else {
-        "无法下载电量组件，请重试"
+        "無法下載電量元件，請重試"
     };
     let mut url = first.clone();
     // 发布附件最多经过仓库附件页和文件服务器两跳。
     for _ in 0..3 {
         if cancel.load(Ordering::Relaxed) {
-            return Err("已取消下载".into());
+            return Err("已取消下載".into());
         }
         let mut request = agent
             .get(url.as_str())
@@ -321,7 +321,7 @@ fn request_component(
             request = request.set("Cache-Control", "no-cache");
         }
         let response = request.call().map_err(|error| match error {
-            ureq::Error::Status(404, _) if manifest => "官方电量组件暂未发布",
+            ureq::Error::Status(404, _) if manifest => "官方電量元件暫未釋出",
             _ => network_error,
         })?;
         match response.status() {
@@ -343,7 +343,7 @@ fn binary_path(directory: &Path, package: &Package) -> PathBuf {
 }
 
 fn cached(directory: &Path, cancel: &AtomicBool) -> Result<PathBuf, String> {
-    let invalid = || "电量组件需要重新下载".to_owned();
+    let invalid = || "電量元件需要重新下載".to_owned();
     let receipt = File::open(directory.join(RECEIPT)).map_err(|_| invalid())?;
     let package = serde_json::from_reader::<_, Receipt>(receipt.take(1024))
         .ok()
@@ -371,7 +371,7 @@ fn download(directory: &Path, cancel: &AtomicBool) -> Result<Prepared, String> {
     let response = request_component(&agent, &manifest_url(), Resource::Manifest, cancel)?;
     let package = read_manifest(response.into_reader())?;
     if cancel.load(Ordering::Relaxed) {
-        return Err("已取消下载".into());
+        return Err("已取消下載".into());
     }
     if let Ok(path) = cached(directory, cancel) {
         if path == binary_path(directory, &package) {
@@ -381,7 +381,7 @@ fn download(directory: &Path, cancel: &AtomicBool) -> Result<Prepared, String> {
             });
         }
     }
-    let asset_url = Url::parse(&package.url).map_err(|_| "电量组件下载地址无效")?;
+    let asset_url = Url::parse(&package.url).map_err(|_| "電量元件下載地址無效")?;
     let response = request_component(&agent, &asset_url, Resource::Asset, cancel)?;
     prepare(directory, package, cancel, response.into_reader())
 }
@@ -395,24 +395,24 @@ fn preview_asset() -> Result<Option<(Package, File)>, String> {
         package: Receipt,
     }
     let path = std::env::current_exe()
-        .map_err(|_| "无法找到测试版程序")?
+        .map_err(|_| "無法找到測試版程式")?
         .with_file_name(TEST_FEED);
     let feed = match File::open(path) {
         Ok(file) => file,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
-        Err(_) => return Err("无法读取本地验收源".into()),
+        Err(_) => return Err("無法讀取本地驗收源".into()),
     };
-    let feed: Feed = serde_json::from_reader(feed.take(4096)).map_err(|_| "本地验收源格式无效")?;
+    let feed: Feed = serde_json::from_reader(feed.take(4096)).map_err(|_| "本地驗收源格式無效")?;
     if !feed.artifact.is_absolute()
         || feed.artifact.file_name().and_then(|name| name.to_str()) != Some("daozai-halo.exe")
     {
-        return Err("本地验收组件路径无效".into());
+        return Err("本地驗收元件路徑無效".into());
     }
     let package = feed
         .package
         .package(String::new())
-        .ok_or("本地验收组件校验信息无效")?;
-    let file = File::open(feed.artifact).map_err(|_| "无法读取本地验收组件")?;
+        .ok_or("本地驗收元件校驗資訊無效")?;
+    let file = File::open(feed.artifact).map_err(|_| "無法讀取本地驗收元件")?;
     Ok(Some((package, file)))
 }
 
@@ -432,10 +432,10 @@ struct Prepared {
 impl Prepared {
     fn install(self, directory: &Path) -> Result<PathBuf, String> {
         if let Some((staged, receipt)) = self.installation {
-            crate::model::replace_file(&staged.0, &self.path).map_err(|_| "无法安装电量组件")?;
-            let metadata = serde_json::to_vec(&receipt).map_err(|_| "无法保存电量组件版本")?;
+            crate::model::replace_file(&staged.0, &self.path).map_err(|_| "無法安裝電量元件")?;
+            let metadata = serde_json::to_vec(&receipt).map_err(|_| "無法儲存電量元件版本")?;
             crate::model::atomic_write(&directory.join(RECEIPT), &metadata)
-                .map_err(|_| "无法保存电量组件版本")?;
+                .map_err(|_| "無法儲存電量元件版本")?;
         }
         Ok(self.path)
     }
@@ -456,7 +456,7 @@ fn prepare(
             installation: None,
         });
     }
-    fs::create_dir_all(directory).map_err(|_| "无法创建电量组件目录")?;
+    fs::create_dir_all(directory).map_err(|_| "無法建立電量元件目錄")?;
     let temporary = Temporary(directory.join(format!(
         ".download-{}-{}",
         std::process::id(),
@@ -466,10 +466,10 @@ fn prepare(
         .create_new(true)
         .write(true)
         .open(&temporary.0)
-        .map_err(|_| "无法写入电量组件目录")?;
+        .map_err(|_| "無法寫入電量元件目錄")?;
     updates::transfer(&mut input, &mut output, &package, cancel, |_| {})
-        .map_err(|_| "电量组件下载不完整或校验失败")?;
-    output.sync_all().map_err(|_| "无法保存电量组件")?;
+        .map_err(|_| "電量元件下載不完整或校驗失敗")?;
+    output.sync_all().map_err(|_| "無法儲存電量元件")?;
     Ok(Prepared {
         path,
         installation: Some((
@@ -515,7 +515,7 @@ mod tests {
         ] {
             let mut changed = value.clone();
             changed[field] = invalid;
-            assert!(parse(&changed).is_err(), "错误字段 {field}");
+            assert!(parse(&changed).is_err(), "錯誤欄位 {field}");
         }
         assert!(read_manifest(&b""[..]).is_err());
         assert!(read_manifest(&b"<html>Not Found</html>"[..]).is_err());
@@ -615,14 +615,14 @@ mod tests {
     fn optional_battery_reports_missing_or_invalid_gitee_responses() {
         let feed = manifest_url();
         for (status, headers, hint) in [
-            (404, "", "暂未发布"),
-            (500, "", "无法获取"),
-            (204, "", "无法获取"),
-            (302, "", "跳转"),
+            (404, "", "暫未釋出"),
+            (500, "", "無法獲取"),
+            (204, "", "無法獲取"),
+            (302, "", "跳轉"),
             (
                 302,
                 "Location: https://untrusted.example/private\r\n",
-                "跳转",
+                "跳轉",
             ),
         ] {
             let expected = feed.to_string();
@@ -680,7 +680,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "需要在测试二进制旁配置本地验收组件"]
+    #[ignore = "需要在測試二進位制旁配置本地驗收元件"]
     fn optional_battery_preview_installs_and_runs_only_after_opt_in() {
         assert!(option_env!("DAOZAI_TEST_BUILD").is_some());
         assert!(preview_asset().unwrap().is_some());
@@ -688,11 +688,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "需要连接已公开发布电量组件的 Gitee 仓库"]
+    #[ignore = "需要連線已公開發布電量元件的 Gitee 倉庫"]
     fn optional_battery_gitee_installs_and_runs_only_after_opt_in() {
         assert!(
             option_env!("DAOZAI_TEST_BUILD").is_none(),
-            "请使用正式构建参数"
+            "請使用正式構建引數"
         );
         verify_installation(std::time::Duration::from_secs(90));
     }
@@ -736,7 +736,7 @@ mod tests {
             if let Some(snapshot) = worker.snapshot(Instant::now()) {
                 break snapshot;
             }
-            assert!(Instant::now() < deadline, "组件没有返回验收快照");
+            assert!(Instant::now() < deadline, "元件沒有返回驗收快照");
             std::thread::sleep(Duration::from_millis(50));
         };
         assert_eq!(snapshot.generation, 1);

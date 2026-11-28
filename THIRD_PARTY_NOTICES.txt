@@ -1,15 +1,15 @@
-Google Antigravity 品牌标识
-assets/ai-icons/antigravity.svg 使用 Google Antigravity 官方单色图标，保留透明背景。
+Google Antigravity 品牌標識
+assets/ai-icons/antigravity.svg 使用 Google Antigravity 官方單色圖示，保留透明背景。
 官方素材：https://antigravity.google/press
 
-豆包品牌标识
-assets/ai-icons/doubao.png 使用豆包官方头像标识，保留原始配色与透明底。
-产品官网：https://www.doubao.com/chat/
+豆包品牌標識
+assets/ai-icons/doubao.png 使用豆包官方頭像標識，保留原始配色與透明底。
+產品官網：https://www.doubao.com/chat/
 官方素材：https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/web/doubao_avatar_new.png
 
 fly-island
 https://github.com/flyl1u/fly-island
-微信任务栏提醒与 QQ Windows 通知接入参考其实现。
+微信工作列提醒與 QQ Windows 通知接入參考其實現。
 
 MIT License
 
@@ -33,19 +33,19 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-日程来源标识
-飞书：https://lf-package-cn.feishucdn.com/obj/feishu-static/lark/open/website/favicon-logo.svg
-钉钉：https://img.alicdn.com/imgextra/i3/O1CN01WMvMRG1ks3Ixc9x1v_!!6000000004738-55-tps-32-32.svg（开放平台官网矢量标记，使用白色标记搭配蓝色底色）
-企业微信：https://wwcdn.weixin.qq.com/node/wwnl/wwnl/style/images/officialImages$h6afc438.svg（官网 LogoSingle 矢量图标）
+日程來源標識
+飛書：https://lf-package-cn.feishucdn.com/obj/feishu-static/lark/open/website/favicon-logo.svg
+釘釘：https://img.alicdn.com/imgextra/i3/O1CN01WMvMRG1ks3Ixc9x1v_!!6000000004738-55-tps-32-32.svg（開放平臺官網向量標記，使用白色標記搭配藍色底色）
+企業微信：https://wwcdn.weixin.qq.com/node/wwnl/wwnl/style/images/officialImages$h6afc438.svg（官網 LogoSingle 向量圖示）
 
-QQ 客户端标识
-assets/qq-client.png 来自 QQ Windows 客户端 9.9.21 内置的 resource/favicon-default.png（官方透明图标）。
-品牌规范：https://qq.design/brand/BrandDesign/Logo/
+QQ 客戶端標識
+assets/qq-client.png 來自 QQ Windows 客戶端 9.9.21 內建的 resource/favicon-default.png（官方透明圖示）。
+品牌規範：https://qq.design/brand/BrandDesign/Logo/
 
-无线设备电量协议
-CompX、HyperX、SteelSeries、XM2we、LAMZU、WLmouse、VAXEE 和迈从电量读取参考下列项目的协议说明与样本。
-可选电量组件使用 HaloBattery v1.18.0（3c2a07260ee0946879dbf4851939506ee20ef72f）的采集代码。
-组件的上游归属与运行时许可随独立组件分发，可运行 daozai-halo.exe --licenses 查看。
+無線裝置電量協議
+CompX、HyperX、SteelSeries、XM2we、LAMZU、WLmouse、VAXEE 和邁從電量讀取參考下列專案的協議說明與樣本。
+可選電量元件使用 HaloBattery v1.18.0（3c2a07260ee0946879dbf4851939506ee20ef72f）的採集程式碼。
+元件的上游歸屬與執行時許可隨獨立元件分發，可執行 daozai-halo.exe --licenses 檢視。
 https://github.com/HeyOkay/HaloBattery
 https://github.com/andrewrabert/python-pulsar-mouse-tool
 https://github.com/LennardKittner/HyperHeadset
@@ -81,7 +81,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 TokenBar
-额度接口映射、凭据文件结构及 Windows 代理处理参考本机 TokenBar 项目。
+額度介面對映、憑據檔案結構及 Windows 代理處理參考本機 TokenBar 專案。
 
 MIT License
 
@@ -108,9 +108,9 @@ SOFTWARE.
 
 LobeHub Icons
 https://github.com/lobehub/lobe-icons
-AI 服务标识用于识别相应服务。
-新增标识来源：packages/static-svg/icons/opencode.svg、minimax-color.svg、zhipu.svg。
-对应本项目 assets/ai-icons/opencode.svg、minimax.svg、glm.svg；沿用下列 MIT 许可，不授予商标权。
+AI 服務標識用於識別相應服務。
+新增標識來源：packages/static-svg/icons/opencode.svg、minimax-color.svg、zhipu.svg。
+對應本專案 assets/ai-icons/opencode.svg、minimax.svg、glm.svg；沿用下列 MIT 許可，不授予商標權。
 
 MIT License
 
@@ -137,7 +137,7 @@ SOFTWARE.
 
 ai-usagebar
 https://github.com/akitaonrails/ai-usagebar
-Grok Bot Windows 凭据读取与周额度协议参考。
+Grok Bot Windows 憑據讀取與周額度協議參考。
 
 MIT License
 
@@ -164,7 +164,7 @@ SOFTWARE.
 
 grok-bot-usage (gbu)
 https://github.com/Kargatharaakash/grok-bot-usage
-Grok Bot 浏览器授权、多账号与令牌续期流程参考。
+Grok Bot 瀏覽器授權、多帳號與令牌續期流程參考。
 
 MIT License
 
@@ -191,7 +191,7 @@ SOFTWARE.
 
 CodeBurn
 https://github.com/getagentseal/codeburn
-Grok Bot 额度字段与无个人额度状态处理参考。
+Grok Bot 額度欄位與無個人額度狀態處理參考。
 
 MIT License
 
@@ -215,9 +215,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-CodexBar — Gemini 网页订阅额度
+CodexBar — Gemini 網頁訂閱額度
 https://github.com/steipete/CodexBar
-借鉴 gemini-web 插件的只读用量查询与周期字段映射。
+借鑑 gemini-web 外掛的只讀用量查詢與週期欄位對映。
 
 MIT License
 
@@ -242,7 +242,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-Zstandard（Claude 本地额度缓存解压）
+Zstandard（Claude 本地額度快取解壓）
 zstd 0.13.4、zstd-safe 7.4.0、zstd-sys 2.1.2+zstd.1.5.7
 https://github.com/gyscos/zstd-rs
 
@@ -343,9 +343,9 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-eframe 0.31.1（MIT 许可）
+eframe 0.31.1（MIT 許可）
 https://github.com/emilk/egui
-回移上游提交 983155456c964fcc92c951ed6b1c721cc24a205c 的绘图上下文复用修复。
+回移上游提交 983155456c964fcc92c951ed6b1c721cc24a205c 的繪圖上下文複用修復。
 https://github.com/emilk/egui/commit/983155456c964fcc92c951ed6b1c721cc24a205c
 
 Copyright (c) 2018-2021 Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
@@ -407,17 +407,17 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-OpenCC 简繁转换词库
+OpenCC 簡繁轉換詞庫
 https://github.com/BYVoid/OpenCC
-assets/s2t/ 的歌词简转繁资料由 OpenCC 词库经 scripts/gen-s2t.py 精简产生（经由 opencc-python-reimplemented 取得）。
-许可: Apache-2.0，许可全文见下方各 Apache-2.0 依赖所附的 Apache License, Version 2.0。
+assets/s2t/ 的歌詞簡轉繁資料由 OpenCC 詞庫經 scripts/gen-s2t.py 精簡產生（經由 opencc-python-reimplemented 取得）。
+許可: Apache-2.0，許可全文見下方各 Apache-2.0 依賴所附的 Apache License, Version 2.0。
 
 === Rust dependencies ===
-以下为锁定依赖的许可与版权文本；包括跨平台开发依赖。
+以下為鎖定依賴的許可與版權文字；包括跨平臺開發依賴。
 
 --- ab_glyph 0.2.32 ---
-许可: Apache-2.0
-项目: https://github.com/alexheretic/ab-glyph
+許可: Apache-2.0
+專案: https://github.com/alexheretic/ab-glyph
 
 LICENSE
                                  Apache License
@@ -599,8 +599,8 @@ LICENSE
 
 
 --- ab_glyph_rasterizer 0.1.10 ---
-许可: Apache-2.0
-项目: https://github.com/alexheretic/ab-glyph
+許可: Apache-2.0
+專案: https://github.com/alexheretic/ab-glyph
 
 LICENSE
                                  Apache License
@@ -782,8 +782,8 @@ LICENSE
 
 
 --- adler2 2.0.1 ---
-许可: 0BSD OR MIT OR Apache-2.0
-项目: https://github.com/oyvindln/adler2
+許可: 0BSD OR MIT OR Apache-2.0
+專案: https://github.com/oyvindln/adler2
 
 LICENSE-0BSD
 Copyright (C) Jonas Schievink <jonasschievink@gmail.com>
@@ -1031,8 +1031,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- ahash 0.8.12 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/tkaitchuck/ahash
+許可: MIT OR Apache-2.0
+專案: https://github.com/tkaitchuck/ahash
 
 LICENSE-APACHE
                               Apache License
@@ -1267,8 +1267,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- aho-corasick 1.1.5 ---
-许可: Unlicense OR MIT
-项目: https://github.com/BurntSushi/aho-corasick
+許可: Unlicense OR MIT
+專案: https://github.com/BurntSushi/aho-corasick
 
 COPYING
 This project is dual-licensed under the Unlicense and MIT licenses.
@@ -1302,7 +1302,7 @@ THE SOFTWARE.
 
 zip
 https://github.com/zip-rs/zip2
-诊断包 ZIP 归档。
+診斷包 ZIP 歸檔。
 
 The MIT License (MIT)
 
@@ -1328,8 +1328,8 @@ SOFTWARE.
 
 
 --- android-activity 0.6.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-mobile/android-activity
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-mobile/android-activity
 
 LICENSE
 # License
@@ -1560,8 +1560,8 @@ SOFTWARE.
 
 
 --- android-properties 0.2.2 ---
-许可: MIT
-项目: https://github.com/miklelappo/android-properties
+許可: MIT
+專案: https://github.com/miklelappo/android-properties
 
 LICENSE
 MIT License
@@ -1588,8 +1588,8 @@ SOFTWARE.
 
 
 --- android_system_properties 0.1.6 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/nical/android_system_properties
+許可: MIT OR Apache-2.0
+專案: https://github.com/nical/android_system_properties
 
 LICENSE-APACHE
 Copyright 2016 Nicolas Silva
@@ -1631,8 +1631,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 --- arboard 3.7.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/1Password/arboard
+許可: MIT OR Apache-2.0
+專案: https://github.com/1Password/arboard
 
 LICENSE-APACHE.txt
 
@@ -1839,8 +1839,8 @@ SOFTWARE.
 
 
 --- arrayref 0.3.9 ---
-许可: BSD-2-Clause
-项目: https://github.com/droundy/arrayref
+許可: BSD-2-Clause
+專案: https://github.com/droundy/arrayref
 
 LICENSE
 Copyright (c) 2015 David Roundy <roundyd@physics.oregonstate.edu>
@@ -1872,8 +1872,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 --- arrayvec 0.7.8 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/bluss/arrayvec
+許可: MIT OR Apache-2.0
+專案: https://github.com/bluss/arrayvec
 
 LICENSE-APACHE
                               Apache License
@@ -2108,8 +2108,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- as-raw-xcb-connection 1.0.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/psychon/as-raw-xcb-connection
+許可: MIT OR Apache-2.0
+專案: https://github.com/psychon/as-raw-xcb-connection
 
 LICENSE-APACHE
 
@@ -2345,8 +2345,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- ash 0.38.0+1.3.281 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/ash-rs/ash
+許可: MIT OR Apache-2.0
+專案: https://github.com/ash-rs/ash
 
 LICENSE-APACHE
 Apache License
@@ -2447,8 +2447,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- atomic-waker 1.1.2 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/smol-rs/atomic-waker
+許可: Apache-2.0 OR MIT
+專案: https://github.com/smol-rs/atomic-waker
 
 LICENSE-APACHE
                               Apache License
@@ -2729,8 +2729,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- autocfg 1.5.1 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/cuviper/autocfg
+許可: Apache-2.0 OR MIT
+專案: https://github.com/cuviper/autocfg
 
 LICENSE-APACHE
                               Apache License
@@ -2965,8 +2965,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- base64 0.13.1 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/marshallpierce/rust-base64
+許可: MIT/Apache-2.0
+專案: https://github.com/marshallpierce/rust-base64
 
 LICENSE-APACHE
                               Apache License
@@ -3197,8 +3197,8 @@ THE SOFTWARE.
 
 
 --- base64 0.21.7 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/marshallpierce/rust-base64
+許可: MIT OR Apache-2.0
+專案: https://github.com/marshallpierce/rust-base64
 
 LICENSE-APACHE
                               Apache License
@@ -3429,8 +3429,8 @@ THE SOFTWARE.
 
 
 --- base64 0.22.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/marshallpierce/rust-base64
+許可: MIT OR Apache-2.0
+專案: https://github.com/marshallpierce/rust-base64
 
 LICENSE-APACHE
                               Apache License
@@ -3661,8 +3661,8 @@ THE SOFTWARE.
 
 
 --- bit-set 0.8.0 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/contain-rs/bit-set
+許可: Apache-2.0 OR MIT
+專案: https://github.com/contain-rs/bit-set
 
 LICENSE-APACHE
                               Apache License
@@ -3897,8 +3897,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- bit-vec 0.8.0 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/contain-rs/bit-vec
+許可: Apache-2.0 OR MIT
+專案: https://github.com/contain-rs/bit-vec
 
 LICENSE-APACHE
                               Apache License
@@ -4133,8 +4133,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- bitflags 1.3.2 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/bitflags/bitflags
+許可: MIT/Apache-2.0
+專案: https://github.com/bitflags/bitflags
 
 LICENSE-APACHE
                               Apache License
@@ -4369,8 +4369,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- bitflags 2.13.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/bitflags/bitflags
+許可: MIT OR Apache-2.0
+專案: https://github.com/bitflags/bitflags
 
 LICENSE-APACHE
                               Apache License
@@ -4605,16 +4605,16 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- block 0.1.6 ---
-许可: MIT
-项目: http://github.com/SSheldon/rust-block
+許可: MIT
+專案: http://github.com/SSheldon/rust-block
 
 --- block2 0.5.1 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- bufstream 0.1.4 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/alexcrichton/bufstream
+許可: MIT/Apache-2.0
+專案: https://github.com/alexcrichton/bufstream
 
 LICENSE-APACHE
                               Apache License
@@ -4849,8 +4849,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- bumpalo 3.20.3 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/fitzgen/bumpalo
+許可: MIT OR Apache-2.0
+專案: https://github.com/fitzgen/bumpalo
 
 LICENSE-APACHE
                               Apache License
@@ -5085,8 +5085,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- bytemuck 1.25.2 ---
-许可: Zlib OR Apache-2.0 OR MIT
-项目: https://github.com/Lokathor/bytemuck
+許可: Zlib OR Apache-2.0 OR MIT
+專案: https://github.com/Lokathor/bytemuck
 
 LICENSE-APACHE
 Apache License
@@ -5179,8 +5179,8 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 
 --- bytemuck_derive 1.12.1 ---
-许可: Zlib OR Apache-2.0 OR MIT
-项目: https://github.com/Lokathor/bytemuck
+許可: Zlib OR Apache-2.0 OR MIT
+專案: https://github.com/Lokathor/bytemuck
 
 LICENSE-APACHE
 Apache License
@@ -5273,8 +5273,8 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 
 --- byteorder 1.5.0 ---
-许可: Unlicense OR MIT
-项目: https://github.com/BurntSushi/byteorder
+許可: Unlicense OR MIT
+專案: https://github.com/BurntSushi/byteorder
 
 COPYING
 This project is dual-licensed under the Unlicense and MIT licenses.
@@ -5307,8 +5307,8 @@ THE SOFTWARE.
 
 
 --- byteorder-lite 0.1.0 ---
-许可: Unlicense OR MIT
-项目: https://github.com/image-rs/byteorder-lite
+許可: Unlicense OR MIT
+專案: https://github.com/image-rs/byteorder-lite
 
 LICENSE-MIT
 The MIT License (MIT)
@@ -5335,8 +5335,8 @@ THE SOFTWARE.
 
 
 --- bytes 1.12.1 ---
-许可: MIT
-项目: https://github.com/tokio-rs/bytes
+許可: MIT
+專案: https://github.com/tokio-rs/bytes
 
 LICENSE
 Copyright (c) 2018 Carl Lerche
@@ -5367,8 +5367,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- calloop 0.13.0 ---
-许可: MIT
-项目: https://github.com/Smithay/calloop
+許可: MIT
+專案: https://github.com/Smithay/calloop
 
 LICENSE.txt
 Copyright (c) 2018 Victor Berger
@@ -5393,8 +5393,8 @@ THE SOFTWARE.
 
 
 --- calloop 0.14.5 ---
-许可: MIT
-项目: https://github.com/Smithay/calloop
+許可: MIT
+專案: https://github.com/Smithay/calloop
 
 LICENSE.txt
 Copyright (c) 2018 Victor Berger
@@ -5419,8 +5419,8 @@ THE SOFTWARE.
 
 
 --- calloop-wayland-source 0.4.1 ---
-许可: MIT
-项目: https://github.com/smithay/calloop-wayland-source
+許可: MIT
+專案: https://github.com/smithay/calloop-wayland-source
 
 LICENSE.txt
 Copyright (c) 2023 Kirill Chibisov
@@ -5444,8 +5444,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --- cc 1.10.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/cc-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/cc-rs
 
 LICENSE-APACHE
                               Apache License
@@ -5680,8 +5680,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- cfg-if 1.0.5 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/cfg-if
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/cfg-if
 
 LICENSE-APACHE
                               Apache License
@@ -5916,8 +5916,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- cfg_aliases 0.2.2 ---
-许可: MIT
-项目: https://github.com/katharostech/cfg_aliases
+許可: MIT
+專案: https://github.com/katharostech/cfg_aliases
 
 LICENSE
 MIT License
@@ -5932,8 +5932,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 --- cgl 0.3.2 ---
-许可: MIT / Apache-2.0
-项目: https://github.com/servo/cgl-rs
+許可: MIT / Apache-2.0
+專案: https://github.com/servo/cgl-rs
 
 COPYING
 Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
@@ -6176,8 +6176,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- charset 0.1.5 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/hsivonen/charset
+許可: Apache-2.0 OR MIT
+專案: https://github.com/hsivonen/charset
 
 LICENSE-APACHE
 
@@ -6413,8 +6413,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- chrono 0.4.45 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/chronotope/chrono
+許可: MIT OR Apache-2.0
+專案: https://github.com/chronotope/chrono
 
 LICENSE.txt
 Rust-chrono is dual-licensed under The MIT License [1] and
@@ -6660,8 +6660,8 @@ limitations under the License.
 
 
 --- chrono-tz 0.10.4 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/chronotope/chrono-tz
+許可: MIT OR Apache-2.0
+專案: https://github.com/chronotope/chrono-tz
 
 LICENSE
 Chrono-TZ is dual-licensed under the MIT License and Apache 2.0 Licence.
@@ -6895,16 +6895,16 @@ limitations under the License.
 
 
 --- clipboard-win 5.4.3 ---
-许可: BSL-1.0
-项目: https://github.com/DoumanAsh/clipboard-win
+許可: BSL-1.0
+專案: https://github.com/DoumanAsh/clipboard-win
 
 --- codespan-reporting 0.11.1 ---
-许可: Apache-2.0
-项目: https://github.com/brendanzab/codespan
+許可: Apache-2.0
+專案: https://github.com/brendanzab/codespan
 
 --- combine 4.6.9 ---
-许可: MIT
-项目: https://github.com/Marwes/combine
+許可: MIT
+專案: https://github.com/Marwes/combine
 
 LICENSE
 The MIT License (MIT)
@@ -6932,8 +6932,8 @@ THE SOFTWARE.
 
 
 --- concurrent-queue 2.5.0 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/smol-rs/concurrent-queue
+許可: Apache-2.0 OR MIT
+專案: https://github.com/smol-rs/concurrent-queue
 
 LICENSE-APACHE
                               Apache License
@@ -7166,8 +7166,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- core-foundation 0.10.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/servo/core-foundation-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/servo/core-foundation-rs
 
 LICENSE-APACHE
                               Apache License
@@ -7402,8 +7402,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- core-foundation 0.9.4 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/servo/core-foundation-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/servo/core-foundation-rs
 
 LICENSE-APACHE
                               Apache License
@@ -7638,8 +7638,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- core-foundation-sys 0.8.7 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/servo/core-foundation-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/servo/core-foundation-rs
 
 LICENSE-APACHE
                               Apache License
@@ -7874,8 +7874,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- core-graphics 0.23.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/servo/core-foundation-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/servo/core-foundation-rs
 
 LICENSE-APACHE
                               Apache License
@@ -8110,8 +8110,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- core-graphics-types 0.1.3 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/servo/core-foundation-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/servo/core-foundation-rs
 
 LICENSE-APACHE
                               Apache License
@@ -8346,8 +8346,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- core_detect 1.0.0 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/thomcc/core_detect
+許可: MIT/Apache-2.0
+專案: https://github.com/thomcc/core_detect
 
 LICENSE-APACHE
                               Apache License
@@ -8581,8 +8581,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- crc32fast 1.5.3 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/srijs/rust-crc32fast
+許可: MIT OR Apache-2.0
+專案: https://github.com/srijs/rust-crc32fast
 
 LICENSE-APACHE
                                  Apache License
@@ -8814,8 +8814,8 @@ SOFTWARE.
 
 
 --- crossbeam-utils 0.8.23 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/crossbeam-rs/crossbeam
+許可: MIT OR Apache-2.0
+專案: https://github.com/crossbeam-rs/crossbeam
 
 LICENSE-APACHE
                               Apache License
@@ -9052,8 +9052,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- crunchy 0.2.4 ---
-许可: MIT
-项目: https://github.com/eira-fransham/crunchy
+許可: MIT
+專案: https://github.com/eira-fransham/crunchy
 
 LICENSE
 The MIT License (MIT)
@@ -9080,8 +9080,8 @@ SOFTWARE.
 
 
 --- cursor-icon 1.2.0 ---
-许可: MIT OR Apache-2.0 OR Zlib
-项目: https://github.com/rust-windowing/cursor-icon
+許可: MIT OR Apache-2.0 OR Zlib
+專案: https://github.com/rust-windowing/cursor-icon
 
 LICENSE-APACHE
 
@@ -9325,8 +9325,8 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 
 --- data-encoding 2.11.1 ---
-许可: MIT
-项目: https://github.com/ia0/data-encoding
+許可: MIT
+專案: https://github.com/ia0/data-encoding
 
 LICENSE
 The MIT License (MIT)
@@ -9354,8 +9354,8 @@ SOFTWARE.
 
 
 --- data-url 0.3.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/servo/rust-url
+許可: MIT OR Apache-2.0
+專案: https://github.com/servo/rust-url
 
 LICENSE-APACHE
                               Apache License
@@ -9590,8 +9590,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- digest_auth 0.3.1 ---
-许可: MIT
-项目: https://git.ondrovo.com/packages/digest_auth_rs
+許可: MIT
+專案: https://git.ondrovo.com/packages/digest_auth_rs
 
 LICENSE.txt
 Copyright (c) 2019 Ondřej Hruška
@@ -9615,16 +9615,16 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
 OR OTHER DEALINGS IN THE SOFTWARE.
 
 --- dispatch 0.2.0 ---
-许可: MIT
-项目: http://github.com/SSheldon/rust-dispatch
+許可: MIT
+專案: http://github.com/SSheldon/rust-dispatch
 
 --- dispatch2 0.3.1 ---
-许可: Zlib OR Apache-2.0 OR MIT
-项目: https://github.com/madsmtm/objc2
+許可: Zlib OR Apache-2.0 OR MIT
+專案: https://github.com/madsmtm/objc2
 
 --- displaydoc 0.2.7 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/yaahc/displaydoc
+許可: MIT OR Apache-2.0
+專案: https://github.com/yaahc/displaydoc
 
 LICENSE-APACHE
                               Apache License
@@ -9857,8 +9857,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- dlib 0.5.3 ---
-许可: MIT
-项目: https://github.com/elinorbgr/dlib
+許可: MIT
+專案: https://github.com/elinorbgr/dlib
 
 LICENSE.txt
 Copyright (c) 2015 Victor Berger
@@ -9882,8 +9882,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --- document-features 0.2.12 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/slint-ui/document-features
+許可: MIT OR Apache-2.0
+專案: https://github.com/slint-ui/document-features
 
 LICENSE-APACHE
 Apache License
@@ -9984,8 +9984,8 @@ SOFTWARE.
 
 
 --- downcast-rs 1.2.1 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/marcianx/downcast-rs
+許可: MIT/Apache-2.0
+專案: https://github.com/marcianx/downcast-rs
 
 LICENSE-APACHE
                               Apache License
@@ -10220,8 +10220,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- dpi 0.1.2 ---
-许可: Apache-2.0 AND MIT
-项目: https://github.com/rust-windowing/winit
+許可: Apache-2.0 AND MIT
+專案: https://github.com/rust-windowing/winit
 
 LICENSE
 Apache License
@@ -10481,12 +10481,12 @@ have been licensed under extremely permissive terms.
 
 
 --- ecolor 0.31.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/emilk/egui
+許可: MIT OR Apache-2.0
+專案: https://github.com/emilk/egui
 
 --- eframe 0.31.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/emilk/egui/tree/master/crates/eframe
+許可: MIT OR Apache-2.0
+專案: https://github.com/emilk/egui/tree/master/crates/eframe
 
 LICENSE-APACHE
                               Apache License
@@ -10723,32 +10723,32 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- egui 0.31.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/emilk/egui
+許可: MIT OR Apache-2.0
+專案: https://github.com/emilk/egui
 
 --- egui-wgpu 0.31.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/emilk/egui/tree/master/crates/egui-wgpu
+許可: MIT OR Apache-2.0
+專案: https://github.com/emilk/egui/tree/master/crates/egui-wgpu
 
 --- egui-winit 0.31.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/emilk/egui/tree/master/crates/egui-winit
+許可: MIT OR Apache-2.0
+專案: https://github.com/emilk/egui/tree/master/crates/egui-winit
 
 --- egui_extras 0.31.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/emilk/egui
+許可: MIT OR Apache-2.0
+專案: https://github.com/emilk/egui
 
 --- egui_glow 0.31.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/emilk/egui/tree/master/crates/egui_glow
+許可: MIT OR Apache-2.0
+專案: https://github.com/emilk/egui/tree/master/crates/egui_glow
 
 --- emath 0.31.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/emilk/egui/tree/master/crates/emath
+許可: MIT OR Apache-2.0
+專案: https://github.com/emilk/egui/tree/master/crates/emath
 
 --- encoding_rs 0.8.42 ---
-许可: (Apache-2.0 OR MIT) AND BSD-3-Clause
-项目: https://github.com/hsivonen/encoding_rs
+許可: (Apache-2.0 OR MIT) AND BSD-3-Clause
+專案: https://github.com/hsivonen/encoding_rs
 
 LICENSE-APACHE
 
@@ -11013,24 +11013,24 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 --- enum-map 2.7.3 ---
-许可: MIT OR Apache-2.0
-项目: https://codeberg.org/xfix/enum-map
+許可: MIT OR Apache-2.0
+專案: https://codeberg.org/xfix/enum-map
 
 --- enum-map-derive 0.17.0 ---
-许可: MIT OR Apache-2.0
-项目: https://codeberg.org/xfix/enum-map
+許可: MIT OR Apache-2.0
+專案: https://codeberg.org/xfix/enum-map
 
 --- epaint 0.31.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/emilk/egui/tree/master/crates/epaint
+許可: MIT OR Apache-2.0
+專案: https://github.com/emilk/egui/tree/master/crates/epaint
 
 --- epaint_default_fonts 0.31.1 ---
-许可: (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0
-项目: https://github.com/emilk/egui/tree/master/crates/epaint_default_fonts
+許可: (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0
+專案: https://github.com/emilk/egui/tree/master/crates/epaint_default_fonts
 
 --- equivalent 1.0.3 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/indexmap-rs/equivalent
+許可: Apache-2.0 OR MIT
+專案: https://github.com/indexmap-rs/equivalent
 
 LICENSE-APACHE
                               Apache License
@@ -11265,8 +11265,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- errno 0.3.14 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/lambda-fairy/rust-errno
+許可: MIT OR Apache-2.0
+專案: https://github.com/lambda-fairy/rust-errno
 
 LICENSE-APACHE
                               Apache License
@@ -11501,8 +11501,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- error-code 3.4.0 ---
-许可: BSL-1.0
-项目: https://github.com/DoumanAsh/error-code
+許可: BSL-1.0
+專案: https://github.com/DoumanAsh/error-code
 
 LICENSE
 Boost Software License - Version 1.0 - August 17th, 2003
@@ -11531,8 +11531,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- fastrand 2.5.0 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/smol-rs/fastrand
+許可: Apache-2.0 OR MIT
+專案: https://github.com/smol-rs/fastrand
 
 LICENSE-APACHE
                               Apache License
@@ -11765,8 +11765,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- fax 0.2.7 ---
-许可: MIT
-项目: https://github.com/pdf-rs/fax
+許可: MIT
+專案: https://github.com/pdf-rs/fax
 
 LICENSE
 Copyright © 2021 The pdf-rs contributers.
@@ -11779,8 +11779,8 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 
 --- fdeflate 0.3.7 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/image-rs/fdeflate
+許可: MIT OR Apache-2.0
+專案: https://github.com/image-rs/fdeflate
 
 LICENSE-APACHE
 
@@ -11991,8 +11991,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- find-msvc-tools 0.1.15 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/cc-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/cc-rs
 
 LICENSE-APACHE
                               Apache License
@@ -12227,8 +12227,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- flate2 1.1.10 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/flate2-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/flate2-rs
 
 LICENSE-APACHE
                               Apache License
@@ -12463,8 +12463,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- float-cmp 0.9.0 ---
-许可: MIT
-项目: https://github.com/mikedilger/float-cmp
+許可: MIT
+專案: https://github.com/mikedilger/float-cmp
 
 LICENSE
 Copyright (c) 2014-2020 Optimal Computing (NZ) Ltd
@@ -12489,8 +12489,8 @@ IN THE SOFTWARE.
 
 
 --- foldhash 0.1.5 ---
-许可: Zlib
-项目: https://github.com/orlp/foldhash
+許可: Zlib
+專案: https://github.com/orlp/foldhash
 
 LICENSE
 Copyright (c) 2024 Orson Peters
@@ -12514,8 +12514,8 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 --- foreign-types 0.3.2 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/sfackler/foreign-types
+許可: MIT/Apache-2.0
+專案: https://github.com/sfackler/foreign-types
 
 LICENSE-APACHE
                                  Apache License
@@ -12745,8 +12745,8 @@ SOFTWARE.
 
 
 --- foreign-types 0.5.0 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/sfackler/foreign-types
+許可: MIT/Apache-2.0
+專案: https://github.com/sfackler/foreign-types
 
 LICENSE-APACHE
                                  Apache License
@@ -12976,8 +12976,8 @@ SOFTWARE.
 
 
 --- foreign-types-macros 0.2.4 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/sfackler/foreign-types
+許可: MIT/Apache-2.0
+專案: https://github.com/sfackler/foreign-types
 
 LICENSE-APACHE
                                  Apache License
@@ -13207,8 +13207,8 @@ SOFTWARE.
 
 
 --- foreign-types-shared 0.1.1 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/sfackler/foreign-types
+許可: MIT/Apache-2.0
+專案: https://github.com/sfackler/foreign-types
 
 LICENSE-APACHE
                                  Apache License
@@ -13438,8 +13438,8 @@ SOFTWARE.
 
 
 --- foreign-types-shared 0.3.1 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/sfackler/foreign-types
+許可: MIT/Apache-2.0
+專案: https://github.com/sfackler/foreign-types
 
 LICENSE-APACHE
                                  Apache License
@@ -13669,8 +13669,8 @@ SOFTWARE.
 
 
 --- form_urlencoded 1.2.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/servo/rust-url
+許可: MIT OR Apache-2.0
+專案: https://github.com/servo/rust-url
 
 LICENSE-APACHE
                               Apache License
@@ -13905,8 +13905,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- futures-core 0.3.34 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/futures-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/futures-rs
 
 LICENSE-APACHE
                               Apache License
@@ -14143,8 +14143,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- futures-task 0.3.34 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/futures-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/futures-rs
 
 LICENSE-APACHE
                               Apache License
@@ -14381,8 +14381,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- futures-util 0.3.34 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/futures-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/futures-rs
 
 LICENSE-APACHE
                               Apache License
@@ -14619,8 +14619,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- gethostname 1.1.0 ---
-许可: Apache-2.0
-项目: https://codeberg.org/swsnr/gethostname.rs.git
+許可: Apache-2.0
+專案: https://codeberg.org/swsnr/gethostname.rs.git
 
 LICENSE
                               Apache License
@@ -14827,8 +14827,8 @@ limitations under the License.
 
 
 --- getrandom 0.2.17 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-random/getrandom
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-random/getrandom
 
 LICENSE-APACHE
                               Apache License
@@ -15064,8 +15064,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- getrandom 0.4.3 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-random/getrandom
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-random/getrandom
 
 LICENSE-APACHE
                               Apache License
@@ -15301,12 +15301,12 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- gl_generator 0.14.0 ---
-许可: Apache-2.0
-项目: https://github.com/brendanzab/gl-rs/
+許可: Apache-2.0
+專案: https://github.com/brendanzab/gl-rs/
 
 --- glow 0.16.0 ---
-许可: MIT OR Apache-2.0 OR Zlib
-项目: https://github.com/grovesNL/glow
+許可: MIT OR Apache-2.0 OR Zlib
+專案: https://github.com/grovesNL/glow
 
 LICENSE-APACHE
                               Apache License
@@ -15555,8 +15555,8 @@ freely, subject to the following restrictions:
 
 
 --- glutin 0.32.3 ---
-许可: Apache-2.0
-项目: https://github.com/rust-windowing/glutin
+許可: Apache-2.0
+專案: https://github.com/rust-windowing/glutin
 
 LICENSE
 Apache License
@@ -15763,8 +15763,8 @@ Apache License
 
 
 --- glutin-winit 0.5.0 ---
-许可: MIT
-项目: https://github.com/rust-windowing/glutin
+許可: MIT
+專案: https://github.com/rust-windowing/glutin
 
 LICENSE
 Copyright © 2022 Kirill Chibisov
@@ -15789,8 +15789,8 @@ SOFTWARE.
 
 
 --- glutin_egl_sys 0.7.1 ---
-许可: Apache-2.0
-项目: https://github.com/rust-windowing/glutin
+許可: Apache-2.0
+專案: https://github.com/rust-windowing/glutin
 
 LICENSE
 Apache License
@@ -15997,8 +15997,8 @@ Apache License
 
 
 --- glutin_glx_sys 0.6.1 ---
-许可: Apache-2.0
-项目: https://github.com/rust-windowing/glutin
+許可: Apache-2.0
+專案: https://github.com/rust-windowing/glutin
 
 LICENSE
 Apache License
@@ -16205,8 +16205,8 @@ Apache License
 
 
 --- glutin_wgl_sys 0.6.1 ---
-许可: Apache-2.0
-项目: https://github.com/rust-windowing/glutin
+許可: Apache-2.0
+專案: https://github.com/rust-windowing/glutin
 
 LICENSE
 Apache License
@@ -16413,24 +16413,24 @@ Apache License
 
 
 --- gpu-alloc 0.6.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/zakarumych/gpu-alloc
+許可: MIT OR Apache-2.0
+專案: https://github.com/zakarumych/gpu-alloc
 
 --- gpu-alloc-types 0.3.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/zakarumych/gpu-alloc
+許可: MIT OR Apache-2.0
+專案: https://github.com/zakarumych/gpu-alloc
 
 --- gpu-descriptor 0.3.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/zakarumych/gpu-descriptor
+許可: MIT OR Apache-2.0
+專案: https://github.com/zakarumych/gpu-descriptor
 
 --- gpu-descriptor-types 0.2.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/zakarumych/gpu-descriptor
+許可: MIT OR Apache-2.0
+專案: https://github.com/zakarumych/gpu-descriptor
 
 --- half 2.7.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/VoidStarKat/half-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/VoidStarKat/half-rs
 
 LICENSE-APACHE
                                  Apache License
@@ -16634,8 +16634,8 @@ SOFTWARE.
 
 
 --- hashbrown 0.15.5 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/hashbrown
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/hashbrown
 
 LICENSE-APACHE
                               Apache License
@@ -16870,8 +16870,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- hashbrown 0.17.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/hashbrown
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/hashbrown
 
 LICENSE-APACHE
                               Apache License
@@ -17106,8 +17106,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- heck 0.5.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/withoutboats/heck
+許可: MIT OR Apache-2.0
+專案: https://github.com/withoutboats/heck
 
 LICENSE-APACHE
                               Apache License
@@ -17342,8 +17342,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- hermit-abi 0.5.3 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/hermit-os/hermit-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/hermit-os/hermit-rs
 
 LICENSE-APACHE
                               Apache License
@@ -17576,8 +17576,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- hex 0.4.3 ---
-许可: MIT OR Apache-2.0（按 MIT 许可分发）
-项目: https://github.com/KokaKiwi/rust-hex
+許可: MIT OR Apache-2.0（按 MIT 許可分發）
+專案: https://github.com/KokaKiwi/rust-hex
 
 LICENSE-MIT
 Copyright (c) 2013-2014 The Rust Project Developers.
@@ -17602,12 +17602,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --- hexf-parse 0.2.1 ---
-许可: CC0-1.0
-项目: https://github.com/lifthrasiir/hexf
+許可: CC0-1.0
+專案: https://github.com/lifthrasiir/hexf
 
 --- iana-time-zone 0.1.65 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/strawlab/iana-time-zone
+許可: MIT OR Apache-2.0
+專案: https://github.com/strawlab/iana-time-zone
 
 LICENSE-APACHE
                               Apache License
@@ -17842,8 +17842,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- iana-time-zone-haiku 0.1.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/strawlab/iana-time-zone
+許可: MIT OR Apache-2.0
+專案: https://github.com/strawlab/iana-time-zone
 
 LICENSE-APACHE
                               Apache License
@@ -18078,8 +18078,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- icu_collections 2.4.0 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -18131,8 +18131,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- icu_locale_core 2.4.0 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -18184,8 +18184,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- icu_normalizer 2.4.0 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -18237,8 +18237,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- icu_normalizer_data 2.4.0 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -18290,8 +18290,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- icu_properties 2.4.0 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -18343,8 +18343,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- icu_properties_data 2.4.0 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -18396,8 +18396,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- icu_provider 2.4.0 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -18449,8 +18449,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- idna 1.1.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/servo/rust-url/
+許可: MIT OR Apache-2.0
+專案: https://github.com/servo/rust-url/
 
 LICENSE-APACHE
                               Apache License
@@ -18685,8 +18685,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- idna_adapter 1.2.2 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/hsivonen/idna_adapter
+許可: Apache-2.0 OR MIT
+專案: https://github.com/hsivonen/idna_adapter
 
 LICENSE-APACHE
                               Apache License
@@ -18921,8 +18921,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- image 0.25.10 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/image-rs/image
+許可: MIT OR Apache-2.0
+專案: https://github.com/image-rs/image
 
 LICENSE-APACHE
 
@@ -19133,8 +19133,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- image-webp 0.2.4 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/image-rs/image-webp
+許可: MIT OR Apache-2.0
+專案: https://github.com/image-rs/image-webp
 
 LICENSE-APACHE
 
@@ -19345,8 +19345,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- imagesize 0.12.0 ---
-许可: MIT
-项目: https://github.com/Roughsketch/imagesize
+許可: MIT
+專案: https://github.com/Roughsketch/imagesize
 
 LICENSE
 MIT License
@@ -19373,8 +19373,8 @@ SOFTWARE.
 
 
 --- imap 2.4.1 ---
-许可: Apache-2.0/MIT
-项目: https://github.com/jonhoo/rust-imap
+許可: Apache-2.0/MIT
+專案: https://github.com/jonhoo/rust-imap
 
 LICENSE-APACHE
                               Apache License
@@ -19609,12 +19609,12 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- imap-proto 0.10.2 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/djc/tokio-imap
+許可: MIT/Apache-2.0
+專案: https://github.com/djc/tokio-imap
 
 --- indexmap 2.14.2 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/indexmap-rs/indexmap
+許可: Apache-2.0 OR MIT
+專案: https://github.com/indexmap-rs/indexmap
 
 LICENSE-APACHE
                               Apache License
@@ -19849,8 +19849,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- itoa 1.0.18 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/dtolnay/itoa
+許可: MIT OR Apache-2.0
+專案: https://github.com/dtolnay/itoa
 
 LICENSE-APACHE
                               Apache License
@@ -20058,16 +20058,16 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- jni 0.22.4 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/jni-rs/jni-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/jni-rs/jni-rs
 
 --- jni-macros 0.22.4 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/jni-rs/jni-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/jni-rs/jni-rs
 
 --- jni-sys 0.3.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/jni-rs/jni-sys
+許可: MIT OR Apache-2.0
+專案: https://github.com/jni-rs/jni-sys
 
 LICENSE-APACHE
                                  Apache License
@@ -20297,8 +20297,8 @@ SOFTWARE.
 
 
 --- jni-sys 0.4.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/jni-rs/jni-sys
+許可: MIT OR Apache-2.0
+專案: https://github.com/jni-rs/jni-sys
 
 LICENSE-APACHE
                                  Apache License
@@ -20528,12 +20528,12 @@ SOFTWARE.
 
 
 --- jni-sys-macros 0.4.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/jni-rs/jni-sys
+許可: MIT OR Apache-2.0
+專案: https://github.com/jni-rs/jni-sys
 
 --- jobserver 0.1.35 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/jobserver-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/jobserver-rs
 
 LICENSE-APACHE
                               Apache License
@@ -20768,8 +20768,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- js-sys 0.3.106 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys
+許可: MIT OR Apache-2.0
+專案: https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys
 
 LICENSE-APACHE
                               Apache License
@@ -21004,8 +21004,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- keyring 3.6.3 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/hwchen/keyring-rs.git
+許可: MIT OR Apache-2.0
+專案: https://github.com/hwchen/keyring-rs.git
 
 LICENSE-APACHE
                               Apache License
@@ -21240,8 +21240,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- khronos-egl 6.0.0 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/timothee-haudebourg/khronos-egl
+許可: MIT/Apache-2.0
+專案: https://github.com/timothee-haudebourg/khronos-egl
 
 LICENSE-APACHE
                               Apache License
@@ -21474,12 +21474,12 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- khronos_api 3.1.0 ---
-许可: Apache-2.0
-项目: https://github.com/brendanzab/gl-rs/
+許可: Apache-2.0
+專案: https://github.com/brendanzab/gl-rs/
 
 --- kurbo 0.9.5 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/linebender/kurbo
+許可: MIT/Apache-2.0
+專案: https://github.com/linebender/kurbo
 
 LICENSE-APACHE
 
@@ -21715,8 +21715,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- lazy_static 1.5.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang-nursery/lazy-static.rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang-nursery/lazy-static.rs
 
 LICENSE-APACHE
                               Apache License
@@ -21949,8 +21949,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- libc 0.2.191 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/libc
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/libc
 
 LICENSE-APACHE
                               Apache License
@@ -22160,8 +22160,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- libloading 0.8.9 ---
-许可: ISC
-项目: https://github.com/nagisa/rust_libloading/
+許可: ISC
+專案: https://github.com/nagisa/rust_libloading/
 
 LICENSE
 Copyright © 2015, Simonas Kazlauskas
@@ -22179,8 +22179,8 @@ THIS SOFTWARE.
 
 
 --- libredox 0.1.25 ---
-许可: MIT
-项目: https://gitlab.redox-os.org/redox-os/libredox.git
+許可: MIT
+專案: https://gitlab.redox-os.org/redox-os/libredox.git
 
 LICENSE
 MIT License
@@ -22207,8 +22207,8 @@ SOFTWARE.
 
 
 --- linux-raw-sys 0.12.1 ---
-许可: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
-项目: https://github.com/sunfishcode/linux-raw-sys
+許可: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+專案: https://github.com/sunfishcode/linux-raw-sys
 
 LICENSE-APACHE
                               Apache License
@@ -22664,8 +22664,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- linux-raw-sys 0.4.15 ---
-许可: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
-项目: https://github.com/sunfishcode/linux-raw-sys
+許可: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+專案: https://github.com/sunfishcode/linux-raw-sys
 
 LICENSE-APACHE
                               Apache License
@@ -23121,8 +23121,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- litemap 0.8.3 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -23174,8 +23174,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- litrs 1.0.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/LukasKalbertodt/litrs
+許可: MIT OR Apache-2.0
+專案: https://github.com/LukasKalbertodt/litrs
 
 LICENSE-APACHE
                               Apache License
@@ -23385,8 +23385,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- lock_api 0.4.14 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/Amanieu/parking_lot
+許可: MIT OR Apache-2.0
+專案: https://github.com/Amanieu/parking_lot
 
 LICENSE-APACHE
                               Apache License
@@ -23621,8 +23621,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- log 0.4.34 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/log
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/log
 
 LICENSE-APACHE
                               Apache License
@@ -23857,8 +23857,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- mailparse 0.18.0 ---
-许可: 0BSD
-项目: https://github.com/staktrace/mailparse
+許可: 0BSD
+專案: https://github.com/staktrace/mailparse
 
 LICENSE
 Copyright (C) 2019 by Kartikaya Gupta
@@ -23877,12 +23877,12 @@ PERFORMANCE OF THIS SOFTWARE.
 
 
 --- malloc_buf 0.0.6 ---
-许可: MIT
-项目: https://github.com/SSheldon/malloc_buf
+許可: MIT
+專案: https://github.com/SSheldon/malloc_buf
 
 --- md-5 0.10.6 ---
-许可: MIT OR Apache-2.0（按 MIT 许可分发）
-项目: https://github.com/RustCrypto/hashes
+許可: MIT OR Apache-2.0（按 MIT 許可分發）
+專案: https://github.com/RustCrypto/hashes
 
 LICENSE-MIT
 Copyright (c) 2006-2009 Graydon Hoare
@@ -23914,8 +23914,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 --- memchr 2.8.3 ---
-许可: Unlicense OR MIT
-项目: https://github.com/BurntSushi/memchr
+許可: Unlicense OR MIT
+專案: https://github.com/BurntSushi/memchr
 
 COPYING
 This project is dual-licensed under the Unlicense and MIT licenses.
@@ -23948,8 +23948,8 @@ THE SOFTWARE.
 
 
 --- memmap2 0.9.12 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/RazrFalcon/memmap2-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/RazrFalcon/memmap2-rs
 
 LICENSE-APACHE
                               Apache License
@@ -24185,8 +24185,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- memoffset 0.9.1 ---
-许可: MIT
-项目: https://github.com/Gilnaa/memoffset
+許可: MIT
+專案: https://github.com/Gilnaa/memoffset
 
 LICENSE
 Copyright (c) 2017 Gilad Naaman
@@ -24210,8 +24210,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --- metal 0.31.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/gfx-rs/metal-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/gfx-rs/metal-rs
 
 LICENSE-APACHE
                               Apache License
@@ -24446,8 +24446,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- miniz_oxide 0.8.9 ---
-许可: MIT OR Zlib OR Apache-2.0
-项目: https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
+許可: MIT OR Zlib OR Apache-2.0
+專案: https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
 
 LICENSE
 MIT License
@@ -24702,8 +24702,8 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 
 --- miniz_oxide 0.9.1 ---
-许可: MIT OR Zlib OR Apache-2.0
-项目: https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
+許可: MIT OR Zlib OR Apache-2.0
+專案: https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
 
 LICENSE
 MIT License
@@ -24958,8 +24958,8 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 
 --- moxcms 0.8.1 ---
-许可: BSD-3-Clause OR Apache-2.0
-项目: https://github.com/awxkee/moxcms.git
+許可: BSD-3-Clause OR Apache-2.0
+專案: https://github.com/awxkee/moxcms.git
 
 LICENSE-APACHE.md
                                  Apache License
@@ -25194,8 +25194,8 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --- multiversion_no_op 1.0.0 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/hsivonen/multiversion_no_op
+許可: Apache-2.0 OR MIT
+專案: https://github.com/hsivonen/multiversion_no_op
 
 LICENSE-APACHE
 
@@ -25431,12 +25431,12 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- naga 24.0.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/gfx-rs/wgpu/tree/trunk/naga
+許可: MIT OR Apache-2.0
+專案: https://github.com/gfx-rs/wgpu/tree/trunk/naga
 
 --- native-tls 0.2.18 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-native-tls/rust-native-tls
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-native-tls/rust-native-tls
 
 LICENSE-APACHE
                                  Apache License
@@ -25666,24 +25666,24 @@ SOFTWARE.
 
 
 --- ndk 0.9.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-mobile/ndk
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-mobile/ndk
 
 --- ndk-context 0.1.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-windowing/android-ndk-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-windowing/android-ndk-rs
 
 --- ndk-sys 0.5.0+25.2.9519653 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-mobile/ndk
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-mobile/ndk
 
 --- ndk-sys 0.6.0+11769913 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-mobile/ndk
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-mobile/ndk
 
 --- nohash-hasher 0.2.0 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/paritytech/nohash-hasher
+許可: Apache-2.0 OR MIT
+專案: https://github.com/paritytech/nohash-hasher
 
 LICENSE-APACHE
 
@@ -25912,8 +25912,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 --- nom 5.1.3 ---
-许可: MIT
-项目: https://github.com/Geal/nom
+許可: MIT
+專案: https://github.com/Geal/nom
 
 LICENSE
 Copyright (c) 2014-2019 Geoffroy Couprie
@@ -25939,8 +25939,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 --- num-traits 0.2.19 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-num/num-traits
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-num/num-traits
 
 LICENSE-APACHE
                               Apache License
@@ -26175,8 +26175,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- num_enum 0.7.6 ---
-许可: BSD-3-Clause OR MIT OR Apache-2.0
-项目: https://github.com/illicitonion/num_enum
+許可: BSD-3-Clause OR MIT OR Apache-2.0
+專案: https://github.com/illicitonion/num_enum
 
 LICENSE-APACHE
                               Apache License
@@ -26414,8 +26414,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- num_enum_derive 0.7.6 ---
-许可: BSD-3-Clause OR MIT OR Apache-2.0
-项目: https://github.com/illicitonion/num_enum
+許可: BSD-3-Clause OR MIT OR Apache-2.0
+專案: https://github.com/illicitonion/num_enum
 
 LICENSE-APACHE
                               Apache License
@@ -26653,8 +26653,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- objc 0.2.7 ---
-许可: MIT
-项目: http://github.com/SSheldon/rust-objc
+許可: MIT
+專案: http://github.com/SSheldon/rust-objc
 
 LICENSE.txt
 MIT License
@@ -26681,100 +26681,100 @@ SOFTWARE.
 
 
 --- objc-sys 0.3.5 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2 0.5.3 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2 0.6.5 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-app-kit 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-app-kit 0.3.2 ---
-许可: Zlib OR Apache-2.0 OR MIT
-项目: https://github.com/madsmtm/objc2
+許可: Zlib OR Apache-2.0 OR MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-cloud-kit 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-contacts 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-core-data 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-core-foundation 0.3.2 ---
-许可: Zlib OR Apache-2.0 OR MIT
-项目: https://github.com/madsmtm/objc2
+許可: Zlib OR Apache-2.0 OR MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-core-graphics 0.3.2 ---
-许可: Zlib OR Apache-2.0 OR MIT
-项目: https://github.com/madsmtm/objc2
+許可: Zlib OR Apache-2.0 OR MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-core-image 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-core-location 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-encode 4.1.0 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-foundation 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-foundation 0.3.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-io-surface 0.3.2 ---
-许可: Zlib OR Apache-2.0 OR MIT
-项目: https://github.com/madsmtm/objc2
+許可: Zlib OR Apache-2.0 OR MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-link-presentation 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-metal 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-quartz-core 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-symbols 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-ui-kit 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-uniform-type-identifiers 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- objc2-user-notifications 0.2.2 ---
-许可: MIT
-项目: https://github.com/madsmtm/objc2
+許可: MIT
+專案: https://github.com/madsmtm/objc2
 
 --- once_cell 1.21.4 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/matklad/once_cell
+許可: MIT OR Apache-2.0
+專案: https://github.com/matklad/once_cell
 
 LICENSE-APACHE
                               Apache License
@@ -27007,8 +27007,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- openssl 0.10.81 ---
-许可: Apache-2.0
-项目: https://github.com/rust-openssl/rust-openssl
+許可: Apache-2.0
+專案: https://github.com/rust-openssl/rust-openssl
 
 LICENSE
 Copyright 2011-2017 Google Inc.
@@ -27234,8 +27234,8 @@ LICENSE-APACHE
 
 
 --- openssl-macros 0.1.1 ---
-许可: MIT/Apache-2.0
-项目: https://crates.io/crates/openssl-macros
+許可: MIT/Apache-2.0
+專案: https://crates.io/crates/openssl-macros
 
 LICENSE-APACHE
                                  Apache License
@@ -27465,8 +27465,8 @@ SOFTWARE.
 
 
 --- openssl-probe 0.2.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rustls/openssl-probe
+許可: MIT OR Apache-2.0
+專案: https://github.com/rustls/openssl-probe
 
 LICENSE-APACHE
                               Apache License
@@ -27701,8 +27701,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- openssl-sys 0.9.117 ---
-许可: MIT
-项目: https://github.com/rust-openssl/rust-openssl
+許可: MIT
+專案: https://github.com/rust-openssl/rust-openssl
 
 LICENSE-MIT
 Copyright (c) 2014 Alex Crichton
@@ -27733,8 +27733,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- orbclient 0.3.55 ---
-许可: MIT
-项目: https://gitlab.redox-os.org/redox-os/orbclient
+許可: MIT
+專案: https://gitlab.redox-os.org/redox-os/orbclient
 
 LICENSE
 The MIT License (MIT)
@@ -27761,8 +27761,8 @@ SOFTWARE.
 
 
 --- ordered-float 4.6.0 ---
-许可: MIT
-项目: https://github.com/reem/rust-ordered-float
+許可: MIT
+專案: https://github.com/reem/rust-ordered-float
 
 LICENSE-MIT
 Copyright (c) 2015 Jonathan Reem
@@ -27793,8 +27793,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- owned_ttf_parser 0.25.1 ---
-许可: Apache-2.0
-项目: https://github.com/alexheretic/owned-ttf-parser
+許可: Apache-2.0
+專案: https://github.com/alexheretic/owned-ttf-parser
 
 LICENSE
                                  Apache License
@@ -27976,8 +27976,8 @@ LICENSE
 
 
 --- parking_lot 0.12.5 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/Amanieu/parking_lot
+許可: MIT OR Apache-2.0
+專案: https://github.com/Amanieu/parking_lot
 
 LICENSE-APACHE
                               Apache License
@@ -28212,8 +28212,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- parking_lot_core 0.9.12 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/Amanieu/parking_lot
+許可: MIT OR Apache-2.0
+專案: https://github.com/Amanieu/parking_lot
 
 LICENSE-APACHE
                               Apache License
@@ -28448,8 +28448,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- paste 1.0.15 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/dtolnay/paste
+許可: MIT OR Apache-2.0
+專案: https://github.com/dtolnay/paste
 
 LICENSE-APACHE
                               Apache License
@@ -28657,8 +28657,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- percent-encoding 2.3.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/servo/rust-url/
+許可: MIT OR Apache-2.0
+專案: https://github.com/servo/rust-url/
 
 LICENSE-APACHE
                               Apache License
@@ -28893,8 +28893,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- phf 0.12.1 ---
-许可: MIT
-项目: https://github.com/rust-phf/rust-phf
+許可: MIT
+專案: https://github.com/rust-phf/rust-phf
 
 LICENSE
 The MIT License (MIT)
@@ -28920,8 +28920,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 --- phf_shared 0.12.1 ---
-许可: MIT
-项目: https://github.com/rust-phf/rust-phf
+許可: MIT
+專案: https://github.com/rust-phf/rust-phf
 
 LICENSE
 The MIT License (MIT)
@@ -28947,8 +28947,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 --- pico-args 0.5.0 ---
-许可: MIT
-项目: https://github.com/RazrFalcon/pico-args
+許可: MIT
+專案: https://github.com/RazrFalcon/pico-args
 
 LICENSE
 Copyright (c) 2019 Yevhenii Reizner
@@ -28974,8 +28974,8 @@ THE SOFTWARE.
 
 
 --- pin-project 1.1.13 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/taiki-e/pin-project
+許可: Apache-2.0 OR MIT
+專案: https://github.com/taiki-e/pin-project
 
 LICENSE-APACHE
 
@@ -29184,8 +29184,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- pin-project-internal 1.1.13 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/taiki-e/pin-project
+許可: Apache-2.0 OR MIT
+專案: https://github.com/taiki-e/pin-project
 
 LICENSE-APACHE
 
@@ -29394,8 +29394,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- pin-project-lite 0.2.17 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/taiki-e/pin-project-lite
+許可: Apache-2.0 OR MIT
+專案: https://github.com/taiki-e/pin-project-lite
 
 LICENSE-APACHE
 
@@ -29604,8 +29604,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- pkg-config 0.3.34 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/pkg-config-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/pkg-config-rs
 
 LICENSE-APACHE
                               Apache License
@@ -29840,8 +29840,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- plain 0.2.3 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/randomites/plain
+許可: MIT/Apache-2.0
+專案: https://github.com/randomites/plain
 
 LICENSE-APACHE
                               Apache License
@@ -30076,8 +30076,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- png 0.17.16 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/image-rs/image-png
+許可: MIT OR Apache-2.0
+專案: https://github.com/image-rs/image-png
 
 LICENSE-APACHE
                               Apache License
@@ -30312,8 +30312,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- png 0.18.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/image-rs/image-png
+許可: MIT OR Apache-2.0
+專案: https://github.com/image-rs/image-png
 
 LICENSE-APACHE
                               Apache License
@@ -30548,8 +30548,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- polling 3.11.0 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/smol-rs/polling
+許可: Apache-2.0 OR MIT
+專案: https://github.com/smol-rs/polling
 
 LICENSE-APACHE
                               Apache License
@@ -30782,8 +30782,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- potential_utf 0.1.6 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -30835,8 +30835,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- proc-macro-crate 3.5.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/bkchr/proc-macro-crate
+許可: MIT OR Apache-2.0
+專案: https://github.com/bkchr/proc-macro-crate
 
 LICENSE-APACHE
                               Apache License
@@ -31069,8 +31069,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- proc-macro2 1.0.107 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/dtolnay/proc-macro2
+許可: MIT OR Apache-2.0
+專案: https://github.com/dtolnay/proc-macro2
 
 LICENSE-APACHE
                               Apache License
@@ -31278,12 +31278,12 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- profiling 1.0.18 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/aclysma/profiling
+許可: MIT OR Apache-2.0
+專案: https://github.com/aclysma/profiling
 
 --- pxfm 0.1.30 ---
-许可: BSD-3-Clause OR Apache-2.0
-项目: https://github.com/awxkee/pxfm
+許可: BSD-3-Clause OR Apache-2.0
+專案: https://github.com/awxkee/pxfm
 
 LICENSE-APACHE.md
                                  Apache License
@@ -31518,8 +31518,8 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --- quick-error 2.0.1 ---
-许可: MIT/Apache-2.0
-项目: http://github.com/tailhook/quick-error
+許可: MIT/Apache-2.0
+專案: http://github.com/tailhook/quick-error
 
 LICENSE-APACHE
                                  Apache License
@@ -31749,8 +31749,8 @@ SOFTWARE.
 
 
 --- quick-xml 0.41.0 ---
-许可: MIT
-项目: https://github.com/tafia/quick-xml
+許可: MIT
+專案: https://github.com/tafia/quick-xml
 
 LICENSE-MIT.md
 The MIT License (MIT)
@@ -31779,8 +31779,8 @@ THE SOFTWARE.
 
 
 --- quote 1.0.47 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/dtolnay/quote
+許可: MIT OR Apache-2.0
+專案: https://github.com/dtolnay/quote
 
 LICENSE-APACHE
                               Apache License
@@ -31988,8 +31988,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- quoted_printable 0.5.2 ---
-许可: 0BSD
-项目: https://github.com/staktrace/quoted-printable
+許可: 0BSD
+專案: https://github.com/staktrace/quoted-printable
 
 LICENSE
 Copyright (C) 2019 by Kartikaya Gupta
@@ -32008,12 +32008,12 @@ PERFORMANCE OF THIS SOFTWARE.
 
 
 --- r-efi 6.0.0 ---
-许可: MIT OR Apache-2.0 OR LGPL-2.1-or-later
-项目: https://github.com/r-efi/r-efi
+許可: MIT OR Apache-2.0 OR LGPL-2.1-or-later
+專案: https://github.com/r-efi/r-efi
 
 --- rand 0.8.8 ---
-许可: MIT OR Apache-2.0（按 MIT 许可分发）
-项目: https://github.com/rust-random/rand
+許可: MIT OR Apache-2.0（按 MIT 許可分發）
+專案: https://github.com/rust-random/rand
 
 LICENSE-MIT
 Copyright 2018 Developers of the Rand project
@@ -32058,22 +32058,22 @@ The Rand project includes code from the Rust project
 published under these same licenses.
 
 --- rand_chacha 0.3.1 ---
-许可: MIT OR Apache-2.0（按 MIT 许可分发）
-项目: https://github.com/rust-random/rand
+許可: MIT OR Apache-2.0（按 MIT 許可分發）
+專案: https://github.com/rust-random/rand
 
 LICENSE-MIT 同 rand 0.8.8
 COPYRIGHT 同 rand 0.8.8
 
 --- rand_core 0.6.4 ---
-许可: MIT OR Apache-2.0（按 MIT 许可分发）
-项目: https://github.com/rust-random/rand
+許可: MIT OR Apache-2.0（按 MIT 許可分發）
+專案: https://github.com/rust-random/rand
 
 LICENSE-MIT 同 rand 0.8.8
 COPYRIGHT 同 rand 0.8.8
 
 --- raw-window-handle 0.6.2 ---
-许可: MIT OR Apache-2.0 OR Zlib
-项目: https://github.com/rust-windowing/raw-window-handle
+許可: MIT OR Apache-2.0 OR Zlib
+專案: https://github.com/rust-windowing/raw-window-handle
 
 LICENSE-APACHE.md
 
@@ -32294,8 +32294,8 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 
 --- rctree 0.5.0 ---
-许可: MIT
-项目: https://github.com/RazrFalcon/rctree
+許可: MIT
+專案: https://github.com/RazrFalcon/rctree
 
 LICENSE
 The MIT License (MIT)
@@ -32323,8 +32323,8 @@ SOFTWARE.
 
 
 --- redox_syscall 0.4.1 ---
-许可: MIT
-项目: https://gitlab.redox-os.org/redox-os/syscall
+許可: MIT
+專案: https://gitlab.redox-os.org/redox-os/syscall
 
 LICENSE
 Copyright (c) 2017 Redox OS Developers
@@ -32352,8 +32352,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 --- redox_syscall 0.5.18 ---
-许可: MIT
-项目: https://gitlab.redox-os.org/redox-os/syscall
+許可: MIT
+專案: https://gitlab.redox-os.org/redox-os/syscall
 
 LICENSE
 Copyright (c) 2017 Redox OS Developers
@@ -32381,8 +32381,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 --- redox_syscall 0.9.5 ---
-许可: MIT
-项目: https://gitlab.redox-os.org/redox-os/kernel
+許可: MIT
+專案: https://gitlab.redox-os.org/redox-os/kernel
 
 LICENSE
 Copyright (c) 2017 Redox OS Developers
@@ -32410,8 +32410,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 --- regex 1.13.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/regex
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/regex
 
 LICENSE-APACHE
                               Apache License
@@ -32646,8 +32646,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- regex-automata 0.4.18 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/regex
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/regex
 
 LICENSE-APACHE
                               Apache License
@@ -32882,8 +32882,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- regex-syntax 0.8.11 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-lang/regex
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-lang/regex
 
 LICENSE-APACHE
                               Apache License
@@ -33118,8 +33118,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- renderdoc-sys 1.1.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/ebkalderon/renderdoc-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/ebkalderon/renderdoc-rs
 
 LICENSE-APACHE
                               Apache License
@@ -33354,8 +33354,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- resvg 0.37.0 ---
-许可: MPL-2.0
-项目: https://github.com/RazrFalcon/resvg
+許可: MPL-2.0
+專案: https://github.com/RazrFalcon/resvg
 
 LICENSE.txt
 Mozilla Public License Version 2.0
@@ -33734,8 +33734,8 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 
 --- rgb 0.8.53 ---
-许可: MIT
-项目: https://github.com/kornelski/rust-rgb
+許可: MIT
+專案: https://github.com/kornelski/rust-rgb
 
 LICENSE
 MIT License
@@ -33762,8 +33762,8 @@ SOFTWARE.
 
 
 --- ring 0.17.14 ---
-许可: Apache-2.0 AND ISC
-项目: https://github.com/briansmith/ring
+許可: Apache-2.0 AND ISC
+專案: https://github.com/briansmith/ring
 
 LICENSE
 *ring* uses an "ISC" license, like BoringSSL used to use, for new code
@@ -34069,8 +34069,8 @@ CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 
 --- roxmltree 0.19.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/RazrFalcon/roxmltree
+許可: MIT OR Apache-2.0
+專案: https://github.com/RazrFalcon/roxmltree
 
 LICENSE-APACHE
                               Apache License
@@ -34301,12 +34301,12 @@ SOFTWARE.
 
 
 --- rrule 0.14.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/fmeringdal/rust-rrule
+許可: MIT OR Apache-2.0
+專案: https://github.com/fmeringdal/rust-rrule
 
 --- rustc-hash 1.1.0 ---
-许可: Apache-2.0/MIT
-项目: https://github.com/rust-lang-nursery/rustc-hash
+許可: Apache-2.0/MIT
+專案: https://github.com/rust-lang-nursery/rustc-hash
 
 LICENSE-APACHE
                               Apache License
@@ -34539,8 +34539,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- rustc-hash 2.1.3 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/rust-lang/rustc-hash
+許可: Apache-2.0 OR MIT
+專案: https://github.com/rust-lang/rustc-hash
 
 LICENSE-APACHE
                               Apache License
@@ -34746,8 +34746,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 --- rustc_version 0.4.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/djc/rustc-version-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/djc/rustc-version-rs
 
 LICENSE-APACHE
                               Apache License
@@ -34982,8 +34982,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- rustix 0.38.44 ---
-许可: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
-项目: https://github.com/bytecodealliance/rustix
+許可: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+專案: https://github.com/bytecodealliance/rustix
 
 LICENSE-APACHE
                               Apache License
@@ -35439,8 +35439,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- rustix 1.1.6 ---
-许可: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
-项目: https://github.com/bytecodealliance/rustix
+許可: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+專案: https://github.com/bytecodealliance/rustix
 
 LICENSE-APACHE
                               Apache License
@@ -35896,8 +35896,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- rustls 0.23.46 ---
-许可: Apache-2.0 OR ISC OR MIT
-项目: https://github.com/rustls/rustls
+許可: Apache-2.0 OR ISC OR MIT
+專案: https://github.com/rustls/rustls
 
 LICENSE-APACHE
                               Apache License
@@ -36150,8 +36150,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- rustls-pki-types 1.15.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rustls/pki-types
+許可: MIT OR Apache-2.0
+專案: https://github.com/rustls/pki-types
 
 LICENSE-APACHE
                               Apache License
@@ -36386,8 +36386,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- rustls-webpki 0.103.16 ---
-许可: ISC
-项目: https://github.com/rustls/webpki
+許可: ISC
+專案: https://github.com/rustls/webpki
 
 LICENSE
 Except as otherwise noted, this project is licensed under the following
@@ -36412,8 +36412,8 @@ third-party/chromium/LICENSE.
 
 
 --- rustversion 1.0.23 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/dtolnay/rustversion
+許可: MIT OR Apache-2.0
+專案: https://github.com/dtolnay/rustversion
 
 LICENSE-APACHE
                               Apache License
@@ -36621,8 +36621,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- same-file 1.0.6 ---
-许可: Unlicense/MIT
-项目: https://github.com/BurntSushi/same-file
+許可: Unlicense/MIT
+專案: https://github.com/BurntSushi/same-file
 
 COPYING
 This project is dual-licensed under the Unlicense and MIT licenses.
@@ -36655,8 +36655,8 @@ THE SOFTWARE.
 
 
 --- schannel 0.1.30 ---
-许可: MIT
-项目: https://github.com/steffengy/schannel-rs
+許可: MIT
+專案: https://github.com/steffengy/schannel-rs
 
 LICENSE.md
 Copyright (c) 2015 steffengy
@@ -36669,8 +36669,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 --- scoped-tls 1.0.1 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/alexcrichton/scoped-tls
+許可: MIT/Apache-2.0
+專案: https://github.com/alexcrichton/scoped-tls
 
 LICENSE-APACHE
                               Apache License
@@ -36905,8 +36905,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- scopeguard 1.2.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/bluss/scopeguard
+許可: MIT OR Apache-2.0
+專案: https://github.com/bluss/scopeguard
 
 LICENSE-APACHE
                               Apache License
@@ -37141,8 +37141,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- security-framework 3.7.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/kornelski/rust-security-framework
+許可: MIT OR Apache-2.0
+專案: https://github.com/kornelski/rust-security-framework
 
 LICENSE-APACHE
                               Apache License
@@ -37372,8 +37372,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 --- security-framework-sys 2.17.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/kornelski/rust-security-framework
+許可: MIT OR Apache-2.0
+專案: https://github.com/kornelski/rust-security-framework
 
 LICENSE-APACHE
                               Apache License
@@ -37603,8 +37603,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 --- semver 1.0.28 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/dtolnay/semver
+許可: MIT OR Apache-2.0
+專案: https://github.com/dtolnay/semver
 
 LICENSE-APACHE
                               Apache License
@@ -37812,8 +37812,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- serde 1.0.229 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/serde-rs/serde
+許可: MIT OR Apache-2.0
+專案: https://github.com/serde-rs/serde
 
 LICENSE-APACHE
                               Apache License
@@ -38021,8 +38021,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- serde_core 1.0.229 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/serde-rs/serde
+許可: MIT OR Apache-2.0
+專案: https://github.com/serde-rs/serde
 
 LICENSE-APACHE
                               Apache License
@@ -38230,8 +38230,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- serde_derive 1.0.229 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/serde-rs/serde
+許可: MIT OR Apache-2.0
+專案: https://github.com/serde-rs/serde
 
 LICENSE-APACHE
                               Apache License
@@ -38439,8 +38439,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- serde_json 1.0.154 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/serde-rs/json
+許可: MIT OR Apache-2.0
+專案: https://github.com/serde-rs/json
 
 LICENSE-APACHE
                               Apache License
@@ -38648,14 +38648,14 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- sha2 0.10.9 ---
-许可: MIT OR Apache-2.0（按 MIT 许可分发）
-项目: https://github.com/RustCrypto/hashes
+許可: MIT OR Apache-2.0（按 MIT 許可分發）
+專案: https://github.com/RustCrypto/hashes
 
 LICENSE-MIT 同 md-5 0.10.6
 
 --- shlex 2.0.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/comex/rust-shlex
+許可: MIT OR Apache-2.0
+專案: https://github.com/comex/rust-shlex
 
 LICENSE-APACHE
 Copyright 2015 Nicholas Allegra (comex).
@@ -38698,8 +38698,8 @@ THE SOFTWARE.
 
 
 --- simd-adler32 0.3.10 ---
-许可: MIT
-项目: https://github.com/mcountryman/simd-adler32
+許可: MIT
+專案: https://github.com/mcountryman/simd-adler32
 
 LICENSE.md
 MIT License
@@ -38726,8 +38726,8 @@ SOFTWARE.
 
 
 --- simd_cesu8 1.2.0 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/seancroach/simd_cesu8
+許可: Apache-2.0 OR MIT
+專案: https://github.com/seancroach/simd_cesu8
 
 LICENSE-APACHE
                               Apache License
@@ -38960,8 +38960,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- simdutf8 0.1.5 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rusticstuff/simdutf8
+許可: MIT OR Apache-2.0
+專案: https://github.com/rusticstuff/simdutf8
 
 LICENSE-Apache
 
@@ -39164,8 +39164,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --- simplecss 0.2.2 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/linebender/simplecss
+許可: Apache-2.0 OR MIT
+專案: https://github.com/linebender/simplecss
 
 LICENSE-APACHE
                               Apache License
@@ -39396,8 +39396,8 @@ SOFTWARE.
 
 
 --- siphasher 0.3.11 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/jedisct1/rust-siphash
+許可: MIT/Apache-2.0
+專案: https://github.com/jedisct1/rust-siphash
 
 COPYING
 Copyright 2012-2016 The Rust Project Developers.
@@ -39410,8 +39410,8 @@ option.
 
 
 --- siphasher 1.0.4 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/jedisct1/rust-siphash
+許可: MIT OR Apache-2.0
+專案: https://github.com/jedisct1/rust-siphash
 
 COPYING
 Copyright 2012-2016 The Rust Project Developers.
@@ -39649,8 +39649,8 @@ SOFTWARE.
 
 
 --- slab 0.4.12 ---
-许可: MIT
-项目: https://github.com/tokio-rs/slab
+許可: MIT
+專案: https://github.com/tokio-rs/slab
 
 LICENSE
 Copyright (c) 2019 Carl Lerche
@@ -39681,8 +39681,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- slotmap 1.1.1 ---
-许可: Zlib
-项目: https://github.com/orlp/slotmap
+許可: Zlib
+專案: https://github.com/orlp/slotmap
 
 LICENSE
 Copyright (c) 2021 Orson Peters <orsonpeters@gmail.com>
@@ -39707,8 +39707,8 @@ the following restrictions:
 
 
 --- smallvec 1.16.4 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/servo/rust-smallvec
+許可: MIT OR Apache-2.0
+專案: https://github.com/servo/rust-smallvec
 
 LICENSE-APACHE
                               Apache License
@@ -39943,8 +39943,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- smithay-client-toolkit 0.20.0 ---
-许可: MIT
-项目: https://github.com/smithay/client-toolkit
+許可: MIT
+專案: https://github.com/smithay/client-toolkit
 
 LICENSE.txt
 Copyright (c) 2018 Victor Berger
@@ -39968,8 +39968,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --- smithay-clipboard 0.7.3 ---
-许可: MIT
-项目: https://github.com/smithay/smithay-clipboard
+許可: MIT
+專案: https://github.com/smithay/smithay-clipboard
 
 LICENSE
 Copyright (c) 2018 Lucas Timmins & Victor Berger
@@ -39994,8 +39994,8 @@ THE SOFTWARE.
 
 
 --- smol_str 0.2.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/rust-analyzer/smol_str
+許可: MIT OR Apache-2.0
+專案: https://github.com/rust-analyzer/smol_str
 
 LICENSE-APACHE
                               Apache License
@@ -40228,12 +40228,12 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- spirv 0.3.0+sdk-1.3.268.0 ---
-许可: Apache-2.0
-项目: https://github.com/gfx-rs/rspirv
+許可: Apache-2.0
+專案: https://github.com/gfx-rs/rspirv
 
 --- stable_deref_trait 1.2.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/storyyeller/stable_deref_trait
+許可: MIT OR Apache-2.0
+專案: https://github.com/storyyeller/stable_deref_trait
 
 LICENSE-APACHE
                               Apache License
@@ -40467,8 +40467,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 --- static_assertions 1.1.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/nvzqz/static-assertions-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/nvzqz/static-assertions-rs
 
 LICENSE-APACHE
 
@@ -40700,8 +40700,8 @@ SOFTWARE.
 
 
 --- strict-num 0.1.1 ---
-许可: MIT
-项目: https://github.com/RazrFalcon/strict-num
+許可: MIT
+專案: https://github.com/RazrFalcon/strict-num
 
 LICENSE
 Copyright (c) 2022 Yevhenii Reizner
@@ -40726,8 +40726,8 @@ THE SOFTWARE.
 
 
 --- strum 0.26.3 ---
-许可: MIT
-项目: https://github.com/Peternator7/strum
+許可: MIT
+專案: https://github.com/Peternator7/strum
 
 LICENSE
 MIT License
@@ -40754,8 +40754,8 @@ SOFTWARE.
 
 
 --- strum_macros 0.26.4 ---
-许可: MIT
-项目: https://github.com/Peternator7/strum
+許可: MIT
+專案: https://github.com/Peternator7/strum
 
 LICENSE
 MIT License
@@ -40782,8 +40782,8 @@ SOFTWARE.
 
 
 --- subtle 2.6.1 ---
-许可: BSD-3-Clause
-项目: https://github.com/dalek-cryptography/subtle
+許可: BSD-3-Clause
+專案: https://github.com/dalek-cryptography/subtle
 
 LICENSE
 Copyright (c) 2016-2017 Isis Agora Lovecruft, Henry de Valence. All rights reserved.
@@ -40818,8 +40818,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 --- svgtypes 0.13.0 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/RazrFalcon/svgtypes
+許可: MIT/Apache-2.0
+專案: https://github.com/RazrFalcon/svgtypes
 
 LICENSE-APACHE
                               Apache License
@@ -41049,8 +41049,8 @@ THE SOFTWARE.
 
 
 --- syn 2.0.119 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/dtolnay/syn
+許可: MIT OR Apache-2.0
+專案: https://github.com/dtolnay/syn
 
 LICENSE-APACHE
                               Apache License
@@ -41258,8 +41258,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- syn 3.0.9 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/dtolnay/syn
+許可: MIT OR Apache-2.0
+專案: https://github.com/dtolnay/syn
 
 LICENSE-APACHE
                               Apache License
@@ -41467,8 +41467,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- synstructure 0.14.0 ---
-许可: MIT
-项目: https://github.com/mystor/synstructure
+許可: MIT
+專案: https://github.com/mystor/synstructure
 
 LICENSE
 Copyright 2016 Nika Layzell
@@ -41481,8 +41481,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 --- tempfile 3.27.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/Stebalien/tempfile
+許可: MIT OR Apache-2.0
+專案: https://github.com/Stebalien/tempfile
 
 LICENSE-APACHE
                               Apache License
@@ -41717,8 +41717,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- termcolor 1.4.1 ---
-许可: Unlicense OR MIT
-项目: https://github.com/BurntSushi/termcolor
+許可: Unlicense OR MIT
+專案: https://github.com/BurntSushi/termcolor
 
 COPYING
 This project is dual-licensed under the Unlicense and MIT licenses.
@@ -41751,8 +41751,8 @@ THE SOFTWARE.
 
 
 --- thiserror 1.0.69 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/dtolnay/thiserror
+許可: MIT OR Apache-2.0
+專案: https://github.com/dtolnay/thiserror
 
 LICENSE-APACHE
                               Apache License
@@ -41960,8 +41960,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- thiserror 2.0.21 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/dtolnay/thiserror
+許可: MIT OR Apache-2.0
+專案: https://github.com/dtolnay/thiserror
 
 LICENSE-APACHE
                               Apache License
@@ -42169,8 +42169,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- thiserror-impl 1.0.69 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/dtolnay/thiserror
+許可: MIT OR Apache-2.0
+專案: https://github.com/dtolnay/thiserror
 
 LICENSE-APACHE
                               Apache License
@@ -42378,8 +42378,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- thiserror-impl 2.0.21 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/dtolnay/thiserror
+許可: MIT OR Apache-2.0
+專案: https://github.com/dtolnay/thiserror
 
 LICENSE-APACHE
                               Apache License
@@ -42587,8 +42587,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- tiff 0.11.3 ---
-许可: MIT
-项目: https://github.com/image-rs/image-tiff
+許可: MIT
+專案: https://github.com/image-rs/image-tiff
 
 LICENSE
 MIT License
@@ -42615,8 +42615,8 @@ SOFTWARE.
 
 
 --- tiny-skia 0.11.4 ---
-许可: BSD-3-Clause
-项目: https://github.com/RazrFalcon/tiny-skia
+許可: BSD-3-Clause
+專案: https://github.com/RazrFalcon/tiny-skia
 
 LICENSE
 Copyright (c) 2011 Google Inc. All rights reserved.
@@ -42652,8 +42652,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 --- tiny-skia-path 0.11.4 ---
-许可: BSD-3-Clause
-项目: https://github.com/RazrFalcon/tiny-skia/tree/master/path
+許可: BSD-3-Clause
+專案: https://github.com/RazrFalcon/tiny-skia/tree/master/path
 
 LICENSE
 Copyright (c) 2011 Google Inc. All rights reserved.
@@ -42689,8 +42689,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 --- tinystr 0.8.5 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -42742,8 +42742,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- tokio 1.54.1 ---
-许可: MIT
-项目: https://github.com/tokio-rs/tokio
+許可: MIT
+專案: https://github.com/tokio-rs/tokio
 
 LICENSE
 MIT License
@@ -42770,8 +42770,8 @@ SOFTWARE.
 
 
 --- toml_datetime 1.1.2+spec-1.1.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/toml-rs/toml
+許可: MIT OR Apache-2.0
+專案: https://github.com/toml-rs/toml
 
 LICENSE-APACHE
                                  Apache License
@@ -43001,8 +43001,8 @@ SOFTWARE.
 
 
 --- toml_edit 0.25.17+spec-1.1.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/toml-rs/toml
+許可: MIT OR Apache-2.0
+專案: https://github.com/toml-rs/toml
 
 LICENSE-APACHE
                                  Apache License
@@ -43232,8 +43232,8 @@ SOFTWARE.
 
 
 --- toml_parser 1.1.5+spec-1.1.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/toml-rs/toml
+許可: MIT OR Apache-2.0
+專案: https://github.com/toml-rs/toml
 
 LICENSE-APACHE
                                  Apache License
@@ -43463,8 +43463,8 @@ SOFTWARE.
 
 
 --- tracing 0.1.44 ---
-许可: MIT
-项目: https://github.com/tokio-rs/tracing
+許可: MIT
+專案: https://github.com/tokio-rs/tracing
 
 LICENSE
 Copyright (c) 2019 Tokio Contributors
@@ -43495,8 +43495,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- tracing-core 0.1.36 ---
-许可: MIT
-项目: https://github.com/tokio-rs/tracing
+許可: MIT
+專案: https://github.com/tokio-rs/tracing
 
 LICENSE
 Copyright (c) 2019 Tokio Contributors
@@ -43527,8 +43527,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- ttf-parser 0.25.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/harfbuzz/ttf-parser
+許可: MIT OR Apache-2.0
+專案: https://github.com/harfbuzz/ttf-parser
 
 LICENSE-APACHE
                               Apache License
@@ -43758,8 +43758,8 @@ THE SOFTWARE.
 
 
 --- type-map 0.5.1 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/kardeiz/type-map
+許可: MIT/Apache-2.0
+專案: https://github.com/kardeiz/type-map
 
 LICENSE-APACHE
                               Apache License
@@ -44250,8 +44250,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 --- unicode-ident 1.0.27 ---
-许可: (MIT OR Apache-2.0) AND Unicode-3.0
-项目: https://github.com/dtolnay/unicode-ident
+許可: (MIT OR Apache-2.0) AND Unicode-3.0
+專案: https://github.com/dtolnay/unicode-ident
 
 LICENSE-APACHE
                               Apache License
@@ -44501,8 +44501,8 @@ authorization of the copyright holder.
 
 
 --- unicode-segmentation 1.13.3 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/unicode-rs/unicode-segmentation
+許可: MIT OR Apache-2.0
+專案: https://github.com/unicode-rs/unicode-segmentation
 
 LICENSE-APACHE
                               Apache License
@@ -44737,8 +44737,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- unicode-width 0.1.14 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/unicode-rs/unicode-width
+許可: MIT OR Apache-2.0
+專案: https://github.com/unicode-rs/unicode-width
 
 LICENSE-APACHE
                               Apache License
@@ -44973,8 +44973,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- unicode-xid 0.2.6 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/unicode-rs/unicode-xid
+許可: MIT OR Apache-2.0
+專案: https://github.com/unicode-rs/unicode-xid
 
 LICENSE-APACHE
                               Apache License
@@ -45209,8 +45209,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- untrusted 0.9.0 ---
-许可: ISC
-项目: https://github.com/briansmith/untrusted
+許可: ISC
+專案: https://github.com/briansmith/untrusted
 
 LICENSE.txt
 // Copyright 2015-2016 Brian Smith.
@@ -45229,8 +45229,8 @@ LICENSE.txt
 
 
 --- ureq 2.12.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/algesten/ureq
+許可: MIT OR Apache-2.0
+專案: https://github.com/algesten/ureq
 
 LICENSE-APACHE
                                  Apache License
@@ -45461,8 +45461,8 @@ SOFTWARE.
 
 
 --- url 2.5.8 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/servo/rust-url
+許可: MIT OR Apache-2.0
+專案: https://github.com/servo/rust-url
 
 LICENSE-APACHE
                               Apache License
@@ -45697,8 +45697,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- usvg 0.37.0 ---
-许可: MPL-2.0
-项目: https://github.com/RazrFalcon/resvg
+許可: MPL-2.0
+專案: https://github.com/RazrFalcon/resvg
 
 LICENSE.txt
 Mozilla Public License Version 2.0
@@ -46077,8 +46077,8 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 
 --- usvg-parser 0.37.0 ---
-许可: MPL-2.0
-项目: https://github.com/RazrFalcon/resvg
+許可: MPL-2.0
+專案: https://github.com/RazrFalcon/resvg
 
 LICENSE.txt
 Mozilla Public License Version 2.0
@@ -46457,8 +46457,8 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 
 --- usvg-tree 0.37.0 ---
-许可: MPL-2.0
-项目: https://github.com/RazrFalcon/resvg
+許可: MPL-2.0
+專案: https://github.com/RazrFalcon/resvg
 
 LICENSE.txt
 Mozilla Public License Version 2.0
@@ -46837,8 +46837,8 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 
 --- utf8_iter 1.0.4 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/hsivonen/utf8_iter
+許可: Apache-2.0 OR MIT
+專案: https://github.com/hsivonen/utf8_iter
 
 LICENSE-APACHE
 
@@ -47074,8 +47074,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- vcpkg 0.2.15 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/mcgoo/vcpkg-rs
+許可: MIT/Apache-2.0
+專案: https://github.com/mcgoo/vcpkg-rs
 
 LICENSE-APACHE
                               Apache License
@@ -47312,8 +47312,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- version_check 0.9.5 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/SergioBenitez/version_check
+許可: MIT/Apache-2.0
+專案: https://github.com/SergioBenitez/version_check
 
 LICENSE-APACHE
                               Apache License
@@ -47542,8 +47542,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 --- walkdir 2.5.0 ---
-许可: Unlicense/MIT
-项目: https://github.com/BurntSushi/walkdir
+許可: Unlicense/MIT
+專案: https://github.com/BurntSushi/walkdir
 
 COPYING
 This project is dual-licensed under the Unlicense and MIT licenses.
@@ -47576,8 +47576,8 @@ THE SOFTWARE.
 
 
 --- wasi 0.11.1+wasi-snapshot-preview1 ---
-许可: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
-项目: https://github.com/bytecodealliance/wasi
+許可: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+專案: https://github.com/bytecodealliance/wasi
 
 LICENSE-APACHE
                               Apache License
@@ -48033,8 +48033,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- wasm-bindgen 0.2.129 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/wasm-bindgen/wasm-bindgen
+許可: MIT OR Apache-2.0
+專案: https://github.com/wasm-bindgen/wasm-bindgen
 
 LICENSE-APACHE
                               Apache License
@@ -48269,8 +48269,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- wasm-bindgen-futures 0.4.79 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures
+許可: MIT OR Apache-2.0
+專案: https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures
 
 LICENSE-APACHE
                               Apache License
@@ -48505,8 +48505,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- wasm-bindgen-macro 0.2.129 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro
+許可: MIT OR Apache-2.0
+專案: https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro
 
 LICENSE-APACHE
                               Apache License
@@ -48741,8 +48741,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- wasm-bindgen-macro-support 0.2.129 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support
+許可: MIT OR Apache-2.0
+專案: https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support
 
 LICENSE-APACHE
                               Apache License
@@ -48977,8 +48977,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- wasm-bindgen-shared 0.2.129 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared
+許可: MIT OR Apache-2.0
+專案: https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared
 
 LICENSE-APACHE
                               Apache License
@@ -49213,8 +49213,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- wayland-backend 0.3.17 ---
-许可: MIT
-项目: https://github.com/smithay/wayland-rs
+許可: MIT
+專案: https://github.com/smithay/wayland-rs
 
 LICENSE.txt
 Copyright (c) 2015 Elinor Berger
@@ -49239,8 +49239,8 @@ THE SOFTWARE.
 
 
 --- wayland-client 0.31.15 ---
-许可: MIT
-项目: https://github.com/smithay/wayland-rs
+許可: MIT
+專案: https://github.com/smithay/wayland-rs
 
 LICENSE.txt
 Copyright (c) 2015 Elinor Berger
@@ -49265,8 +49265,8 @@ THE SOFTWARE.
 
 
 --- wayland-csd-frame 0.3.0 ---
-许可: MIT
-项目: https://github.com/rust-windowing/wayland-csd-frame
+許可: MIT
+專案: https://github.com/rust-windowing/wayland-csd-frame
 
 LICENSE
 Copyright (c) 2023 Kirill Chibisov
@@ -49291,8 +49291,8 @@ SOFTWARE.
 
 
 --- wayland-cursor 0.31.14 ---
-许可: MIT
-项目: https://github.com/smithay/wayland-rs
+許可: MIT
+專案: https://github.com/smithay/wayland-rs
 
 LICENSE.txt
 Copyright (c) 2015 Elinor Berger
@@ -49317,8 +49317,8 @@ THE SOFTWARE.
 
 
 --- wayland-protocols 0.32.13 ---
-许可: MIT
-项目: https://github.com/smithay/wayland-rs
+許可: MIT
+專案: https://github.com/smithay/wayland-rs
 
 LICENSE.txt
 Copyright (c) 2015 Elinor Berger
@@ -49343,8 +49343,8 @@ THE SOFTWARE.
 
 
 --- wayland-protocols-experimental 20250721.0.1 ---
-许可: MIT
-项目: https://github.com/smithay/wayland-rs
+許可: MIT
+專案: https://github.com/smithay/wayland-rs
 
 LICENSE.txt
 Copyright (c) 2015 Elinor Berger
@@ -49369,8 +49369,8 @@ THE SOFTWARE.
 
 
 --- wayland-protocols-misc 0.3.12 ---
-许可: MIT
-项目: https://github.com/smithay/wayland-rs
+許可: MIT
+專案: https://github.com/smithay/wayland-rs
 
 LICENSE.txt
 Copyright (c) 2015 Elinor Berger
@@ -49395,8 +49395,8 @@ THE SOFTWARE.
 
 
 --- wayland-protocols-wlr 0.3.12 ---
-许可: MIT
-项目: https://github.com/smithay/wayland-rs
+許可: MIT
+專案: https://github.com/smithay/wayland-rs
 
 LICENSE.txt
 Copyright (c) 2015 Elinor Berger
@@ -49421,8 +49421,8 @@ THE SOFTWARE.
 
 
 --- wayland-scanner 0.31.11 ---
-许可: MIT
-项目: https://github.com/smithay/wayland-rs
+許可: MIT
+專案: https://github.com/smithay/wayland-rs
 
 LICENSE.txt
 Copyright (c) 2015 Elinor Berger
@@ -49447,8 +49447,8 @@ THE SOFTWARE.
 
 
 --- wayland-sys 0.31.11 ---
-许可: MIT
-项目: https://github.com/smithay/wayland-rs
+許可: MIT
+專案: https://github.com/smithay/wayland-rs
 
 LICENSE.txt
 Copyright (c) 2015 Elinor Berger
@@ -49473,8 +49473,8 @@ THE SOFTWARE.
 
 
 --- web-sys 0.3.106 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys
+許可: MIT OR Apache-2.0
+專案: https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys
 
 LICENSE-APACHE
                               Apache License
@@ -49709,8 +49709,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- web-time 1.1.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/daxpedda/web-time
+許可: MIT OR Apache-2.0
+專案: https://github.com/daxpedda/web-time
 
 LICENSE-APACHE
                                  Apache License
@@ -49941,8 +49941,8 @@ SOFTWARE.
 
 
 --- webbrowser 1.2.5 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/amodm/webbrowser-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/amodm/webbrowser-rs
 
 LICENSE-APACHE
                               Apache License
@@ -50168,8 +50168,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- webpki-roots 0.26.11 ---
-许可: CDLA-Permissive-2.0
-项目: https://github.com/rustls/webpki-roots
+許可: CDLA-Permissive-2.0
+專案: https://github.com/rustls/webpki-roots
 
 LICENSE
 # Community Data License Agreement - Permissive - Version 2.0
@@ -50236,8 +50236,8 @@ insights.
 
 
 --- webpki-roots 1.0.11 ---
-许可: CDLA-Permissive-2.0
-项目: https://github.com/rustls/webpki-roots
+許可: CDLA-Permissive-2.0
+專案: https://github.com/rustls/webpki-roots
 
 LICENSE
 # Community Data License Agreement - Permissive - Version 2.0
@@ -50304,8 +50304,8 @@ insights.
 
 
 --- weezl 0.1.12 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/image-rs/weezl
+許可: MIT OR Apache-2.0
+專案: https://github.com/image-rs/weezl
 
 LICENSE-APACHE
                               Apache License
@@ -50536,8 +50536,8 @@ SOFTWARE.
 
 
 --- wgpu 24.0.5 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/gfx-rs/wgpu
+許可: MIT OR Apache-2.0
+專案: https://github.com/gfx-rs/wgpu
 
 LICENSE.APACHE
                                  Apache License
@@ -50743,8 +50743,8 @@ SOFTWARE.
 
 
 --- wgpu-core 24.0.5 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/gfx-rs/wgpu
+許可: MIT OR Apache-2.0
+專案: https://github.com/gfx-rs/wgpu
 
 LICENSE.APACHE
                                  Apache License
@@ -50950,8 +50950,8 @@ SOFTWARE.
 
 
 --- wgpu-hal 24.0.4 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/gfx-rs/wgpu
+許可: MIT OR Apache-2.0
+專案: https://github.com/gfx-rs/wgpu
 
 LICENSE.APACHE
 ../LICENSE.APACHE
@@ -50960,8 +50960,8 @@ LICENSE.MIT
 ../LICENSE.MIT
 
 --- wgpu-types 24.0.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/gfx-rs/wgpu
+許可: MIT OR Apache-2.0
+專案: https://github.com/gfx-rs/wgpu
 
 LICENSE.APACHE
                                  Apache License
@@ -51167,8 +51167,8 @@ SOFTWARE.
 
 
 --- winapi 0.3.9 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/retep998/winapi-rs
+許可: MIT/Apache-2.0
+專案: https://github.com/retep998/winapi-rs
 
 LICENSE-APACHE
                                  Apache License
@@ -51397,12 +51397,12 @@ SOFTWARE.
 
 
 --- winapi-i686-pc-windows-gnu 0.4.0 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/retep998/winapi-rs
+許可: MIT/Apache-2.0
+專案: https://github.com/retep998/winapi-rs
 
 --- winapi-util 0.1.11 ---
-许可: Unlicense OR MIT
-项目: https://github.com/BurntSushi/winapi-util
+許可: Unlicense OR MIT
+專案: https://github.com/BurntSushi/winapi-util
 
 COPYING
 This project is dual-licensed under the Unlicense and MIT licenses.
@@ -51435,12 +51435,12 @@ THE SOFTWARE.
 
 
 --- winapi-x86_64-pc-windows-gnu 0.4.0 ---
-许可: MIT/Apache-2.0
-项目: https://github.com/retep998/winapi-rs
+許可: MIT/Apache-2.0
+專案: https://github.com/retep998/winapi-rs
 
 --- windows 0.58.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -51671,8 +51671,8 @@ license-mit
 
 
 --- windows-core 0.58.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -51903,8 +51903,8 @@ license-mit
 
 
 --- windows-implement 0.58.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -52135,8 +52135,8 @@ license-mit
 
 
 --- windows-interface 0.58.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -52367,8 +52367,8 @@ license-mit
 
 
 --- windows-link 0.2.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -52599,8 +52599,8 @@ license-mit
 
 
 --- windows-result 0.2.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -52831,8 +52831,8 @@ license-mit
 
 
 --- windows-strings 0.1.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -53063,8 +53063,8 @@ license-mit
 
 
 --- windows-sys 0.52.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -53295,8 +53295,8 @@ license-mit
 
 
 --- windows-sys 0.59.0 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -53527,8 +53527,8 @@ license-mit
 
 
 --- windows-sys 0.60.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -53759,8 +53759,8 @@ license-mit
 
 
 --- windows-sys 0.61.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -53991,8 +53991,8 @@ license-mit
 
 
 --- windows-targets 0.52.6 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -54223,8 +54223,8 @@ license-mit
 
 
 --- windows-targets 0.53.5 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -54455,8 +54455,8 @@ license-mit
 
 
 --- windows_aarch64_gnullvm 0.52.6 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -54687,8 +54687,8 @@ license-mit
 
 
 --- windows_aarch64_gnullvm 0.53.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -54919,8 +54919,8 @@ license-mit
 
 
 --- windows_aarch64_msvc 0.52.6 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -55151,8 +55151,8 @@ license-mit
 
 
 --- windows_aarch64_msvc 0.53.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -55383,8 +55383,8 @@ license-mit
 
 
 --- windows_i686_gnu 0.52.6 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -55615,8 +55615,8 @@ license-mit
 
 
 --- windows_i686_gnu 0.53.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -55847,8 +55847,8 @@ license-mit
 
 
 --- windows_i686_gnullvm 0.52.6 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -56079,8 +56079,8 @@ license-mit
 
 
 --- windows_i686_gnullvm 0.53.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -56311,8 +56311,8 @@ license-mit
 
 
 --- windows_i686_msvc 0.52.6 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -56543,8 +56543,8 @@ license-mit
 
 
 --- windows_i686_msvc 0.53.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -56775,8 +56775,8 @@ license-mit
 
 
 --- windows_x86_64_gnu 0.52.6 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -57007,8 +57007,8 @@ license-mit
 
 
 --- windows_x86_64_gnu 0.53.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -57239,8 +57239,8 @@ license-mit
 
 
 --- windows_x86_64_gnullvm 0.52.6 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -57471,8 +57471,8 @@ license-mit
 
 
 --- windows_x86_64_gnullvm 0.53.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -57703,8 +57703,8 @@ license-mit
 
 
 --- windows_x86_64_msvc 0.52.6 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -57935,8 +57935,8 @@ license-mit
 
 
 --- windows_x86_64_msvc 0.53.1 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/microsoft/windows-rs
+許可: MIT OR Apache-2.0
+專案: https://github.com/microsoft/windows-rs
 
 license-apache-2.0
                                  Apache License
@@ -58167,8 +58167,8 @@ license-mit
 
 
 --- winit 0.30.13 ---
-许可: Apache-2.0
-项目: https://github.com/rust-windowing/winit
+許可: Apache-2.0
+專案: https://github.com/rust-windowing/winit
 
 LICENSE
 Apache License
@@ -58374,8 +58374,8 @@ Apache License
    limitations under the License.
 
 --- winnow 1.0.4 ---
-许可: MIT
-项目: https://github.com/winnow-rs/winnow
+許可: MIT
+專案: https://github.com/winnow-rs/winnow
 
 LICENSE-MIT
 Permission is hereby granted, free of charge, to any person obtaining
@@ -58399,8 +58399,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 --- writeable 0.6.4 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -58452,8 +58452,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- x11-dl 2.21.0 ---
-许可: MIT
-项目: https://github.com/AltF02/x11-rs.git
+許可: MIT
+專案: https://github.com/AltF02/x11-rs.git
 
 LICENSE-MIT
 Permission is hereby granted, free of charge, to any
@@ -58482,8 +58482,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- x11rb 0.13.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/psychon/x11rb
+許可: MIT OR Apache-2.0
+專案: https://github.com/psychon/x11rb
 
 LICENSE-APACHE
 
@@ -58719,8 +58719,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- x11rb-protocol 0.13.2 ---
-许可: MIT OR Apache-2.0
-项目: https://github.com/psychon/x11rb
+許可: MIT OR Apache-2.0
+專案: https://github.com/psychon/x11rb
 
 LICENSE-APACHE
 
@@ -58956,8 +58956,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- xcursor 0.3.11 ---
-许可: MIT
-项目: https://github.com/esposm03/xcursor-rs
+許可: MIT
+專案: https://github.com/esposm03/xcursor-rs
 
 LICENSE
 MIT License
@@ -58984,8 +58984,8 @@ SOFTWARE.
 
 
 --- xkbcommon-dl 0.4.2 ---
-许可: MIT
-项目: https://github.com/rust-windowing/xkbcommon-dl
+許可: MIT
+專案: https://github.com/rust-windowing/xkbcommon-dl
 
 LICENSE
 The MIT License (MIT)
@@ -59012,8 +59012,8 @@ SOFTWARE.
 
 
 --- xkeysym 0.2.1 ---
-许可: MIT OR Apache-2.0 OR Zlib
-项目: https://github.com/notgull/xkeysym
+許可: MIT OR Apache-2.0 OR Zlib
+專案: https://github.com/notgull/xkeysym
 
 LICENSE-APACHE
 
@@ -59257,8 +59257,8 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 
 --- xml-rs 0.8.29 ---
-许可: MIT
-项目: https://github.com/kornelski/xml-rs
+許可: MIT
+專案: https://github.com/kornelski/xml-rs
 
 LICENSE
 The MIT License (MIT)
@@ -59285,8 +59285,8 @@ SOFTWARE.
 
 
 --- xmlwriter 0.1.0 ---
-许可: MIT
-项目: https://github.com/RazrFalcon/xmlwriter
+許可: MIT
+專案: https://github.com/RazrFalcon/xmlwriter
 
 LICENSE
 The MIT License (MIT)
@@ -59313,8 +59313,8 @@ SOFTWARE.
 
 
 --- yoke 0.8.4 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -59366,8 +59366,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- yoke-derive 0.8.4 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -59419,8 +59419,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- zerocopy 0.8.63 ---
-许可: BSD-2-Clause OR Apache-2.0 OR MIT
-项目: https://github.com/google/zerocopy
+許可: BSD-2-Clause OR Apache-2.0 OR MIT
+專案: https://github.com/google/zerocopy
 
 LICENSE-APACHE
                                  Apache License
@@ -59684,8 +59684,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- zerocopy-derive 0.8.63 ---
-许可: BSD-2-Clause OR Apache-2.0 OR MIT
-项目: https://github.com/google/zerocopy
+許可: BSD-2-Clause OR Apache-2.0 OR MIT
+專案: https://github.com/google/zerocopy
 
 LICENSE-APACHE
                                  Apache License
@@ -59949,8 +59949,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- zerofrom 0.1.8 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -60002,8 +60002,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- zerofrom-derive 0.1.8 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -60055,8 +60055,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- zeroize 1.9.1 ---
-许可: Apache-2.0 OR MIT
-项目: https://github.com/RustCrypto/utils
+許可: Apache-2.0 OR MIT
+專案: https://github.com/RustCrypto/utils
 
 LICENSE-APACHE
 
@@ -60292,8 +60292,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- zerotrie 0.2.5 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -60345,8 +60345,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- zerovec 0.11.9 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -60398,8 +60398,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- zerovec-derive 0.11.7 ---
-许可: Unicode-3.0
-项目: https://github.com/unicode-org/icu4x
+許可: Unicode-3.0
+專案: https://github.com/unicode-org/icu4x
 
 LICENSE
 UNICODE LICENSE V3
@@ -60451,8 +60451,8 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 
 --- zlib-rs 0.6.8 ---
-许可: Zlib
-项目: https://github.com/trifectatechfoundation/zlib-rs
+許可: Zlib
+專案: https://github.com/trifectatechfoundation/zlib-rs
 
 LICENSE
 (C) 2024 Trifecta Tech Foundation 
@@ -60477,8 +60477,8 @@ freely, subject to the following restrictions:
 
 
 --- zmij 1.0.23 ---
-许可: MIT
-项目: https://github.com/dtolnay/zmij
+許可: MIT
+專案: https://github.com/dtolnay/zmij
 
 LICENSE-MIT
 Permission is hereby granted, free of charge, to any
@@ -60507,8 +60507,8 @@ DEALINGS IN THE SOFTWARE.
 
 
 --- zune-core 0.5.3 ---
-许可: MIT OR Apache-2.0 OR Zlib
-项目: https://github.com/etemesi254/zune-image
+許可: MIT OR Apache-2.0 OR Zlib
+專案: https://github.com/etemesi254/zune-image
 
 LICENSE-APACHE
                                  Apache License
@@ -60761,8 +60761,8 @@ freely, subject to the following restrictions:
 
 
 --- zune-jpeg 0.5.15 ---
-许可: MIT OR Apache-2.0 OR Zlib
-项目: https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg
+許可: MIT OR Apache-2.0 OR Zlib
+專案: https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg
 
 LICENSE-APACHE
                                  Apache License
@@ -61835,16 +61835,16 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-Open-Meteo 天气数据
+Open-Meteo 天氣資料
 https://open-meteo.com/
-天气与地理编码数据按 CC BY 4.0 授权，来源信息见 https://open-meteo.com/en/licence 。
-许可：https://creativecommons.org/licenses/by/4.0/
-界面会将温度取整显示，并将天气代码转换为中文描述与矢量图标。
+天氣與地理編碼資料按 CC BY 4.0 授權，來源資訊見 https://open-meteo.com/en/licence 。
+許可：https://creativecommons.org/licenses/by/4.0/
+介面會將溫度取整顯示，並將天氣程式碼轉換為中文描述與向量圖示。
 
 
-rquickjs 0.8.1（含 rquickjs-core 与 rquickjs-sys）
+rquickjs 0.8.1（含 rquickjs-core 與 rquickjs-sys）
 https://github.com/DelSkayn/rquickjs
-用于本地执行兼容 CC Switch 的额度查询脚本。
+用於本地執行相容 CC Switch 的額度查詢指令碼。
 
 MIT License
 
@@ -61900,7 +61900,7 @@ THE SOFTWARE.
 
 lunar-javascript
 https://github.com/6tail/lunar-javascript/tree/5c92e62c904ba5cc0b62f032796aeef433702268
-日历原型采用该项目生成的农历和节气年度数据。
+日曆原型採用該專案生成的農曆和節氣年度資料。
 
 MIT License
 

@@ -1,4 +1,4 @@
-"""在 Windows 桌面会话从仓库根目录运行，参数为双引擎程序和全新结果目录。"""
+"""在 Windows 桌面會話從倉庫根目錄執行，引數為雙引擎程式和全新結果目錄。"""
 import argparse
 import ctypes
 from ctypes import wintypes
@@ -22,14 +22,14 @@ def read_counters(path):
             if len(counts) == 3:
                 return [int(x) for x in counts]
         time.sleep(0.03)
-    raise RuntimeError("验证窗口未报告完整计数")
+    raise RuntimeError("驗證視窗未報告完整計數")
 
 
 def prepare_records(directory, count):
     directory.mkdir(parents=True)
     sample = Path("spike/examples/payday")
     manifest = json.loads((sample / "plugin.json").read_text("utf8"))
-    # 在相同的倒计时上记录实际调用数，区分成功刷新和仅被列为已安装。
+    # 在相同的倒計時上記錄實際呼叫數，區分成功重新整理和僅被列為已安裝。
     source = (sample / "main.js").read_text("utf8").replace("settings, today", "settings, today, storage").replace(
         "lastDays: days", "lastDays: days, calls: (storage?.calls || 0) + 1")
     assert "calls:" in source
@@ -42,7 +42,7 @@ def prepare_records(directory, count):
 
 
 def window_state(pid):
-    # 记录焦点、最小化和鼠标所在状态，便于识别采样期间的桌面干扰。
+    # 記錄焦點、最小化和滑鼠所在狀態，便於識別取樣期間的桌面干擾。
     user = ctypes.windll.user32
     user.GetForegroundWindow.restype = wintypes.HWND
     foreground = wintypes.DWORD()

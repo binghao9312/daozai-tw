@@ -335,7 +335,7 @@ fn weather_foundation_preview(){
 /// #200：维语、藏语歌曲在收起的岛上歌词和音乐页里的显示，导出修复前后对照图。
 /// 运行：设置 DAOZAI_SCRIPT_PREVIEW_DIR 后执行 `cargo test complex_script_lyrics_preview -- --ignored`。
 #[test]
-#[ignore="按需导出维语、藏语歌词的修复前后对照图"]
+#[ignore="按需匯出維語、藏語歌詞的修復前後對照圖"]
 fn complex_script_lyrics_preview(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
     let dest=std::path::PathBuf::from(std::env::var_os("DAOZAI_SCRIPT_PREVIEW_DIR").expect("需指定预览目录"));std::fs::create_dir_all(&dest).unwrap();
@@ -363,7 +363,7 @@ fn complex_script_lyrics_preview(){
                 let mut raster=feature_raster_sized(w,hgt);
                 for frame in 0..90 {
                     h.t+=1.0/60.0;
-                    let env=Env{t:h.t,clock:"22:08:00".into(),today:"2026-11-16".into(),date:"11月16日 周一".into(),media:h.media.clone(),bt_ready:true,..Default::default()};
+                    let env=Env{t:h.t,clock:"22:08:00".into(),today:"2026-11-16".into(),date:"11月16日 週一".into(),media:h.media.clone(),bt_ready:true,..Default::default()};
                     let raw=egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,Vec2::new(w,hgt))),time:Some(h.t),focused:true,
                         viewports:std::iter::once((egui::ViewportId::ROOT,egui::ViewportInfo{native_pixels_per_point:Some(2.0),..Default::default()})).collect(),..Default::default()};
                     let output=h.ctx.run(raw,|ctx|{egui::CentralPanel::default().frame(egui::Frame::new()).show(ctx,|ui|{
@@ -725,7 +725,7 @@ fn collapsed_resident_uses_its_outline_with_fewer_components() {
                 let out=h.app.frame(ui,Rect::from_min_size(ui.max_rect().min,size),&Env{t,..Default::default()});
                 if frame==89 {
                     assert!(out.hit.width()<crate::app::PW);
-                    assert!(out.resident_clip.is_some(),"收起后透明留白应放行鼠标");
+                    assert!(out.resident_clip.is_some(),"收起後透明留白應放行滑鼠");
                     assert!(out.glass.is_none());
                 }
             });
@@ -766,7 +766,7 @@ fn regression_blur_follows_its_switch_even_when_compat_rendering_needs_the_conto
                 blur=Some(out.blur);
             });
         });
-        assert_eq!(blur,Some(skin.is_glass() && glass_blur),"皮肤={skin:?}，模糊={glass_blur}，兼容渲染={opaque_surface}");
+        assert_eq!(blur,Some(skin.is_glass() && glass_blur),"皮膚={skin:?}，模糊={glass_blur}，相容渲染={opaque_surface}");
     }}}
 }
 
@@ -792,7 +792,7 @@ fn top_bar_modes_preserve_legacy_settings_and_save_the_selected_display_mode(){
     use crate::model::Settings;
     let path=crate::model::config_dir().join("settings.txt");std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     let bounds=crate::display_layout::Bounds{left:-1920,top:-400,right:0,bottom:680};
-    let display=crate::display_layout::Display{id:"test".into(),label:"测试屏".into(),bounds,work:crate::display_layout::Bounds{top:-368,..bounds},auto_bottom:0,primary:true,dpi:96};
+    let display=crate::display_layout::Display{id:"test".into(),label:"測試屏".into(),bounds,work:crate::display_layout::Bounds{top:-368,..bounds},auto_bottom:0,primary:true,dpi:96};
     for enabled in [false,true] {
         std::fs::write(&path,format!("avoid_top_bar={}\n",enabled as u8)).unwrap();
         let mut settings=Settings::load();
@@ -865,9 +865,9 @@ fn v0649_settings_and_mail_accounts_survive_upgrade(){
     for _ in 0..2 {
         crate::model::Settings::load().save();
         let saved=std::fs::read_to_string(directory.join("settings.txt")).unwrap();
-        for line in legacy.lines().filter(|line|!line.starts_with("visible_pages=")&&!line.starts_with("page_order=")){assert!(saved.lines().any(|value|value==line),"升级保存不能改变旧设置：{line}");}
-        assert!(saved.lines().any(|value|value=="visible_pages=10111111101"),"旧页面开关应保留，并默认开启天气页");
-        assert!(saved.lines().any(|value|value=="page_order=5,2,0,1,3,4,6,7,8,9,10"),"旧顺序应保留，并把天气页接在最后");
+        for line in legacy.lines().filter(|line|!line.starts_with("visible_pages=")&&!line.starts_with("page_order=")){assert!(saved.lines().any(|value|value==line),"升級儲存不能改變舊設定：{line}");}
+        assert!(saved.lines().any(|value|value=="visible_pages=10111111101"),"舊頁面開關應保留，並預設開啟天氣頁");
+        assert!(saved.lines().any(|value|value=="page_order=5,2,0,1,3,4,6,7,8,9,10"),"舊順序應保留，並把天氣頁接在最後");
     }
     std::fs::write(directory.join("mail-accounts.json"),br#"[{"email":"OldUser@qq.com","provider":"qq","enabled":true},{"email":"old@icloud.com","provider":"icloud","enabled":false}]"#).unwrap();
     let accounts=crate::mail::load_accounts();
@@ -1067,7 +1067,7 @@ fn local_calendar_time_picker_confirms_independently_and_keeps_manual_entry() {
     h.app.open_calendar(None);
     h.app.open_calendar_editor(None);
     let draft = h.app.calendar.draft.as_mut().unwrap();
-    draft.title = "项目评审".into();
+    draft.title = "專案評審".into();
     draft.start_date = "2028-02-29".into();
     draft.end_date = "2028-02-29".into();
     draft.start_time = "09:13".into();
@@ -1106,7 +1106,7 @@ fn local_calendar_time_picker_confirms_independently_and_keeps_manual_entry() {
         repeat: false, modifiers: Default::default(),
     }]);
     assert_eq!(h.app.calendar.draft.as_ref().unwrap().end_time, "00:00");
-    assert!(visible(&h, "项目评审"));
+    assert!(visible(&h, "專案評審"));
 
     h.click(H::local(269.0, 114.0));
     h.click(H::local(163.0, 100.0)); // 00 时向上回到 23 时
@@ -1516,7 +1516,7 @@ impl H {
         let point=self.shapes.iter().find_map(|s|match &s.shape{egui::Shape::Text(t)if t.galley.text()==label&&t.opacity_factor>0.9&&s.clip_rect.contains(t.visual_bounding_rect().center())=>Some(t.visual_bounding_rect().center()),_=>None}).unwrap_or_else(||panic!("未找到可點選文字：{label}"));
         self.click(point);
     }
-    fn notice_button(&self)->Rect {self.ctx.read_response(egui::Id::new(("card",true,"notice-badge"))).expect("应显示通知入口").rect}
+    fn notice_button(&self)->Rect {self.ctx.read_response(egui::Id::new(("card",true,"notice-badge"))).expect("應顯示通知入口").rect}
     fn click_notice_badge(&mut self){if self.app.compact_notices(){self.click(self.notice_button().center());}}
     fn wheel(&mut self,delta:f32) {
         self.frame(vec![egui::Event::MouseWheel{unit:egui::MouseWheelUnit::Point,delta:Vec2::new(0.0,delta),modifiers:Default::default()}]);
@@ -1654,12 +1654,12 @@ fn island_position_drag_crosses_shared_edge_and_persists_target(){
     assert_eq!(Settings::load().display_id,"A");
     let offset=h.app.settings.island_offset;
     let travel=(1440.0/1.5/2.0)-crate::side_dock::SIDE_HALF_EXTENT;
-    assert_eq!(offset,((940.0_f32/1.5-480.0)/travel*100.0).round() as i32,"使用右屏的 DPI 和虚拟桌面原点");
+    assert_eq!(offset,((940.0_f32/1.5-480.0)/travel*100.0).round() as i32,"使用右屏的 DPI 和虛擬桌面原點");
     let on_b=Pos2::new(40.0/1.5,940.0/1.5);
     island_drag_frame(&mut h,b,1.5,Some(on_b),None);
     assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::LineSegment{points,stroke}
         if stroke.width==2.5 && points[0].x==points[1].x && points[0].x<24.0 && stroke.color.a()>0)),
-        "交接后在右屏左边缘画出短亮线");
+        "交接後在右屏左邊緣畫出短亮線");
     island_drag_frame(&mut h,b,1.5,Some(on_b),Some(false));
     let saved=Settings::load();
     assert_eq!((saved.display_id.as_str(),saved.dock,saved.island_offset),("B",Dock::Left,offset));
@@ -1667,7 +1667,7 @@ fn island_position_drag_crosses_shared_edge_and_persists_target(){
         let start=island_drag_header(&mut h,b,1.5);
         island_drag_frame(&mut h,b,1.5,Some(start),Some(true));
         island_drag_frame(&mut h,b,1.5,Some(Pos2::new(-4.0,600.0)),None);
-        assert_eq!(h.app.settings.display_id,"B","反向轻微越界仍可贴右屏左侧");
+        assert_eq!(h.app.settings.display_id,"B","反向輕微越界仍可貼右屏左側");
         island_drag_frame(&mut h,b,1.5,Some(Pos2::new(-80.0,600.0)),None);
         assert_eq!((h.app.settings.display_id.as_str(),h.app.settings.dock),("A",Dock::Right));
         if disconnect {
@@ -1677,7 +1677,7 @@ fn island_position_drag_crosses_shared_edge_and_persists_target(){
             h.frame(vec![egui::Event::Key{key:egui::Key::Escape,physical_key:None,pressed:true,repeat:false,modifiers:Default::default()}]);
             island_drag_frame(&mut h,b,1.5,Some(on_b),Some(false));
         }
-        assert_eq!((h.app.settings.display_id.as_str(),h.app.settings.dock,h.app.settings.island_offset),("B",Dock::Left,offset),"取消或拔屏应恢复整组原始位置");
+        assert_eq!((h.app.settings.display_id.as_str(),h.app.settings.dock,h.app.settings.island_offset),("B",Dock::Left,offset),"取消或拔屏應恢復整組原始位置");
     }
 }
 
@@ -1929,7 +1929,7 @@ fn shelf_file_drag_opens_below_the_island_and_cancellation_restores_the_page(){
     h.cursor=Some(point);
     h.hovered_files.push(egui::HoveredFile{path:Some(crate::model::config_dir().join("拖入文件.txt")),..Default::default()});
     h.frame(vec![]);
-    assert!(h.app.open && h.app.page==3 && h.app.drag_hot,"文件进入感应区应立即展开置物架");
+    assert!(h.app.open && h.app.page==3 && h.app.drag_hot,"檔案進入感應區應立即展開置物架");
     for _ in 0..60 {h.frame(vec![]);}
     assert!(h.app.open);
 
@@ -1939,19 +1939,19 @@ fn shelf_file_drag_opens_below_the_island_and_cancellation_restores_the_page(){
     for _ in 0..90 {
         h.frame(vec![]);
         if h.app.open || h.app.progress()>0.02 {
-            assert_eq!(h.app.page,3,"收完前不能恢复原页");
+            assert_eq!(h.app.page,3,"收完前不能恢復原頁");
             for s in &h.shapes {
                 if let egui::Shape::Text(t)=&s.shape {
-                    assert!(!t.galley.text().contains("原有檔案"),"收起时闪出了置物架列表");
+                    assert!(!t.galley.text().contains("原有檔案"),"收起時閃出了置物架列表");
                     saw_overlay_while_closing|=!h.app.open && t.galley.text()=="鬆手放進置物架";
                 }
             }
         }
     }
-    assert!(saw_overlay_while_closing,"虚线放置框应随岛体收回");
+    assert!(saw_overlay_while_closing,"虛線放置框應隨島體收回");
     assert!(!h.app.drag_hot && !h.app.open);
     assert_eq!(h.app.page,1);
-    assert_eq!(h.app.shelf.items,vec![saved],"取消拖入不应保存文件");
+    assert_eq!(h.app.shelf.items,vec![saved],"取消拖入不應儲存檔案");
 }
 
 #[test]
@@ -1960,7 +1960,7 @@ fn shelf_file_drag_reentry_preserves_the_original_page_and_release_still_saves()
     let mut h=H::new();
     h.app.go(1,1.0);
     for _ in 0..90 {h.frame(vec![]);}
-    let path=crate::model::config_dir().join("反复拖入.txt");
+    let path=crate::model::config_dir().join("反覆拖入.txt");
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path,"test").unwrap();
     let point=h.file_drop_zone.unwrap().right_bottom()-Vec2::splat(12.0);
@@ -1974,7 +1974,7 @@ fn shelf_file_drag_reentry_preserves_the_original_page_and_release_still_saves()
         for _ in 0..12 {h.frame(vec![]);}
     }
     for _ in 0..90 {h.frame(vec![]);}
-    assert_eq!(h.app.page,1,"多次进出仍应回到第一次拖入前的页面");
+    assert_eq!(h.app.page,1,"多次進出仍應回到第一次拖入前的頁面");
 
     h.cursor=Some(point);
     h.hovered_files.push(egui::HoveredFile{path:Some(path.clone()),..Default::default()});
@@ -1984,7 +1984,7 @@ fn shelf_file_drag_reentry_preserves_the_original_page_and_release_still_saves()
     for _ in 0..90 {h.frame(vec![]);}
     assert!(h.app.open && h.app.page==3);
     assert_eq!(h.app.shelf.items,vec![path.clone()]);
-    assert_eq!(crate::model::Shelf::load().items,vec![path],"松手后文件应持久化到置物架");
+    assert_eq!(crate::model::Shelf::load().items,vec![path],"鬆手後檔案應持久化到置物架");
 }
 
 #[test]
@@ -2004,7 +2004,7 @@ fn shelf_file_drag_exit_keeps_a_pinned_panel_open(){
     assert!(h.app.open && h.app.page==3 && h.app.drag_hot);
     h.hovered_files.clear();
     for _ in 0..60 {h.frame(vec![]);}
-    assert!(h.app.open && h.app.page==1 && !h.app.drag_hot,"取消拖入应恢复原页并保留图钉");
+    assert!(h.app.open && h.app.page==1 && !h.app.drag_hot,"取消拖入應恢復原頁並保留圖釘");
     assert!(!h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="鬆手放進置物架")));
 }
 
@@ -2911,26 +2911,26 @@ fn hold_open_shelf_tabs_and_all_page_exit() {
         h.hover(Pos2::new(WIN_W/2.0,12.0),1.0);
         h.app.shelf_tab=tab;
         h.frame(vec![]);
-        let pin=h.ctx.read_response(pin_id).expect("置物架和剪贴板都应提供图钉").rect.center();
+        let pin=h.ctx.read_response(pin_id).expect("置物架和剪貼簿都應提供圖釘").rect.center();
         h.click(pin);
         let away=Pos2::new(2.0,WIN_H-2.0);
         h.app.foreground_changed(&h.ctx);
         h.browser_at_top=Some(true);
         h.app.settings.browser_minimal=true;
         h.hover(away,1.0);
-        assert!(h.app.open,"切到浏览器后应保持展开");
+        assert!(h.app.open,"切到瀏覽器後應保持展開");
         for page in [0,1,2,4,5,6,7,8] {
             h.app.go(page,1.0);
             h.hover(away,0.7);
             assert!(h.app.open);
-            assert!(h.ctx.read_response(pin_id).is_some(),"第 {page} 页应能取消固定");
+            assert!(h.ctx.read_response(pin_id).is_some(),"第 {page} 頁應能取消固定");
         }
         h.click(h.ctx.read_response(pin_id).unwrap().rect.center());
         h.hover(pin,0.5);
-        assert!(h.app.open,"取消固定时鼠标仍在岛上");
-        assert!(h.ctx.read_response(pin_id).is_none(),"其他页面淡出后不能留下图钉热区");
+        assert!(h.app.open,"取消固定時滑鼠仍在島上");
+        assert!(h.ctx.read_response(pin_id).is_none(),"其他頁面淡出後不能留下圖釘熱區");
         h.hover(away,1.0);
-        assert!(!h.app.open,"取消后恢复自动收起");
+        assert!(!h.app.open,"取消後恢復自動收起");
     }
 }
 
@@ -2944,7 +2944,7 @@ fn hold_open_header_controls_do_not_overlap_during_page_transitions() {
     h.app.settings.clock_12h=true;
     h.app.settings.clock_period=2;
     h.power=(Some(100),false);
-    h.app.clipboard.lock().push("第一条","09:41");
+    h.app.clipboard.lock().push("第一條","09:41");
     h.app.shelf_tab=1;
     h.app.show_page(1);
     h.hover(H::local(200.0,50.0),0.8);
@@ -2969,7 +2969,7 @@ fn hold_open_header_controls_do_not_overlap_during_page_transitions() {
                 egui::Shape::Text(text) if text.galley.text()=="10月28日 週三"=>Some(text.visual_bounding_rect()),
                 _=>None,
             }).unwrap();
-            assert!(date.left()-24.0>=tabs.right(),"电池和日期不能覆盖分栏：{date:?} {tabs:?}");
+            assert!(date.left()-24.0>=tabs.right(),"電池和日期不能覆蓋分欄：{date:?} {tabs:?}");
             h.click(rect(&h,"hold-open").unwrap().center());
             h.app.shelf_tab=0;h.frame(vec![]);
             assert!(!rect(&h,"shelf-add").unwrap().intersects(rect(&h,"header-music").unwrap()));
@@ -2996,7 +2996,7 @@ fn music_header_shortcut_returns_from_every_page_without_controlling_playback() 
         for page in 1..crate::app::PAGE_NAMES.len() {
             h.app.show_page(page);h.hover(H::local(300.0,60.0),0.8);h.cmds.clear();
             h.click(H::local(if page==3 {339.0}else{367.0},18.0));
-            assert_eq!(h.app.page,0,"播放状态 {playing} 时应从页面 {page} 直达音乐页");
+            assert_eq!(h.app.page,0,"播放狀態 {playing} 時應從頁面 {page} 直達音樂頁");
             assert!(h.app.open);assert!(!h.app.settings_open);assert_eq!(h.app.media.playing,playing);
             assert!(h.cmds.iter().all(|cmd|!matches!(cmd,crate::app::Cmd::Media(_)|crate::app::Cmd::MusicVolume(..))),"返回音樂頁不能改變播放或音量");
         }
@@ -3012,7 +3012,7 @@ fn music_header_shortcut_disappears_when_module_is_disabled() {
     let shortcut=egui::Id::new(("card",true,"header-music"));
     assert!(h.ctx.read_response(shortcut).is_some());
     h.app.set_page_visible(MUSIC_PAGE,false);h.hover(H::local(300.0,60.0),0.8);
-    assert!(h.ctx.read_response(shortcut).is_none(),"关闭后应隐藏音乐快捷入口");
+    assert!(h.ctx.read_response(shortcut).is_none(),"關閉後應隱藏音樂快捷入口");
     assert!(!h.app.side_items().contains(&crate::side_dock::SideItem::Music));
     h.click(H::local(367.0,18.0));
     assert_eq!(h.app.page,4);assert!(!h.app.settings_open);
@@ -3076,28 +3076,28 @@ fn wheel_from_tall_page_allows_movement_in_previous_page_bounds() {
     h.wheel(40.0);
     assert_eq!(h.app.page,5);
     for _ in 0..90 {h.frame(vec![]);}
-    assert!(h.app.open && !h.hit.contains(edge),"原位保留翻页意图，岛外仍可点击桌面");
-    assert!((h.app.h.pos-PH).abs()<0.1 && (h.hit.height()-PH-2.0).abs()<0.1,"矮页应使用自身高度");
+    assert!(h.app.open && !h.hit.contains(edge),"原位保留翻頁意圖，島外仍可點選桌面");
+    assert!((h.app.h.pos-PH).abs()<0.1 && (h.hit.height()-PH-2.0).abs()<0.1,"矮頁應使用自身高度");
     h.hover(H::local(180.0,174.0),0.4);
-    assert!(h.app.open,"在上一页范围内向侧下方移动仍可阅读");
+    assert!(h.app.open,"在上一頁範圍內向側下方移動仍可閱讀");
     h.hover(H::local(220.0,PH-1.0),0.4);
     h.hover(H::local(250.0,157.0),0.4);
-    assert!(h.app.open,"轻微穿过新页边缘再移回来不应误收起");
+    assert!(h.app.open,"輕微穿過新頁邊緣再移回來不應誤收起");
     h.wheel(40.0);
     assert_eq!(h.app.page,4);
     h.hover(inner,0.5);
-    assert!(h.app.open && !h.hit.contains(edge),"移入新页后恢复该页高度");
+    assert!(h.app.open && !h.hit.contains(edge),"移入新頁後恢復該頁高度");
     h.hover(edge,0.5);
-    assert!(!h.app.open,"重新移出新页应正常收起");
+    assert!(!h.app.open,"重新移出新頁應正常收起");
 
     h.hover(Pos2::new(WIN_W/2.0,12.0),1.0);
     h.app.go(6,1.0);
     h.hover(H::local(70.0,PH-1.0),0.8);
     h.wheel(40.0);
     h.hover(edge,0.4);
-    assert!(h.app.open,"翻页时光标刚好在新边缘内，也能顺势移到旧页范围");
+    assert!(h.app.open,"翻頁時游標剛好在新邊緣內，也能順勢移到舊頁範圍");
     h.hover(H::local(-25.0,165.0),0.5);
-    assert!(!h.app.open,"直接移出原岛体也应正常收起");
+    assert!(!h.app.open,"直接移出原島體也應正常收起");
 }
 
 #[test]
@@ -3124,10 +3124,10 @@ fn side_docks_keep_both_edges_when_turning_to_a_shorter_page() {
             for _ in 0..45 {side_frame(&mut h,Some(moved));}
             let out=side_frame(&mut h,Some(moved));
             assert!(out.expanded && !out.hit.contains(moved) && out.page_scroll_area.is_some_and(|r|r.contains(moved)),
-                "{dock:?} 原页上下边缘的空白处应可移动并续滚");
+                "{dock:?} 原頁上下邊緣的空白處應可移動並續滾");
             assert!((h.app.h.pos-PH).abs()<0.1);
             let out=side_frame(&mut h,Some(tall.center()));
-            assert!(out.expanded && !out.hit.contains(edge),"{dock:?} 移入矮页后应恢复高度");
+            assert!(out.expanded && !out.hit.contains(edge),"{dock:?} 移入矮頁後應恢復高度");
         }
     }
 }
@@ -3145,7 +3145,7 @@ fn wheel_scrolls_lists_only_inside_content_and_respects_edges(){
         if page==3 {
             for _ in 0..10 {h.frame(vec![]);assert!(h.interactive_transition);}
             for _ in 0..90 {h.frame(vec![]);}
-            assert!(!h.interactive_transition,"置物架停稳后应降帧");
+            assert!(!h.interactive_transition,"置物架停穩後應降幀");
         }
         h.hover(H::local(300.0,60.0),0.25);h.wheel(-40.0);
         assert_eq!(h.app.page,page,"內容溢位時滾到底也應留在本頁");
@@ -3231,12 +3231,12 @@ fn hover_morph_keeps_interactive_frames_after_input_stops() {
             let before=h.app.progress();
             h.frame(vec![]);
             if (h.app.progress()-before).abs()>0.005 {
-                assert!(h.interactive_transition,"岛体仍在运动时应逐帧显示");
+                assert!(h.interactive_transition,"島體仍在運動時應逐幀顯示");
                 moving+=1;
             }
         }
         assert!(moving>4);
-        assert!(!h.interactive_transition,"停稳后恢复闲置刷新");
+        assert!(!h.interactive_transition,"停穩後恢復閒置重新整理");
     }
 }
 
@@ -3254,9 +3254,9 @@ fn collapse_readback_covers_the_returning_pet_then_goes_idle() {
     }
     assert!(!h.app.debug_state().1);
     for _ in 0..36 {h.frame(vec![]);}
-    assert!(h.interactive_transition,"收起后宠物还在淡入，读回应保持交互节奏");
+    assert!(h.interactive_transition,"收起後寵物還在淡入，讀回應保持互動節奏");
     for _ in 0..90 {h.frame(vec![]);}
-    assert!(!h.interactive_transition,"宠物淡入结束后应恢复闲置节奏");
+    assert!(!h.interactive_transition,"寵物淡入結束後應恢復閒置節奏");
 }
 
 #[test]
@@ -3280,7 +3280,7 @@ fn wheel_between_different_heights_keeps_the_unread_bubble_in_place() {
         if delta<0.0 {assert_ne!(h.app.expanded_height(),height);}
         for _ in 0..60 {
             let pos=h.ctx.read_response(id).unwrap().rect.center();
-            assert!(pos.distance(center)<0.1,"切页时消息气泡发生位移：{center:?} → {pos:?}");
+            assert!(pos.distance(center)<0.1,"切頁時訊息氣泡發生位移：{center:?} → {pos:?}");
             h.frame(vec![]);
         }
     }
@@ -3301,7 +3301,7 @@ fn page_turn_fades_old_content_in_place_and_slides_new_content_without_rebound()
 
     for (wheel,target,direction) in [(false,1,1.0),(false,0,-1.0),(true,1,1.0),(true,0,-1.0)] {
         let previous=h.app.page();
-        let (old_x,old_alpha)=body_text(&h,previous).expect("切页前应能看到正文");
+        let (old_x,old_alpha)=body_text(&h,previous).expect("切頁前應能看到正文");
         if wheel {
             h.hover(H::local(210.0,18.0),0.05);
             h.wheel(-40.0*direction);
@@ -3314,20 +3314,20 @@ fn page_turn_fades_old_content_in_place_and_slides_new_content_without_rebound()
         let mut incoming=Vec::new();
         for _ in 0..40 {
             if let Some((x,alpha))=body_text(&h,previous) {
-                assert!((x-old_x).abs()<0.05,"旧页正文应在原位淡出：{old_x} → {x}");
+                assert!((x-old_x).abs()<0.05,"舊頁正文應在原位淡出：{old_x} → {x}");
                 saw_fade|=alpha<old_alpha;
             }
             if let Some((x,_))=body_text(&h,target) {incoming.push(x);}
             h.frame(vec![]);
         }
-        assert!(saw_fade && body_text(&h,previous).is_none(),"旧页应先淡出再消失");
-        let (target_x,alpha)=body_text(&h,target).expect("翻页完成后应能看到新页正文");
+        assert!(saw_fade && body_text(&h,previous).is_none(),"舊頁應先淡出再消失");
+        let (target_x,alpha)=body_text(&h,target).expect("翻頁完成後應能看到新頁正文");
         assert!(alpha==255 && incoming.len()>6);
         let distance=|x:f32| direction*(x-target_x);
-        assert!(distance(incoming[0])>5.0,"新页应从翻页方向对应的一侧滑入");
+        assert!(distance(incoming[0])>5.0,"新頁應從翻頁方向對應的一側滑入");
         for positions in incoming.windows(2) {
             let (before,after)=(distance(positions[0]),distance(positions[1]));
-            assert!(after>=-0.001 && after<=before+0.001,"新页不应越过终点或向回移动：{before} → {after}");
+            assert!(after>=-0.001 && after<=before+0.001,"新頁不應越過終點或向回移動：{before} → {after}");
         }
     }
 
@@ -3335,20 +3335,20 @@ fn page_turn_fades_old_content_in_place_and_slides_new_content_without_rebound()
     h.wheel(-40.0);
     for _ in 0..4 {h.frame(vec![]);}
     assert_eq!(h.app.page(),1);
-    let (sliding_x,_)=body_text(&h,1).expect("反向前应已出现专注正文");
+    let (sliding_x,_)=body_text(&h,1).expect("反向前應已出現專注正文");
     h.wheel(40.0);
     assert_eq!(h.app.page(),0);
-    let (fading_x,_)=body_text(&h,1).expect("反向后应保留专注正文淡出");
-    assert!((fading_x-sliding_x).abs()<5.0,"淡出位置应接续上一个滑入帧");
+    let (fading_x,_)=body_text(&h,1).expect("反向後應保留專注正文淡出");
+    assert!((fading_x-sliding_x).abs()<5.0,"淡出位置應接續上一個滑入幀");
     for _ in 0..12 {
         if let Some((x,_))=body_text(&h,1) {
-            assert!((x-fading_x).abs()<0.05,"中途反向后旧正文应停在当前位置");
+            assert!((x-fading_x).abs()<0.05,"中途反向後舊正文應停在當前位置");
         }
         assert!(!h.shapes.iter().any(|shape|matches!(&shape.shape,egui::Shape::Text(text)
-            if text.galley.text()=="番茄" && text.fallback_color.a()>2)),"尚未出现的旧标题不应闪现");
+            if text.galley.text()=="番茄" && text.fallback_color.a()>2)),"尚未出現的舊標題不應閃現");
         h.frame(vec![]);
     }
-    assert!(body_text(&h,1).is_none(),"中途反向也应完成旧页淡出");
+    assert!(body_text(&h,1).is_none(),"中途反向也應完成舊頁淡出");
 }
 
 #[test]
@@ -3363,10 +3363,10 @@ fn wheel_page_transition_keeps_interactive_frames_after_input_stops() {
     assert!(h.interactive_transition);
     for _ in 0..18 {
         h.frame(vec![]);
-        assert!(h.interactive_transition,"松开滚轮后，仍然可见的翻页动画应继续逐帧显示");
+        assert!(h.interactive_transition,"鬆開滾輪後，仍然可見的翻頁動畫應繼續逐幀顯示");
     }
     for _ in 0..24 {h.frame(vec![]);}
-    assert!(!h.interactive_transition,"翻页结束后应恢复原刷新策略");
+    assert!(!h.interactive_transition,"翻頁結束後應恢復原重新整理策略");
 }
 
 #[test]
@@ -3444,7 +3444,7 @@ fn resident_date_modes_are_independent_of_the_clock() {
         assert_eq!(gregorian.is_some(),matches!(mode,ResidentDate::Gregorian|ResidentDate::Lunar));
         assert_eq!(lunar_text.is_some(),matches!(mode,ResidentDate::LunarOnly|ResidentDate::Lunar));
         if let (Some((clock,_)),Some((first,_)))=(clock,gregorian.or(lunar_text)) {
-            assert!(clock.right()<first.left(),"日期应位于时间右侧");
+            assert!(clock.right()<first.left(),"日期應位於時間右側");
         }
         match mode {
             ResidentDate::Gregorian=>single_font[0]=gregorian.unwrap().1,
@@ -3452,9 +3452,9 @@ fn resident_date_modes_are_independent_of_the_clock() {
             ResidentDate::Lunar if show_clock=>{
                 let (gregorian,g_size)=gregorian.unwrap();
                 let (lunar,l_size)=lunar_text.unwrap();
-                assert!(gregorian.bottom()<lunar.top(),"公历与农历分两行显示");
-                assert!((single_font[0]-single_font[1]).abs()<0.1,"两种单行日期应使用同一字号");
-                assert!(single_font[0]>g_size+1.0 && single_font[1]>l_size+1.0,"单行日期应比双行清晰");
+                assert!(gregorian.bottom()<lunar.top(),"公曆與農曆分兩行顯示");
+                assert!((single_font[0]-single_font[1]).abs()<0.1,"兩種單行日期應使用同一字號");
+                assert!(single_font[0]>g_size+1.0 && single_font[1]>l_size+1.0,"單行日期應比雙行清晰");
             }
             _=>{}
         }
@@ -3465,7 +3465,7 @@ fn resident_date_modes_are_independent_of_the_clock() {
 }
 
 #[test]
-#[ignore="按需导出本体收起日期样式"]
+#[ignore="按需匯出本體收起日期樣式"]
 fn resident_date_layout_gallery() {
     let _guard=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
     let dest=std::path::PathBuf::from(std::env::var_os("DAOZAI_RESIDENT_PREVIEW_DIR").expect("需指定预览目录"));
@@ -3889,15 +3889,15 @@ fn quota_update_status_is_visible_for_every_provider_and_keeps_failed_data(){
             }
         }}
         h.app.quota.busy.insert("preview-0".into());h.frame(vec![]);
-        assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text().contains(&time)&&t.galley.text().contains(if provider==Provider::Claude{"讀取中"}else{"正在更新"}))),"刷新中仍须保留已有记录时间");
+        assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text().contains(&time)&&t.galley.text().contains(if provider==Provider::Claude{"讀取中"}else{"正在更新"}))),"重新整理中仍須保留已有記錄時間");
         h.app.quota_event(Event{id:"preview-0".into(),result:Err("連線超時".into())});h.frame(vec![]);
         if provider==Provider::Antigravity{
             assert_eq!(h.app.quota.rows["preview-0"].as_ref().unwrap_err(),"連線超時");
             assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text()=="連線超時")));
             continue;
         }
-        assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text()==format!("上次記錄 · {time}"))),"{provider:?} 刷新失败后应明确旧数据时间");
-        assert_eq!(h.app.quota.rows["preview-0"].as_ref().unwrap().at,at,"刷新失败不能刷新记录时间");
+        assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text()==format!("上次記錄 · {time}"))),"{provider:?} 重新整理失敗後應明確舊資料時間");
+        assert_eq!(h.app.quota.rows["preview-0"].as_ref().unwrap().at,at,"重新整理失敗不能重新整理記錄時間");
     }
 }
 
@@ -3988,11 +3988,11 @@ fn page_visibility_is_saved_and_sets_the_starting_page() {
     assert_eq!(restarted.settings.visible_pages,settings.visible_pages);
     assert!(!restarted.settings.show_battery);
     std::fs::write(crate::model::config_dir().join("settings.txt"),"visible_pages=000000\n").unwrap();
-    assert_eq!(crate::model::Settings::load().visible_pages,[false,false,false,false,false,false,false,false,false,false,true],"旧版存档全关时，新增的无线设备页按默认开启，已有页面可见");
+    assert_eq!(crate::model::Settings::load().visible_pages,[false,false,false,false,false,false,false,false,false,false,true],"舊版存檔全關時，新增的無線裝置頁按預設開啟，已有頁面可見");
     std::fs::write(crate::model::config_dir().join("settings.txt"),"visible_pages=1000000\n").unwrap();
     let legacy=crate::model::Settings::load();
-    assert_eq!(legacy.visible_pages,[true,false,false,false,false,false,false,true,true,false,true],"旧版页面开关应保留，并开启新增的日程页与天气页");
-    assert_eq!(legacy.hidden_settings_pages,[false;11],"旧版关闭的页面应保留设置入口");
+    assert_eq!(legacy.visible_pages,[true,false,false,false,false,false,false,true,true,false,true],"舊版頁面開關應保留，並開啟新增的日程頁與天氣頁");
+    assert_eq!(legacy.hidden_settings_pages,[false;11],"舊版關閉的頁面應保留設定入口");
     std::fs::write(crate::model::config_dir().join("settings.txt"),"visible_pages=invalid\n").unwrap();
     assert_eq!(crate::model::Settings::load().visible_pages,[true,true,true,true,true,true,true,true,true,false,true]);
 }
@@ -4043,7 +4043,7 @@ fn page_visibility_skips_hidden_pages_in_every_navigation_control() {
     }
     let dot=h.ctx.read_response(egui::Id::new(("card",true,("dot",2usize)))).unwrap();
     h.click(dot.interact_rect.center());
-    assert_eq!(h.app.page,2,"底部圆点应仅包含启用的页面");
+    assert_eq!(h.app.page,2,"底部圓點應僅包含啟用的頁面");
     h.hover(H::local(300.0,60.0),0.7);
     h.frame(vec![egui::Event::Key{key:egui::Key::ArrowRight,physical_key:None,pressed:true,repeat:false,modifiers:Default::default()}]);
     assert_eq!(h.app.page,5);
@@ -4122,9 +4122,9 @@ fn wireless_module_hides_resident_shortcuts_and_exits_detail() {
             egui::Id::new(("card",true,"wireless-side"))
         };
         for _ in 0..60 {frame(&mut h,None,vec![]);}
-        let shortcut=h.ctx.read_response(id).expect("启用时应有常驻入口").rect.center();
+        let shortcut=h.ctx.read_response(id).expect("啟用時應有常駐入口").rect.center();
         click(&mut h,shortcut);
-        assert_eq!(h.app.page(),BLUETOOTH_PAGE,"{dock:?} 常驻入口应打开详情");
+        assert_eq!(h.app.page(),BLUETOOTH_PAGE,"{dock:?} 常駐入口應開啟詳情");
         assert_eq!(h.app.wireless_focus.as_deref(),Some("keyboard"));
 
         h.app.set_page_visible(BLUETOOTH_PAGE,false);
@@ -4132,7 +4132,7 @@ fn wireless_module_hides_resident_shortcuts_and_exits_detail() {
         assert!(h.app.wireless_focus.is_none());
         h.t+=5.0;
         for _ in 0..60 {frame(&mut h,None,vec![egui::Event::PointerGone]);}
-        assert!(h.ctx.read_response(id).is_none(),"关闭后应移除原有热点：{dock:?}");
+        assert!(h.ctx.read_response(id).is_none(),"關閉後應移除原有熱點：{dock:?}");
         click(&mut h,shortcut);
         assert_ne!(h.app.page(),BLUETOOTH_PAGE);
         assert!(!h.app.settings_open);
@@ -4207,11 +4207,11 @@ fn mail_code_only_notifications_filter_new_mail_across_accounts() {
     assert!(!h.app.settings.mail_code_only_notifications);
     h.app.settings.mail_code = false;
     for (index, (only_codes, account, subject, new, should_alert)) in [
-        (false, addresses[0], "订阅周报", true, true),
-        (true, addresses[0], "春招岗位更新", true, false),
-        (true, addresses[1], "电子账单", true, false),
-        (true, addresses[1], "登录验证码 482913", true, true),
-        (true, addresses[0], "登录验证码 654321", false, false),
+        (false, addresses[0], "訂閱週報", true, true),
+        (true, addresses[0], "春招崗位更新", true, false),
+        (true, addresses[1], "電子帳單", true, false),
+        (true, addresses[1], "登入驗證碼 482913", true, true),
+        (true, addresses[0], "登入驗證碼 654321", false, false),
     ].into_iter().enumerate() {
         h.app.settings.mail_code_only_notifications = only_codes;
         let raw = format!("Subject: {subject}\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n");
@@ -4257,8 +4257,8 @@ fn mail_page_shows_code_and_copies_on_click() {
         },
         new: true,
     });
-    assert!(h.app.notification_bell().is_some(), "新邮件应点亮铃铛");
-    assert!(h.app.alerts.iter().any(|a|a.title=="新郵件"&&a.page==5),"新邮件应进入通知队列，不能只有收起时才可见的铃铛");
+    assert!(h.app.notification_bell().is_some(), "新郵件應點亮鈴鐺");
+    assert!(h.app.alerts.iter().any(|a|a.title=="新郵件"&&a.page==5),"新郵件應進入通知佇列，不能只有收起時才可見的鈴鐺");
     h.app.show_page(5);
     h.hover(Pos2::new(WIN_W / 2.0, 12.0), 0.6);
     h.hover(H::local(300.0, 60.0), 0.4);
@@ -4295,12 +4295,12 @@ fn mail_code_banner_copies_and_restores_the_avoidance_strip() {
     assert!(h.cmds.iter().any(|cmd| matches!(cmd, crate::app::Cmd::Copy(value) if value == "482731")));
     h.frame(vec![]);
     assert!(!mail_code_banner_visible(&h));
-    assert!(h.hit.height() < 10.0, "点击复制后立即恢复细线的点击范围");
-    assert!(!h.app.open && h.app.page == page, "通知不能展开或切换主岛");
+    assert!(h.hit.height() < 10.0, "點選複製後立即恢復細線的點選範圍");
+    assert!(!h.app.open && h.app.page == page, "通知不能展開或切換主島");
 
     h.app.mail_event(crate::mail::Event::Mail { item, new: true });
     h.frame(vec![]);
-    assert!(!mail_code_banner_visible(&h), "同一邮箱的同一封邮件只弹一次大卡");
+    assert!(!mail_code_banner_visible(&h), "同一郵箱的同一封郵件只彈一次大卡");
     assert!(!h.app.alerts.iter().chain(h.app.notice.iter()).any(|alert|
         matches!(&alert.source, crate::extras::AlertSource::MailCode(_, _))));
 }
@@ -4308,25 +4308,25 @@ fn mail_code_banner_copies_and_restores_the_avoidance_strip() {
 #[test]
 fn mail_code_banner_dismisses_on_fullscreen_lock_departure_or_timeout() {
     let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    for ending in ["全屏", "锁屏", "退出避让", "超时"] {
+    for ending in ["全屏", "鎖屏", "退出避讓", "超時"] {
         let mut h = mail_code_banner_harness();
         h.app.mail_event(crate::mail::Event::Mail { item: mail_code_banner_item(42), new: true });
         for _ in 0..45 { h.frame(vec![]); }
         assert!(mail_code_banner_visible(&h));
         match ending {
             "全屏" => h.fullscreen = true,
-            "锁屏" => h.screen_locked = true,
-            "退出避让" => h.browser_at_top = Some(false),
+            "鎖屏" => h.screen_locked = true,
+            "退出避讓" => h.browser_at_top = Some(false),
             _ => h.t += 8.0,
         }
         h.frame(vec![]);
-        assert!(!mail_code_banner_visible(&h), "{ending}后应立即撤下验证码");
+        assert!(!mail_code_banner_visible(&h), "{ending}後應立即撤下驗證碼");
 
         h.fullscreen = false;
         h.screen_locked = false;
         h.browser_at_top = Some(true);
         for _ in 0..45 { h.frame(vec![]); }
-        assert!(!mail_code_banner_visible(&h), "{ending}后恢复避让时不补弹");
+        assert!(!mail_code_banner_visible(&h), "{ending}後恢復避讓時不補彈");
         assert!(h.hit.height() < 10.0);
     }
 }
@@ -4335,29 +4335,29 @@ fn mail_code_banner_dismisses_on_fullscreen_lock_departure_or_timeout() {
 fn mail_code_banner_respects_opt_in_and_mail_privacy() {
     let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     assert!(!crate::model::Settings::default().mail_code_popup);
-    for case in ["未开启", "手动极简", "验证码已隐藏", "普通邮件", "关闭全部提醒"] {
+    for case in ["未開啟", "手動極簡", "驗證碼已隱藏", "普通郵件", "關閉全部提醒"] {
         let mut h = mail_code_banner_harness();
         let mut item = mail_code_banner_item(42);
         match case {
-            "未开启" => h.app.settings.mail_code_popup = false,
-            "手动极简" => {
+            "未開啟" => h.app.settings.mail_code_popup = false,
+            "手動極簡" => {
                 h.browser_at_top = Some(false);
                 h.app.settings.minimal = true;
             }
-            "验证码已隐藏" => item.received_unix = Some(1),
-            "普通邮件" => {
+            "驗證碼已隱藏" => item.received_unix = Some(1),
+            "普通郵件" => {
                 item.code = None;
-                item.from = "账号中心".into();
-                item.subject = "登录动态".into();
+                item.from = "帳號中心".into();
+                item.subject = "登入動態".into();
                 item.summary = "".into();
             }
             _ => h.app.settings.notifications = false,
         }
         h.app.mail_event(crate::mail::Event::Mail { item, new: true });
         for _ in 0..45 { h.frame(vec![]); }
-        assert!(!mail_code_banner_visible(&h), "{case}时不显示明文");
+        assert!(!mail_code_banner_visible(&h), "{case}時不顯示明文");
         assert_eq!(h.app.notice.as_ref().is_some_and(|alert| alert.title == "新郵件"),
-            case != "关闭全部提醒", "{case}");
+            case != "關閉全部提醒", "{case}");
         assert!(h.app.history.iter().all(|alert| !alert.body.contains("482731")));
     }
 }
@@ -4378,8 +4378,8 @@ fn mail_code_banner_harness() -> H {
 fn mail_code_banner_item(uid: u32) -> crate::mail::Item {
     crate::mail::Item {
         account: "test@example.com".into(), uid, time: "09:41".into(),
-        received_unix: None, from: "账号中心 482731".into(), subject: "登录验证码 482731".into(),
-        code: Some("482731".into()), summary: "登录验证码 482731".into(),
+        received_unix: None, from: "帳號中心 482731".into(), subject: "登入驗證碼 482731".into(),
+        code: Some("482731".into()), summary: "登入驗證碼 482731".into(),
         html: "".into(), links: vec![], meeting: None,
     }
 }
@@ -4448,11 +4448,11 @@ fn editor_ime_confirmation_keeps_calendar_and_task_drafts_open(){
         harness.hover(H::local(300.0,60.0),1.0);
         let press=|key|egui::Event::Key{key,physical_key:None,pressed:true,repeat:false,modifiers:Default::default()};
         harness.frame(vec![egui::Event::Ime(egui::ImeEvent::Enabled),press(egui::Key::Escape)]);
-        harness.frame(vec![egui::Event::Ime(egui::ImeEvent::Commit("明天10点开会".into())),press(egui::Key::Enter)]);
-        assert!(harness.app.is_editing(),"确认候选不能关闭编辑器：日历={calendar}");
+        harness.frame(vec![egui::Event::Ime(egui::ImeEvent::Commit("明天10點開會".into())),press(egui::Key::Enter)]);
+        assert!(harness.app.is_editing(),"確認候選不能關閉編輯器：日曆={calendar}");
         harness.frame(vec![press(egui::Key::Enter)]);
-        if calendar {assert_eq!(harness.app.calendar.local[0].event.title,"明天10点开会");}
-        else {assert_eq!(harness.app.todos.items[0].text,"明天10点开会");}
+        if calendar {assert_eq!(harness.app.calendar.local[0].event.title,"明天10點開會");}
+        else {assert_eq!(harness.app.todos.items[0].text,"明天10點開會");}
     }
 }
 
@@ -4475,9 +4475,9 @@ fn todo_ime_focus_change_preserves_empty_draft(){
     h.frame(vec![egui::Event::Ime(egui::ImeEvent::Enabled),egui::Event::WindowFocused(false)]);
     assert!(h.app.adding,"輸入法候選視窗造成的失焦不能取消空白待辦");
     assert!(h.app.open);
-    assert!(!h.cmds.iter().any(|cmd|matches!(cmd,crate::app::Cmd::Focus)),"不能和输入法窗口反复争抢焦点");
+    assert!(!h.cmds.iter().any(|cmd|matches!(cmd,crate::app::Cmd::Focus)),"不能和輸入法視窗反覆爭搶焦點");
     h.app.foreground_changed(&h.ctx);h.frame(vec![]);
-    assert!(h.app.adding,"输入法组合输入期间的前台切换应保留草稿");
+    assert!(h.app.adding,"輸入法組合輸入期間的前景切換應保留草稿");
     h.frame(vec![egui::Event::WindowFocused(true),egui::Event::Ime(egui::ImeEvent::Preedit("zhong".into()))]);
     h.frame(vec![egui::Event::Ime(egui::ImeEvent::Commit("中文".into())),egui::Event::Ime(egui::ImeEvent::Disabled)]);
     assert_eq!(h.app.buf,"中文");assert!(h.app.todos.items.is_empty());
@@ -4504,9 +4504,9 @@ fn todo_ime_candidate_closing_does_not_discard_the_empty_draft(){
     h.app.show_page(4);h.hover(H::local(300.0,60.0),1.0);h.click(H::local(70.0,109.0));
     h.frame(vec![egui::Event::Ime(egui::ImeEvent::Enabled)]);
     h.frame(vec![egui::Event::Ime(egui::ImeEvent::Disabled),egui::Event::WindowFocused(false)]);
-    assert!(h.app.adding,"关闭输入法候选窗口的同一帧不能取消空白草稿");
+    assert!(h.app.adding,"關閉輸入法候選視窗的同一幀不能取消空白草稿");
     h.frame(vec![egui::Event::WindowFocused(true)]);h.app.foreground_changed(&h.ctx);h.frame(vec![]);
-    assert!(!h.app.adding,"之后真正切换应用时仍应取消空白草稿");
+    assert!(!h.app.adding,"之後真正切換應用時仍應取消空白草稿");
 }
 
 #[test]
@@ -4657,14 +4657,14 @@ fn water_view_transition_keeps_repainting_after_the_click() {
     for target in [1, 0] {
         h.click(toggle);
         assert_eq!(h.app.water_view, target);
-        assert!(h.animating, "点击松开当帧就应继续安排重绘");
+        assert!(h.animating, "點選鬆開當幀就應繼續安排重繪");
         for _ in 0..12 {
             h.frame(vec![]);
-            assert!(h.animating, "没有后续输入时也应持续重绘过渡");
+            assert!(h.animating, "沒有後續輸入時也應持續重繪過渡");
         }
         for _ in 0..48 { h.frame(vec![]); }
         assert!(h.app.water_view_t.settled(1.0));
-        assert!(!h.animating, "过渡结束后应恢复静态刷新");
+        assert!(!h.animating, "過渡結束後應恢復靜態重新整理");
     }
 }
 
@@ -5799,7 +5799,7 @@ fn resident_components_stay_centered_during_add_and_remove(){
                     right=right.max(x+layout.widths[slot]/2.0);
                 }
             }
-            assert!(((left+right)/2.0).abs()<0.01,"音乐状态 {music}，常驻内容边界 {left} 至 {right}");
+            assert!(((left+right)/2.0).abs()<0.01,"音樂狀態 {music}，常駐內容邊界 {left} 至 {right}");
         }
     }
 }
@@ -5818,9 +5818,9 @@ fn lyric_notifications_expand_about_the_dock_center(){
             h.frame(vec![]);
             let extra=h.app.current_width()-h.app.w.pos;
             let shift=if extra>8.5 {extra/2.0}else{0.0};
-            assert!((text(&h,label).center().x-original.center().x+shift).abs()<0.6,"歌词应随主内容让出一半提示宽度");
+            assert!((text(&h,label).center().x-original.center().x+shift).abs()<0.6,"歌詞應隨主內容讓出一半提示寬度");
         }
-        assert!((h.app.current_width()-(right-WIN_W/2.0)*2.0-44.0).abs()<1.0,"通知图标占用 44 点宽度");
+        assert!((h.app.current_width()-(right-WIN_W/2.0)*2.0-44.0).abs()<1.0,"通知圖示占用 44 點寬度");
         assert!(h.region.right()<right+64.0);assert!(!h.app.open);
         assert!((h.notice_button().right()-right-22.0).abs()<1.0);
         h.t+=3.0;for _ in 0..100{h.frame(vec![]);}
@@ -5833,27 +5833,27 @@ fn top_bar_notice_covers_the_compact_mail_badge_and_detail(){
     let mut h=H::new();
     h.app.settings.island_lyrics=true;
     h.media=crate::smtc::NowPlaying{title:"Track".into(),artist:"Artist".into(),playing:true,position:7.0,duration:120.0,..Default::default()};
-    h.app.set_lyrics("Track","Artist",120.0,crate::lyrics::parse_lrc("[00:00]晚风吹过了山岗\n[01:00]下一句"));
+    h.app.set_lyrics("Track","Artist",120.0,crate::lyrics::parse_lrc("[00:00]晚風吹過了山崗\n[01:00]下一句"));
     for _ in 0..60{h.frame(vec![]);}
     assert!(h.top_bar_notice.is_none());
 
-    h.app.new_mail_alert("项目组 · 新邮件".into());
+    h.app.new_mail_alert("專案組 · 新郵件".into());
     for _ in 0..60{h.frame(vec![]);}
     assert!(h.app.compact_notices());
     let badge=h.notice_button().center();
-    let hit=h.top_bar_notice.expect("紧凑的邮件通知应提供置顶命中区");
+    let hit=h.top_bar_notice.expect("緊湊的郵件通知應提供置頂命中區");
     assert!(hit.contains(badge));
-    assert!(!hit.contains(h.hit.center()),"邮件通知命中区应避开歌词");
+    assert!(!hit.contains(h.hit.center()),"郵件通知命中區應避開歌詞");
 
     h.click_notice_badge();
     h.frame(vec![]);
-    let detail=h.ctx.read_response(egui::Id::new(("card",true,"notice-action"))).expect("邮件详情应提供查看按钮");
-    let hit=h.top_bar_notice.expect("展开邮件详情后应继续提供通知命中区");
+    let detail=h.ctx.read_response(egui::Id::new(("card",true,"notice-action"))).expect("郵件詳情應提供檢視按鈕");
+    let hit=h.top_bar_notice.expect("展開郵件詳情後應繼續提供通知命中區");
     assert!(hit.contains(badge) && hit.contains_rect(detail.interact_rect));
     h.click_text("檢視");
     h.frame(vec![]);
     assert_eq!(h.app.page,crate::app::MAIL_PAGE);
-    assert!(h.top_bar_notice.is_none(),"邮件通知结束后应清空通知命中区");
+    assert!(h.top_bar_notice.is_none(),"郵件通知結束後應清空通知命中區");
 }
 
 #[test]
@@ -6049,13 +6049,13 @@ fn calendar_dates_are_readable_and_source_labels_do_not_take_a_second_line() {
     assert!(date.galley.job.sections[0].format.font_id.size>=10.0,"日期數字需要明顯放大");
     let date_rect=|label:&str|h.shapes.iter().find_map(|s|match &s.shape{egui::Shape::Text(t) if t.galley.text()==label=>Some(t.visual_bounding_rect()),_=>None}).expect("日期應可見");
     let (ten,eleven,seventeen)=(date_rect("10"),date_rect("11"),date_rect("17"));
-    assert!(eleven.left()-ten.right()>=6.0,"相邻日期需要横向留白：{ten:?} {eleven:?}");
-    assert!(seventeen.top()-ten.bottom()>=7.0,"相邻周需要纵向留白：{ten:?} {seventeen:?}");
+    assert!(eleven.left()-ten.right()>=6.0,"相鄰日期需要橫向留白：{ten:?} {eleven:?}");
+    assert!(seventeen.top()-ten.bottom()>=7.0,"相鄰周需要縱向留白：{ten:?} {seventeen:?}");
     let first_day=crate::calendar::month_grid(h.app.calendar.view.month)[0];
     let first_cell=h.ctx.read_response(egui::Id::new(("card",true,("calendar-day",first_day)))).unwrap();
     let previous=h.ctx.read_response(egui::Id::new(("card",true,"nav-l"))).unwrap();
-    assert!(first_cell.interact_rect.left()>previous.interact_rect.right(),"月历首列应给左翻页箭头让出点击空间");
-    assert!(!h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="飛書" || t.galley.text().starts_with("郵件 · "))),"来源应使用标题前的 Logo，详细文字保留在悬停提示中");
+    assert!(first_cell.interact_rect.left()>previous.interact_rect.right(),"月曆首列應給左翻頁箭頭讓出點選空間");
+    assert!(!h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="飛書" || t.galley.text().starts_with("郵件 · "))),"來源應使用標題前的 Logo，詳細文字保留在懸停提示中");
 }
 
 #[test]
@@ -6117,10 +6117,10 @@ fn calendar_agenda_starts_today_and_lists_only_days_with_events() {
     let mut overnight=make_event(yesterday,23,"跨夜日程",false);
     overnight.end=Some(overnight.start+7200);
     h.app.calendar.local=[
-        make_event(yesterday,23,"昨晚结束",false),overnight,
-        make_event(today,8,"上午已结束",false),make_event(today,0,"全天安排",true),
+        make_event(yesterday,23,"昨晚結束",false),overnight,
+        make_event(today,8,"上午已結束",false),make_event(today,0,"全天安排",true),
         make_event(today,10,"上午安排",false),make_event(today,12,"中午安排",false),
-        make_event(today+days(2),9,"周五早会",false),make_event(today+days(2),10,"周五安排",false),
+        make_event(today+days(2),9,"週五早會",false),make_event(today+days(2),10,"週五安排",false),
         make_event(today+days(3),11,"月底安排",false),
     ].into_iter().map(|event|crate::local_calendar::Entry{event,reminder:None}).collect();
     h.app.open_calendar(None);
@@ -6130,17 +6130,17 @@ fn calendar_agenda_starts_today_and_lists_only_days_with_events() {
     h.click_text("列表");
     let visible=|h:&H,label:&str|h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()==label));
     assert!(h.app.calendar.agenda);
-    for label in ["今天","全天安排","跨夜日程","上午已结束","10月30日","周五早会"] {
-        assert!(visible(&h,label),"列表应显示 {label}");
+    for label in ["今天","全天安排","跨夜日程","上午已結束","10月30日","週五早會"] {
+        assert!(visible(&h,label),"列表應顯示 {label}");
     }
-    for label in ["昨晚结束","10月29日","月底安排"] {
-        assert!(!visible(&h,label),"列表首屏不应显示 {label}");
+    for label in ["昨晚結束","10月29日","月底安排"] {
+        assert!(!visible(&h,label),"列表首屏不應顯示 {label}");
     }
     h.hover(H::local(60.0,155.0),0.2);
     h.wheel(-40.0);
     assert_eq!(h.app.page,crate::app::CALENDAR_PAGE);
     assert!(visible(&h,"月底安排"));
-    assert!(visible(&h,"10月28日"),"滚进同一天的后续行时仍应显示日期");
+    assert!(visible(&h,"10月28日"),"滾進同一天的後續行時仍應顯示日期");
 
     let config=crate::calendar::Config{provider:crate::calendar::Provider::Feishu,username:"demo".into(),href:None,server:None};
     h.app.calendar.config=Some(config.clone());
@@ -6148,10 +6148,10 @@ fn calendar_agenda_starts_today_and_lists_only_days_with_events() {
     let next_month=today+days(4);
     assert!(h.cmds.iter().any(|cmd|matches!(cmd,crate::app::Cmd::CalendarMonth(month) if *month==next_month)));
     h.app.calendar_event(crate::calendar::Event::MonthLoaded {
-        config,month:next_month,result:Ok(vec![make_event(next_month,10,"下个月安排",false)]),
+        config,month:next_month,result:Ok(vec![make_event(next_month,10,"下個月安排",false)]),
     });
     h.frame(vec![]);
-    assert!(visible(&h,"下个月安排"));
+    assert!(visible(&h,"下個月安排"));
     assert_eq!(h.app.calendar.agenda_first,0);
     h.click_text("日曆");
     assert!(!h.app.calendar.agenda);
@@ -6197,7 +6197,7 @@ fn calendar_month_results_preserve_reminders_and_ignore_old_requests() {
     h.app.pending.clear();
     h.app.select_calendar_day(month);
     assert!(h.app.pending.iter().any(|cmd|matches!(cmd,crate::app::Cmd::CalendarMonth(date) if *date==month)),
-        "返回缓存月份时，后台同步也应切回该月");
+        "返回快取月份時，背景同步也應切回該月");
 }
 
 #[test]
@@ -6278,7 +6278,7 @@ fn calendar_layout_gallery() {
                 }],
             });
             let raw=egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,egui::vec2(WIN_W,WIN_H))),time:Some(t),events,viewports:std::iter::once((egui::ViewportId::ROOT,egui::ViewportInfo{native_pixels_per_point:Some(2.0),..Default::default()})).collect(),..Default::default()};
-            let day_label=match day_number {21=>"11月21日 周六",22=>"11月22日 周日",_=>"11月2日 周一"};
+            let day_label=match day_number {21=>"11月21日 週六",22=>"11月22日 週日",_=>"11月2日 週一"};
             let env=Env{t,today:day.to_string(),date:day_label.into(),clock:"14:15:00".into(),battery:Some(76),charging:true,cursor:Some(H::local(300.0,40.0)),..Default::default()};
             let out=h.ctx.run(raw,|ctx|{egui::CentralPanel::default().frame(egui::Frame::NONE).show(ctx,|ui|{let win=ui.max_rect();h.app.frame(ui,win,&env);});});
             raster.update_textures(&out.textures_delta);
@@ -6302,7 +6302,7 @@ fn calendar_layout_gallery() {
                 for &label in picker_labels {
                     assert!(out.shapes.iter().any(|shape| matches!(&shape.shape, egui::Shape::Text(text)
                         if text.galley.text() == label && shape.clip_rect.contains_rect(text.visual_bounding_rect()))),
-                        "预览应完整显示 {label}");
+                        "預覽應完整顯示 {label}");
                 }
                 raster.buf.fill([0.035,0.055,0.09,1.0]);raster.draw(&h.ctx.tessellate(out.shapes,out.pixels_per_point),out.pixels_per_point);
                 let mut rgba=Vec::new();raster.to_rgba8(&mut rgba);let image=image::RgbaImage::from_raw(1280,600,rgba).unwrap();
@@ -6423,7 +6423,7 @@ fn install_page_shortcuts_fixture(h: &mut H) {
     let source = crate::model::config_dir().join("shortcut-plugin-source");
     std::fs::create_dir_all(&source).unwrap();
     let manifest = serde_json::json!({
-        "id": SHORTCUT_FIXTURE_ID, "name":"快捷切换", "author":"测试", "version":"1.0.0",
+        "id": SHORTCUT_FIXTURE_ID, "name":"快捷切換", "author":"测试", "version":"1.0.0",
         "api":1, "runtime":"assets", "entry":"shortcuts.json", "cover":"cover.png",
         "owner":"pages", "capabilities":["navigation.shortcuts"], "dataVersion":1,
         "permissions":{}, "settings":[]
@@ -6445,19 +6445,19 @@ fn bottom_page_shortcuts_follow_the_installed_plugin_and_saved_preference() {
     h.app.show_page(crate::app::MUSIC_PAGE);
     assert_eq!(h.app.expanded_height(),PH);
     install_page_shortcuts_fixture(&mut h);
-    assert_eq!(h.app.expanded_height(),PH,"安装后仍应等待用户启用");
+    assert_eq!(h.app.expanded_height(),PH,"安裝後仍應等待使用者啟用");
     h.app.plugins.enable(SHORTCUT_FIXTURE_ID,true).unwrap();
     assert_eq!(h.app.expanded_height(),PH+24.0);
     h.app.set_page_visible(crate::app::TODO_PAGE,false);
-    assert_eq!(h.app.expanded_height(),PH+24.0,"快捷切换应独立于待办模块");
+    assert_eq!(h.app.expanded_height(),PH+24.0,"快捷切換應獨立於待辦模組");
     h.app.settings.show_page_shortcuts=false;
     h.app.settings.save();
     h.app=App::new(&h.ctx,Options { fetch_lyrics:false, pet_idle:1e9 });
     assert!(h.app.plugins.active_page_shortcut_colors().is_some());
-    assert_eq!(h.app.expanded_height(),PH,"重启应保留隐藏图标偏好");
+    assert_eq!(h.app.expanded_height(),PH,"重啟應保留隱藏圖示偏好");
     h.app.settings.show_page_shortcuts=true;
     h.app.plugins.enable(SHORTCUT_FIXTURE_ID,false).unwrap();
-    assert_eq!(h.app.expanded_height(),PH,"停用后应保留原页码点布局");
+    assert_eq!(h.app.expanded_height(),PH,"停用後應保留原頁碼點佈局");
 }
 
 #[cfg(feature = "sdk-js")]
@@ -6474,14 +6474,14 @@ fn bottom_page_shortcuts_share_a_row_with_dots_on_every_dock() {
     let check_arrows=|h:&H,visible| {
         for id in ["nav-l","nav-r"] {
             assert_eq!(h.ctx.read_response(egui::Id::new(("card",true,id))).is_some(),visible,
-                "{:?} 停靠时 {id} 的翻页热区显示错误",h.app.settings.dock);
+                "{:?} 停靠時 {id} 的翻頁熱區顯示錯誤",h.app.settings.dock);
         }
     };
     let highlight=|h:&H, area:Rect| h.shapes.iter().find_map(|shape| match &shape.shape {
         egui::Shape::Rect(rect) if rect.fill.a()>0 && area.contains_rect(rect.rect)
             && rect.rect.center().distance(area.center())<0.1 => Some(rect.fill),
         _ => None,
-    }).expect("当前功能应有选中底色");
+    }).expect("當前功能應有選中底色");
     let settle=|h:&mut H| {
         for _ in 0..100 {frame_control_draw(h,None,vec![]);}
     };
@@ -6507,13 +6507,13 @@ fn bottom_page_shortcuts_share_a_row_with_dots_on_every_dock() {
         assert_eq!(h.app.expanded_height(),PH+24.0);
         check_arrows(&h,true);
 
-        let shortcuts=pages.map(|page|control(&h,"page-shortcut",page).expect("应显示已启用页面的快捷图标"));
-        let dots=pages.map(|page|control(&h,"dot",page).expect("应显示已启用页面的页码点"));
+        let shortcuts=pages.map(|page|control(&h,"page-shortcut",page).expect("應顯示已啟用頁面的快捷圖示"));
+        let dots=pages.map(|page|control(&h,"dot",page).expect("應顯示已啟用頁面的頁碼點"));
         assert!(shortcuts.windows(2).all(|pair|pair[0].right()<=pair[1].left()));
         assert!(dots.windows(2).all(|pair|pair[0].center().x<pair[1].center().x));
         assert!(shortcuts[2].right()<=dots[0].left());
         let row_y=shortcuts[0].center().y;
-        assert!(shortcuts.iter().chain(&dots).all(|rect|(rect.center().y-row_y).abs()<0.1),"{dock:?} 停靠的快捷图标和页码点应在同一排");
+        assert!(shortcuts.iter().chain(&dots).all(|rect|(rect.center().y-row_y).abs()<0.1),"{dock:?} 停靠的快捷圖示和頁碼點應在同一排");
         for page in 0..h.app.settings.visible_pages.len() {
             if !pages.contains(&page) {
                 assert!(control(&h,"page-shortcut",page).is_none());
@@ -6526,7 +6526,7 @@ fn bottom_page_shortcuts_share_a_row_with_dots_on_every_dock() {
         assert_eq!(h.app.page(),MUSIC_PAGE);
         settle(&mut h);
         let music=control(&h,"page-shortcut",MUSIC_PAGE).unwrap();
-        assert_ne!(highlight(&h,music),todo_color,"音乐和待办的选中底色应不同");
+        assert_ne!(highlight(&h,music),todo_color,"音樂和待辦的選中底色應不同");
         let dot=control(&h,"dot",FOCUS_PAGE).unwrap();
         click(&mut h,dot.center());
         assert_eq!(h.app.page(),FOCUS_PAGE);
@@ -6543,7 +6543,7 @@ fn bottom_page_shortcuts_share_a_row_with_dots_on_every_dock() {
         frame_control_draw(&mut h,Some(pos),vec![egui::Event::PointerMoved(pos),egui::Event::MouseWheel {
             unit:egui::MouseWheelUnit::Point,delta:Vec2::new(0.0,-40.0),modifiers:Default::default(),
         }]);
-        assert_eq!(h.app.page(),TODO_PAGE,"隐藏箭头后仍应能用滚轮翻页");
+        assert_eq!(h.app.page(),TODO_PAGE,"隱藏箭頭後仍應能用滾輪翻頁");
         h.app.show_page(FOCUS_PAGE);
 
         h.app.settings.show_page_shortcuts=false;
@@ -6582,7 +6582,7 @@ fn bottom_page_shortcuts_fit_the_performance_panel_with_all_pages_enabled() {
         h.app.show_page(PERFORMANCE_PAGE);
         for _ in 0..100 {frame_control_draw(&mut h,None,vec![]);}
         let response=|kind:&str,page| h.ctx.read_response(egui::Id::new(("card",true,(kind,page))))
-            .expect("展开完整面板应显示快捷图标和页码点");
+            .expect("展開完整面板應顯示快捷圖示和頁碼點");
         let center_y=response("page-shortcut",PERFORMANCE_PAGE).interact_rect.center().y;
         for page in 0..PAGE_NAMES.len() {
             let icon=response("page-shortcut",page).interact_rect;
@@ -6609,7 +6609,7 @@ fn page_arrows_stay_at_same_position_across_pages_and_docks() {
 
         let arrow_rects=|h:&H| ["nav-l","nav-r"].map(|id| {
             let rect=h.ctx.read_response(egui::Id::new(("card",true,id)))
-                .expect("展开后应显示翻页箭头").interact_rect;
+                .expect("展開後應顯示翻頁箭頭").interact_rect;
             assert!((rect.size()-Vec2::splat(26.0)).length()<0.01);
             rect
         });
@@ -6623,12 +6623,12 @@ fn page_arrows_stay_at_same_position_across_pages_and_docks() {
                         pos,button:egui::PointerButton::Primary,pressed,modifiers:Default::default(),
                     }]);
                 }
-                assert_eq!(h.app.page(),target,"{dock:?} 停靠时应能在同一个位置连续点击翻页");
+                assert_eq!(h.app.page(),target,"{dock:?} 停靠時應能在同一個位置連續點選翻頁");
                 for _ in 0..20 {
                     frame_control_draw(&mut h,Some(pos),vec![]);
                     for (actual,expected) in arrow_rects(&h).into_iter().zip(fixed) {
                         assert!((actual.center()-expected.center()).length()<0.01,
-                            "{dock:?} 停靠切到第 {target} 页时，翻页箭头位置发生移动");
+                            "{dock:?} 停靠切到第 {target} 頁時，翻頁箭頭位置發生移動");
                     }
                 }
             }
@@ -6644,14 +6644,14 @@ fn header_grip_has_uniform_fill_at_fractional_dpi() {
     let ppp=1.75;
     island_drag_header(&mut h,bounds,ppp);
     let grip=h.shapes.iter().find(|s|matches!(&s.shape,egui::Shape::Rect(r)
-        if (r.rect.height()-2.6).abs()<0.01 && (r.rect.top()-7.5).abs()<0.01)).expect("拖动短条应可见");
+        if (r.rect.height()-2.6).abs()<0.01 && (r.rect.top()-7.5).abs()<0.01)).expect("拖動短條應可見");
     let egui::Shape::Rect(r)=&grip.shape else {unreachable!()};
     let mut raster=crate::preview_raster::Raster::new((r.rect.right()*ppp).ceil() as usize+1,32);
     raster.draw(&h.ctx.tessellate(vec![grip.clone()],ppp),ppp);
     let row=(r.rect.center().y*ppp).floor() as usize*raster.w;
     let expected=r.fill.r() as f32/255.0;
     for x in (r.rect.left()*ppp+3.0).ceil() as usize..(r.rect.right()*ppp-3.0).floor() as usize {
-        assert!((raster.buf[row+x][0]-expected).abs()<0.01,"横条中线像素 {x} 应与填充色一致");
+        assert!((raster.buf[row+x][0]-expected).abs()<0.01,"橫條中線畫素 {x} 應與填充色一致");
     }
 }
 
@@ -6680,11 +6680,11 @@ fn page_resize_mail_quota_wheel_keeps_clock_and_titles_anchored() {
         h.wheel(delta);
         assert_eq!(h.app.page,page);
         for _ in 0..40 {
-            let position=baseline(&h,"09:41").expect("切页时钟应逐帧可见");
-            assert!(position.distance(clock)<0.1,"时钟从 {clock:?} 移到了 {position:?}");
+            let position=baseline(&h,"09:41").expect("切頁時鐘應逐幀可見");
+            assert!(position.distance(clock)<0.1,"時鐘從 {clock:?} 移到了 {position:?}");
             for name in ["信箱","AI"] {
                 if let Some(position)=baseline(&h,name) {
-                    assert!(position.distance(title)<0.1,"标题 {name} 从 {title:?} 移到了 {position:?}");
+                    assert!(position.distance(title)<0.1,"標題 {name} 從 {title:?} 移到了 {position:?}");
                 }
             }
             h.frame(vec![]);
@@ -6710,11 +6710,11 @@ fn page_resize_quota_calendar_weather_keep_date_and_grip_fixed() {
             let date=h.shapes.iter().find_map(|s|match &s.shape {
                 egui::Shape::Text(t) if t.galley.text()=="10月28日 週三"=>Some(t.pos),
                 _=>None,
-            }).expect("顶栏日期应可见");
+            }).expect("頂欄日期應可見");
             let grip=h.shapes.iter().find_map(|s|match &s.shape {
                 egui::Shape::Rect(r) if (r.rect.height()-2.6).abs()<0.01 && (r.rect.top()-7.5).abs()<0.01=>Some(r.rect.center()),
                 _=>None,
-            }).expect("拖动短条应可见");
+            }).expect("拖動短條應可見");
             (date,grip)
         };
         let (date,grip)=positions(&h);
@@ -6723,8 +6723,8 @@ fn page_resize_quota_calendar_weather_keep_date_and_grip_fixed() {
             for _ in 0..35 {
                 frame(&mut h);
                 let (next_date,next_grip)=positions(&h);
-                assert!(next_date.distance(date)<0.1,"第 {page} 页日期偏移了 {:?}",next_date-date);
-                assert!(next_grip.distance(grip)<0.1,"第 {page} 页短条偏移了 {:?}",next_grip-grip);
+                assert!(next_date.distance(date)<0.1,"第 {page} 頁日期偏移了 {:?}",next_date-date);
+                assert!(next_grip.distance(grip)<0.1,"第 {page} 頁短條偏移了 {:?}",next_grip-grip);
             }
         }
     }
@@ -6741,16 +6741,16 @@ fn page_resize_clock_and_calendar_controls_move_without_a_first_frame_jump() {
     let date_x=|h:&H|h.shapes.iter().find_map(|s|match &s.shape {
         egui::Shape::Text(text) if text.galley.text()=="10月28日 週三"=>Some(text.pos.x),
         _=>None,
-    }).expect("切页时顶栏日期应持续可见");
+    }).expect("切頁時頂欄日期應持續可見");
     let mut previous=date_x(&h);
     h.app.go(crate::app::CALENDAR_PAGE,1.0);
     for _ in 0..40 {
         h.frame(vec![]);
         let x=date_x(&h);
-        assert!((x-previous).abs()<8.0,"日期单帧跳动：{previous} → {x}");
+        assert!((x-previous).abs()<8.0,"日期單幀跳動：{previous} → {x}");
         previous=x;
         if let Some(button)=h.ctx.read_response(egui::Id::new(("card",true,"calendar-add-local"))) {
-            assert!((button.rect.center().x-H::local(124.0,18.0).x).abs()<1.0,"标题栏不能随正文横移");
+            assert!((button.rect.center().x-H::local(124.0,18.0).x).abs()<1.0,"標題欄不能隨正文橫移");
         }
     }
 }
@@ -6770,7 +6770,7 @@ fn page_resize_keeps_the_expanded_header_attached_to_the_panel() {
             h.app.go(page,1.0);
             for frame in 0..frames {
                 frame_control_draw(&mut h,None,vec![]);
-                assert!(h.app.reveal>0.99,"{dock:?} 切到第 {page} 页第 {frame} 帧误触发展开动画：{}",h.app.reveal);
+                assert!(h.app.reveal>0.99,"{dock:?} 切到第 {page} 頁第 {frame} 幀誤觸發展開動畫：{}",h.app.reveal);
                 let shell=h.app.island_rect(win,h.app.w.pos,h.app.h.pos);
                 // egui 在帧末交换命中缓存，逐帧位置应直接从本帧绘制的齿轮路径读取。
                 let gear=h.shapes.iter().find_map(|shape|match &shape.shape {
@@ -6779,8 +6779,8 @@ fn page_resize_keeps_the_expanded_header_attached_to_the_panel() {
                         ((bounds.center().x-shell.left()-394.0).abs()<1.0).then_some(bounds.center())
                     },
                     _=>None,
-                }).expect("切页过程中设置图标应持续绘制");
-                assert!((gear.y-shell.top()-18.0).abs()<1.0,"{dock:?} 页 {page} 帧 {frame}，齿轮 {gear:?}，面板 {shell:?}");
+                }).expect("切頁過程中設定圖示應持續繪製");
+                assert!((gear.y-shell.top()-18.0).abs()<1.0,"{dock:?} 頁 {page} 幀 {frame}，齒輪 {gear:?}，面板 {shell:?}");
             }
         }
     }
@@ -6823,7 +6823,7 @@ fn frame_control_fluid_left_keeps_gear_and_next_arrow_whole() {
     h.app.settings.island_size=105;
     h.app.settings.render_compat=true;
     h.app.settings.pet=false;
-    h.media=crate::smtc::NowPlaying{title:"测试曲目".into(),artist:"测试歌手".into(),duration:120.0,..Default::default()};
+    h.media=crate::smtc::NowPlaying{title:"測試曲目".into(),artist:"測試歌手".into(),duration:120.0,..Default::default()};
     let check=|h:&H|{
         let mut drawn=[false;2];
         for part in &h.shapes {
@@ -6835,14 +6835,14 @@ fn frame_control_fluid_left_keeps_gear_and_next_arrow_whole() {
                 _=>continue,
             };
             if part.clip_rect.intersect(bounds).is_positive() {
-                assert!(part.clip_rect.contains_rect(bounds),"右侧控件 {index} 不能只露出一部分，进度 {}",h.app.progress());
+                assert!(part.clip_rect.contains_rect(bounds),"右側控制元件 {index} 不能只露出一部分，進度 {}",h.app.progress());
                 drawn[index]=true;
             }
         }
         for (id,size) in [("page-settings",28.0),("nav-r",26.0)] {
             for live in [true,false] {
                 if let Some(r)=h.ctx.read_response(egui::Id::new(("card",live,id))).filter(|r|r.interact_rect.is_positive()) {
-                    assert!((r.interact_rect.size()-Vec2::splat(size)).length()<0.01,"{id} 不能只有一部分可点击");
+                    assert!((r.interact_rect.size()-Vec2::splat(size)).length()<0.01,"{id} 不能只有一部分可點選");
                 }
             }
         }
@@ -6855,7 +6855,7 @@ fn frame_control_fluid_left_keeps_gear_and_next_arrow_whole() {
         check(&h);
     }
     assert!(h.app.open);
-    assert_eq!(check(&h),[true,true],"展开后必须完整显示设置和右翻页");
+    assert_eq!(check(&h),[true,true],"展開後必須完整顯示設定和右翻頁");
     for id in ["page-settings","nav-r"] {
         assert!(h.ctx.read_response(egui::Id::new(("card",true,id))).is_some_and(|r|r.interact_rect.is_positive()));
     }
@@ -6876,7 +6876,7 @@ fn frame_control_cream_startup_notice_keeps_view_action_whole() {
     h.app.settings.island_size=80;
     h.app.settings.render_compat=true;
     h.app.settings.pet=false;
-    h.app.todos.items.push(crate::model::TodoItem{text:"窗口边界逐帧验证".into(),due:Some("2026-10-28 09:40".into()),..Default::default()});
+    h.app.todos.items.push(crate::model::TodoItem{text:"視窗邊界逐幀驗證".into(),due:Some("2026-10-28 09:40".into()),..Default::default()});
     let action=egui::Id::new(("card",true,"notice-action"));
     for _ in 0..120 {
         frame_control_draw(&mut h,None,vec![]);
@@ -6884,16 +6884,16 @@ fn frame_control_cream_startup_notice_keeps_view_action_whole() {
             if let egui::Shape::Text(t)=&part.shape {
                 let bounds=t.visual_bounding_rect();
                 if t.galley.text()=="檢視" && part.clip_rect.intersect(bounds).is_positive() {
-                    assert!(part.clip_rect.contains_rect(bounds),"通知动画不能截掉查看文字");
+                    assert!(part.clip_rect.contains_rect(bounds),"通知動畫不能截掉檢視文字");
                 }
             }
         }
         if let Some(r)=h.ctx.read_response(action).filter(|r|r.interact_rect.is_positive()) {
-            assert!((r.interact_rect.size()-Vec2::new(60.0,20.0)).length()<0.01,"查看按钮不能只有一部分可点击");
+            assert!((r.interact_rect.size()-Vec2::new(60.0,20.0)).length()<0.01,"檢視按鈕不能只有一部分可點選");
         }
     }
-    assert!(h.app.todos.items[0].reminded,"该用例必须触发启动时已有的待办");
-    let button=h.ctx.read_response(action).expect("待办通知展开后应有查看按钮");
+    assert!(h.app.todos.items[0].reminded,"該用例必須觸發啟動時已有的待辦");
+    let button=h.ctx.read_response(action).expect("待辦通知展開後應有檢視按鈕");
     assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)
         if t.galley.text()=="檢視" && s.clip_rect.contains_rect(t.visual_bounding_rect()))));
     let pos=button.interact_rect.center();
@@ -6903,7 +6903,7 @@ fn frame_control_cream_startup_notice_keeps_view_action_whole() {
             pos,button:egui::PointerButton::Primary,pressed,modifiers:Default::default()
         }]);
     }
-    assert_eq!(h.app.page,4,"稳定态的查看按钮仍应打开待办页");
+    assert_eq!(h.app.page,4,"穩定態的檢視按鈕仍應開啟待辦頁");
 }
 
 #[test]
@@ -6973,7 +6973,7 @@ fn code_copy_confirmation_stays_below_the_island_and_does_not_capture_hover() {
     for detail in [false,true] {
         let mut h=H::new();
         h.app.mail.accounts=vec![crate::mail::Account {use_windows_proxy: false, custom: None, email:"a@qq.com".into(),provider:crate::mail::Provider::Qq,enabled:true}];
-        h.app.mail.recent=vec![crate::mail::Item {received_unix: None, account:"a@qq.com".into(),from:"GitHub".into(),subject:"登录验证码".into(),time:"09:41".into(),code:Some("482913".into()),html: String::new().into(), summary:"请勿向他人透露验证码。".into(),links:vec![],meeting:None,uid:42}];
+        h.app.mail.recent=vec![crate::mail::Item {received_unix: None, account:"a@qq.com".into(),from:"GitHub".into(),subject:"登入驗證碼".into(),time:"09:41".into(),code:Some("482913".into()),html: String::new().into(), summary:"請勿向他人透露驗證碼。".into(),links:vec![],meeting:None,uid:42}];
         for item in h.app.mail.recent.clone(){h.app.mail.privacy.observe(&item,true,h.app.t,chrono::Utc::now().timestamp());}
         if detail {h.app.mail.open_uid=Some(("a@qq.com".into(),42));}
         h.app.show_page(5);h.hover(H::local(300.0,60.0),4.2);
@@ -7034,7 +7034,7 @@ fn todo_clock_button_sets_a_reminder_without_completing_the_task() {
 fn mail_details_show_the_receiving_account_when_two_accounts_share_a_uid() {
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();
     h.app.mail.accounts=vec![crate::mail::Account {use_windows_proxy: false, custom: None, email:"first@qq.com".into(),provider:crate::mail::Provider::Qq,enabled:true},crate::mail::Account {use_windows_proxy: false, custom: None, email:"work@icloud.com".into(),provider:crate::mail::Provider::ICloud,enabled:true}];
-    h.app.mail.recent=["first@qq.com","work@icloud.com"].into_iter().map(|account|crate::mail::Item {received_unix: None, account:account.into(),from:"产品团队".into(),subject:"评审安排".into(),time:"09:41".into(),code:None,html: String::new().into(), summary:"请查看会议安排。".into(),links:vec![],meeting:None,uid:42}).collect();
+    h.app.mail.recent=["first@qq.com","work@icloud.com"].into_iter().map(|account|crate::mail::Item {received_unix: None, account:account.into(),from:"產品團隊".into(),subject:"評審安排".into(),time:"09:41".into(),code:None,html: String::new().into(), summary:"請檢視會議安排。".into(),links:vec![],meeting:None,uid:42}).collect();
     h.app.show_page(5);h.hover(H::local(300.0,60.0),1.0);
     for (row,account) in ["first@qq.com","work@icloud.com"].into_iter().enumerate(){
         h.hover(H::local(280.0,64.0+row as f32*21.5),0.6);h.click(H::local(280.0,64.0+row as f32*21.5));h.hover(H::local(300.0,90.0),0.1);
@@ -7048,7 +7048,7 @@ fn mail_details_show_the_receiving_account_when_two_accounts_share_a_uid() {
 fn scrolling_mail_details_keeps_the_current_message_open() {
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();
     h.app.mail.accounts=vec![crate::mail::Account {use_windows_proxy: false, custom: None, email:"work@qq.com".into(),provider:crate::mail::Provider::Qq,enabled:true}];
-    h.app.mail.recent=vec![crate::mail::Item {received_unix: None, account:"work@qq.com".into(),from:"产品团队".into(),subject:"项目方案".into(),time:"09:41".into(),code:None,html: String::new().into(), summary:"需要滾動閱讀的郵件正文。".repeat(20).into(),links:vec![],meeting:None,uid:42}];
+    h.app.mail.recent=vec![crate::mail::Item {received_unix: None, account:"work@qq.com".into(),from:"產品團隊".into(),subject:"專案方案".into(),time:"09:41".into(),code:None,html: String::new().into(), summary:"需要滾動閱讀的郵件正文。".repeat(20).into(),links:vec![],meeting:None,uid:42}];
     h.app.mail.open_uid=Some(("work@qq.com".into(),42));h.app.show_page(5);h.hover(H::local(270.0,150.0),1.0);
     let body_clip=h.shapes.iter().find_map(|s|match &s.shape{egui::Shape::Text(t) if t.galley.text().starts_with("需要滾動閱讀")=>Some(s.clip_rect),_=>None}).expect("正文應顯示");
     assert!(body_clip.height()>=80.0,"詳情正文應有足夠閱讀空間，而不是僅能容納一行");
@@ -7139,7 +7139,7 @@ fn full_mail_reader_keeps_the_entire_body_and_scrolls_independently(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();
     let body=format!("開頭：這是第一段。\n\n{}\n最後一段：全文結束", "這是一段需要閱讀的完整郵件正文。\n\n".repeat(200));
     let html=body.split('\n').map(|line|format!("<p>{line}</p>")).collect::<String>();
-    let item=crate::mail::Item {received_unix: None, account:"work@qq.com".into(),from:"产品团队".into(),subject:"完整方案".into(),time:"09:41".into(),code:None,html:html.into(), summary:body.clone().into(),links:vec![],meeting:None,uid:42};
+    let item=crate::mail::Item {received_unix: None, account:"work@qq.com".into(),from:"產品團隊".into(),subject:"完整方案".into(),time:"09:41".into(),code:None,html:html.into(), summary:body.clone().into(),links:vec![],meeting:None,uid:42};
     h.app.mail.accounts=vec![crate::mail::Account {use_windows_proxy: false, custom: None, email:item.account.clone(),provider:crate::mail::Provider::Qq,enabled:true}];
     h.app.mail.recent=vec![item];h.app.mail.open_uid=Some(("work@qq.com".into(),42));h.app.show_page(5);h.hover(H::local(300.0,90.0),1.0);
     h.click(H::local(293.0,48.0));assert_eq!(h.app.mail.reading.as_ref().unwrap().summary.as_ref(),body);
@@ -7368,11 +7368,11 @@ fn ui_alignment_layout_gallery(){
     let dest=std::path::PathBuf::from(std::env::var_os("DAOZAI_UI_PREVIEW_DIR").expect("需指定預覽目錄"));std::fs::create_dir_all(&dest).unwrap();
     fn fixture()->H{
         let mut h=H::new();h.app.settings.pet=false;h.app.settings.island_lyrics=false;h.power=(Some(76),false);
-        h.media=crate::smtc::NowPlaying{title:"愿每一个认真生活的人，都能在平凡的日子里找到属于自己的光".into(),artist:"The Lanterns · Live Session".into(),duration:240.0,position:65.0,playing:true,..Default::default()};
-        h.app.todos.items=["整理会议资料","Review design details","确认项目需求与下一阶段开发排期"].into_iter().map(|text|crate::model::TodoItem{text:text.into(),due:None,done_on:None,reminded:false,..Default::default()}).collect();
-        h.app.shelf.items=["项目设计方案与交付说明.pdf","design-preview.png","本周工作安排.docx","project-files.zip","notes.md"].into_iter().map(std::path::PathBuf::from).collect();
+        h.media=crate::smtc::NowPlaying{title:"願每一個認真生活的人，都能在平凡的日子裡找到屬於自己的光".into(),artist:"The Lanterns · Live Session".into(),duration:240.0,position:65.0,playing:true,..Default::default()};
+        h.app.todos.items=["整理會議資料","Review design details","確認專案需求與下一階段開發排期"].into_iter().map(|text|crate::model::TodoItem{text:text.into(),due:None,done_on:None,reminded:false,..Default::default()}).collect();
+        h.app.shelf.items=["專案設計方案與交付說明.pdf","design-preview.png","本週工作安排.docx","project-files.zip","notes.md"].into_iter().map(std::path::PathBuf::from).collect();
         h.app.mail.accounts=vec![crate::mail::Account {use_windows_proxy: false, custom: None, email:"product-team@example.com".into(),provider:crate::mail::Provider::Qq,enabled:true}];
-        h.app.mail.recent=(0..3).map(|uid|crate::mail::Item {received_unix: None, account:"product-team@example.com".into(),from:"产品与设计协作团队".into(),subject:"请确认下阶段的设计方案和开发排期，评审前同步最新进度".into(),time:"11-01 09:41".into(),code:if uid==0{Some("123456".into())}else{None},html: String::new().into(), summary:"这是一段邮件正文，需要确认当前需求与后续的产品设计安排。".repeat(20).into(),links:vec![],meeting:None,uid}).collect();
+        h.app.mail.recent=(0..3).map(|uid|crate::mail::Item {received_unix: None, account:"product-team@example.com".into(),from:"產品與設計協作團隊".into(),subject:"請確認下階段的設計方案和開發排期，評審前同步最新進度".into(),time:"11-01 09:41".into(),code:if uid==0{Some("123456".into())}else{None},html: String::new().into(), summary:"這是一段郵件正文，需要確認當前需求與後續的產品設計安排。".repeat(20).into(),links:vec![],meeting:None,uid}).collect();
         h.quota_accounts(3);h
     }
     let collapsed=["collapsed","volume","caps","language","power","network","meeting","meeting-dingtalk","meeting-wecom","bt-headphones","bt-keyboard","bt-mouse","bt-gamepad","bt-phone","bt-other","bt-speaker"];
@@ -7543,7 +7543,7 @@ fn weather_resident_settings_preserve_old_orders_and_the_status_switch(){
     let path=crate::model::config_dir().join("settings.txt");std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path,"resident_order=7,6,2,0,9,1\nshow_weather=0\n").unwrap();
     h.app.settings=crate::model::Settings::load();
-    assert_eq!(h.app.settings.resident_order,[FOCUS,MUSIC,QUOTA,CLOCK,WEATHER,PET,BATTERY,crate::bar_layout::PERFORMANCE],"旧排列应在时钟后插入天气并保留其余顺序");
+    assert_eq!(h.app.settings.resident_order,[FOCUS,MUSIC,QUOTA,CLOCK,WEATHER,PET,BATTERY,crate::bar_layout::PERFORMANCE],"舊排列應在時鐘後插入天氣並保留其餘順序");
     h.app.weather.snapshot=Some(crate::weather::Snapshot{temp:9.0,..Default::default()});
     assert!(h.app.weather_pill().is_none(),"狀態開關關閉後天氣不佔常駐位置");
     assert!(h.app.module_on(8),"關閉常駐天氣應保留天氣頁面");
@@ -7598,7 +7598,7 @@ fn page_management_switch(h:&H,label:&str,module:bool)->(Rect,egui::Color32){
             && r.rect.center().y>title.top() && r.rect.center().y<title.bottom()+24.0
             && shape.clip_rect.contains(r.rect.center())=>Some((r.rect,r.fill)),
         _=>None,
-    }).unwrap_or_else(||panic!("找不到 {label} 开关"))
+    }).unwrap_or_else(||panic!("找不到 {label} 開關"))
 }
 
 #[test]
@@ -7627,7 +7627,7 @@ fn page_management_hiding_controls_sidebar_and_persists(){
 
     toggle(&mut h,"音樂");
     assert!(!h.app.module_on(MUSIC_PAGE));
-    assert!(sidebar_has(&h,"音樂"),"普通关闭应保留设置入口");
+    assert!(sidebar_has(&h,"音樂"),"普通關閉應保留設定入口");
     act(&mut h,"音樂","隱藏入口");
     assert!(!sidebar_has(&h,"音樂"));
     act(&mut h,"音樂","顯示入口");
@@ -7681,18 +7681,18 @@ fn page_management_page_shortcuts_use_plugin_controls() {
         egui::Shape::Text(text) if text.galley.text()==label=>Some(text.visual_bounding_rect()),
         _=>None,
     });
-    let arrow_label="隐藏左右翻页箭头";
-    assert!(find_title(&h,arrow_label).is_none(),"未安装插件时应隐藏箭头开关");
+    let arrow_label="隱藏左右翻頁箭頭";
+    assert!(find_title(&h,arrow_label).is_none(),"未安裝外掛時應隱藏箭頭開關");
     install_page_shortcuts_fixture(&mut h);
     h.app.plugins.enable(SHORTCUT_FIXTURE_ID,true).unwrap();
     for _ in 0..12 {draw_page_management(&mut h,vec![]);}
-    let shortcut_title=find_title(&h,"快捷切换图标").expect("页面管理应显示已启用插件的图标设置");
-    let arrows_title=find_title(&h,arrow_label).expect("页面管理应显示已启用插件的箭头设置");
+    let shortcut_title=find_title(&h,"快捷切換圖示").expect("頁面管理應顯示已啟用外掛的圖示設定");
+    let arrows_title=find_title(&h,arrow_label).expect("頁面管理應顯示已啟用外掛的箭頭設定");
     for title in [shortcut_title,arrows_title] {
         assert!(h.shapes.iter().any(|shape|matches!(&shape.shape,egui::Shape::Text(text)
             if text.galley.text()=="插件" && text.visual_bounding_rect().left()>=title.right()
                 && (text.visual_bounding_rect().center().y-title.center().y).abs()<8.0)),
-            "快捷切换设置标题旁应有插件小标");
+            "快捷切換設定標題旁應有外掛小標");
     }
     let switch_center=|h:&H,title:Rect,fill| h.shapes.iter().find_map(|shape|match &shape.shape {
         egui::Shape::Rect(rect) if rect.fill==fill && (rect.rect.width()-38.0).abs()<0.1
@@ -7707,21 +7707,21 @@ fn page_management_page_shortcuts_use_plugin_controls() {
         }
     };
     let purple=egui::Color32::from_rgb(140,127,208);
-    let pos=switch_center(&h,arrows_title,egui::Color32::from_gray(86)).expect("隐藏箭头开关应默认为灰色");
+    let pos=switch_center(&h,arrows_title,egui::Color32::from_gray(86)).expect("隱藏箭頭開關應預設為灰色");
     click_switch(&mut h,pos);
     for _ in 0..12 {draw_page_management(&mut h,vec![]);}
-    assert!(switch_center(&h,arrows_title,purple).is_some(),"隐藏箭头开关开启后应变紫色");
-    assert!(h.app.settings.show_page_shortcuts,"隐藏箭头不应改变快捷图标显示");
+    assert!(switch_center(&h,arrows_title,purple).is_some(),"隱藏箭頭開關開啟後應變紫色");
+    assert!(h.app.settings.show_page_shortcuts,"隱藏箭頭不應改變快捷圖示顯示");
     let settings=std::fs::read_to_string(crate::model::config_dir().join("settings.txt")).unwrap();
-    assert!(settings.lines().any(|line|line=="hide_page_arrows=1"),"切换开关后应保存隐藏箭头偏好");
+    assert!(settings.lines().any(|line|line=="hide_page_arrows=1"),"切換開關後應儲存隱藏箭頭偏好");
 
-    let pos=switch_center(&h,shortcut_title,purple).expect("快捷切换图标开启时应用紫色开关");
+    let pos=switch_center(&h,shortcut_title,purple).expect("快捷切換圖示開啟時應用紫色開關");
     click_switch(&mut h,pos);
     assert!(!h.app.settings.show_page_shortcuts);
-    assert!(h.app.plugins.active_page_shortcut_colors().is_some(),"隐藏图标时插件仍启用");
+    assert!(h.app.plugins.active_page_shortcut_colors().is_some(),"隱藏圖示時外掛仍啟用");
     h.app.plugins.enable(SHORTCUT_FIXTURE_ID,false).unwrap();
     draw_page_management(&mut h,vec![]);
-    assert!(find_title(&h,arrow_label).is_none(),"停用插件后应隐藏箭头开关");
+    assert!(find_title(&h,arrow_label).is_none(),"停用外掛後應隱藏箭頭開關");
 }
 
 #[test]
@@ -7733,7 +7733,7 @@ fn weather_status_switch_controls_the_badge_and_keeps_the_page_available(){
         for _ in 0..3 {draw_page_management(&mut h,vec![]);}
         let text_rect=|h:&H,label:&str|h.shapes.iter().find_map(|s|match &s.shape{egui::Shape::Text(t) if t.galley.text()==label=>Some(t.visual_bounding_rect()),_=>None}).unwrap();
         let heading=text_rect(&h,"島上顯示");let bottom=text_rect(&h,"功能頁面").top();
-        let title=h.shapes.iter().find_map(|s|match &s.shape{egui::Shape::Text(t) if t.galley.text()=="天氣"&&t.pos.x>=heading.left()&&t.pos.y>heading.bottom()&&t.pos.y<bottom=>Some(t.visual_bounding_rect()),_=>None}).expect("岛上显示应有独立的天气开关");
+        let title=h.shapes.iter().find_map(|s|match &s.shape{egui::Shape::Text(t) if t.galley.text()=="天氣"&&t.pos.x>=heading.left()&&t.pos.y>heading.bottom()&&t.pos.y<bottom=>Some(t.visual_bounding_rect()),_=>None}).expect("島上顯示應有獨立的天氣開關");
         let point=h.shapes.iter().find_map(|s|match &s.shape{egui::Shape::Rect(r) if (r.rect.width()-34.0).abs()<0.01&&(r.rect.height()-20.0).abs()<0.01&&r.rect.center().y>title.top()&&r.rect.center().y<title.bottom()+24.0=>Some(r.rect.center()),_=>None}).unwrap();
         for expected in [false,true] {
             for pressed in [true,false] {draw_page_management(&mut h,vec![egui::Event::PointerMoved(point),egui::Event::PointerButton{pos:point,button:egui::PointerButton::Primary,pressed,modifiers:Default::default()}]);}
@@ -7766,7 +7766,7 @@ fn page_management_resident_switches_follow_their_modules(){
             egui::Shape::Circle(c) if c.radius==7.0&&c.center.y==rect.center().y&&rect.contains(c.center)
                 =>Some(c.center.x>rect.center().x),
             _=>None,
-        }).expect("找不到开关圆点")
+        }).expect("找不到開關圓點")
     };
 
     // 逐项使用页面管理的开关，检查退出当前页面、保存以及重新进入。
@@ -7775,14 +7775,14 @@ fn page_management_resident_switches_follow_their_modules(){
         draw_page_management(&mut h,vec![]);
         let point=page_management_switch(&h,name,true).0.center();
         click_page_management(&mut h,point);
-        assert!(!h.app.module_on(page),"{name} 应可关闭");
-        assert_ne!(h.app.page(),page,"关闭 {name} 时应退出当前页");
+        assert!(!h.app.module_on(page),"{name} 應可關閉");
+        assert_ne!(h.app.page(),page,"關閉 {name} 時應退出當前頁");
         assert!(!crate::model::Settings::load().visible_pages[page]);
         click_page_management(&mut h,point);
-        assert!(h.app.module_on(page),"{name} 应可重新开启");
+        assert!(h.app.module_on(page),"{name} 應可重新開啟");
         assert!(crate::model::Settings::load().visible_pages[page]);
         h.app.show_page(page);
-        assert_eq!(h.app.page(),page,"重新开启后应能进入 {name}");
+        assert_eq!(h.app.page(),page,"重新開啟後應能進入 {name}");
     }
 
     let residents=[(WEATHER_PAGE,"天氣",true),(BLUETOOTH_PAGE,"無線裝置電量",false),(QUOTA_PAGE,"AI Usage",true)];
@@ -7795,10 +7795,10 @@ fn page_management_resident_switches_follow_their_modules(){
     }
     for ((_,label,preferred),active_fill) in residents.into_iter().zip(active_fills) {
         let (rect,fill)=page_management_switch(&h,label,false);
-        assert_eq!(selected(&h,rect),preferred,"{label} 功能关闭后应保留开关圆点位置");
-        assert_eq!(fill,egui::Visuals::dark().gray_out(active_fill),"{label} 应按原轨道颜色淡化");
+        assert_eq!(selected(&h,rect),preferred,"{label} 功能關閉後應保留開關圓點位置");
+        assert_eq!(fill,egui::Visuals::dark().gray_out(active_fill),"{label} 應按原軌道顏色淡化");
         click_page_management(&mut h,rect.center());
-        assert_eq!(selected(&h,page_management_switch(&h,label,false).0),preferred,"{label} 置灰后应无法切换");
+        assert_eq!(selected(&h,page_management_switch(&h,label,false).0),preferred,"{label} 置灰後應無法切換");
     }
     let saved=crate::model::Settings::load();
     assert!(saved.show_weather && !saved.show_bluetooth && crate::quota::Config::load().compact);
@@ -7807,7 +7807,7 @@ fn page_management_resident_switches_follow_their_modules(){
         let rect=page_management_switch(&h,label,false).0;
         click_page_management(&mut h,rect.center());
     }
-    assert!(!h.app.settings.show_clock && !h.app.settings.show_battery,"系统组件应独立于功能页");
+    assert!(!h.app.settings.show_clock && !h.app.settings.show_battery,"系統元件應獨立於功能頁");
 
     for (page,label,preferred) in residents {
         let point=page_management_switch(&h,PAGE_NAMES[page],true).0.center();
@@ -7815,7 +7815,7 @@ fn page_management_resident_switches_follow_their_modules(){
         assert!(h.app.module_on(page));
         draw_page_management(&mut h,vec![]);
         let rect=page_management_switch(&h,label,false).0;
-        assert_eq!(selected(&h,rect),preferred,"{label} 重新开启功能后应恢复原有常驻偏好");
+        assert_eq!(selected(&h,rect),preferred,"{label} 重新開啟功能後應恢復原有常駐偏好");
         click_page_management(&mut h,rect.center());
     }
     let saved=crate::model::Settings::load();
@@ -7826,14 +7826,14 @@ fn page_management_resident_switches_follow_their_modules(){
 fn mailbox_scroll_reaches_older_mail_without_changing_pages() {
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();
     h.app.mail.accounts=vec![crate::mail::Account {use_windows_proxy: false, custom: None, email:"test@qq.com".into(),provider:crate::mail::Provider::Qq,enabled:true}];
-    h.app.mail.recent=(1..=8).map(|uid|crate::mail::Item {received_unix: None, account:"test@qq.com".into(),from:format!("来源 {uid}"),subject:format!("邮件 {uid}"),time:"11-03 09:41".into(),code:Some(format!("{uid:06}")),html: String::new().into(), summary:String::new().into(),links:vec![],meeting:None,uid}).collect();
+    h.app.mail.recent=(1..=8).map(|uid|crate::mail::Item {received_unix: None, account:"test@qq.com".into(),from:format!("來源 {uid}"),subject:format!("郵件 {uid}"),time:"11-03 09:41".into(),code:Some(format!("{uid:06}")),html: String::new().into(), summary:String::new().into(),links:vec![],meeting:None,uid}).collect();
     for item in h.app.mail.recent.clone(){h.app.mail.privacy.observe(&item,true,h.app.t,chrono::Utc::now().timestamp());}
     h.app.show_page(5);h.hover(H::local(200.0,90.0),1.0);
     h.frame(vec![egui::Event::MouseWheel{unit:egui::MouseWheelUnit::Line,delta:egui::vec2(0.0,-1.0),modifiers:Default::default()}]);
     h.frame(vec![]);
-    assert!(h.interactive_transition,"滚轮松开后内容仍在平滑滚动");
+    assert!(h.interactive_transition,"滾輪鬆開後內容仍在平滑滾動");
     for _ in 0..60 {h.frame(vec![]);}
-    assert!(!h.interactive_transition,"列表停稳后恢复闲置刷新");
+    assert!(!h.interactive_transition,"列表停穩後恢復閒置重新整理");
     h.frame(vec![egui::Event::MouseWheel{unit:egui::MouseWheelUnit::Point,delta:egui::vec2(0.0,-900.0),modifiers:Default::default()}]);
     h.hover(H::local(200.0,90.0),0.6);
     assert_eq!(h.app.page(),5,"滾動信箱列表不能切換頁面");
@@ -7852,7 +7852,7 @@ fn mailbox_readability_gallery(){
         let mut h=H::new();h.app.settings.pet=false;h.app.settings.mail_sync_operations=true;
         h.app.mail.accounts=vec![crate::mail::Account {use_windows_proxy: false, custom: None, email:"work@qq.com".into(),provider:crate::mail::Provider::Qq,enabled:true}];
         if multiple {h.app.mail.accounts.push(crate::mail::Account {use_windows_proxy: false, custom: None, email:"personal@gmail.com".into(),provider:crate::mail::Provider::Gmail,enabled:true});}
-        h.app.mail.recent=[("GitHub","登录验证码 · 本次登录有效期 10 分钟",Some("274630")),("Figma","产品设计评审 · 查看本轮修改意见",None),("Notion","确认你的邮箱地址",Some("815926")),("产品团队","周五项目安排与交付清单",None),("Microsoft","你的账户安全通知",None)].into_iter().enumerate().map(|(i,(from,subject,code))|crate::mail::Item {html:String::new().into(),received_unix: None, account:if multiple&&i%2==1{"personal@gmail.com"}else{"work@qq.com"}.into(),from:from.into(),subject:subject.into(),time:format!("11-03 09:{:02}",41-i),code:code.map(str::to_string),summary:String::new().into(),links:vec![],meeting:None,uid:i as u32+1}).collect();
+        h.app.mail.recent=[("GitHub","登入驗證碼 · 本次登入有效期 10 分鐘",Some("274630")),("Figma","產品設計評審 · 檢視本輪修改意見",None),("Notion","確認你的郵箱地址",Some("815926")),("產品團隊","週五專案安排與交付清單",None),("Microsoft","你的帳戶安全通知",None)].into_iter().enumerate().map(|(i,(from,subject,code))|crate::mail::Item {html:String::new().into(),received_unix: None, account:if multiple&&i%2==1{"personal@gmail.com"}else{"work@qq.com"}.into(),from:from.into(),subject:subject.into(),time:format!("11-03 09:{:02}",41-i),code:code.map(str::to_string),summary:String::new().into(),links:vec![],meeting:None,uid:i as u32+1}).collect();
         if detail {
             h.app.mail.recent[0].summary="你好，\n\n你的登入驗證碼是 274630，有效期為 10 分鐘。\n\n如果這不是你本人的操作，請忽略這封郵件。請勿將驗證碼透露給他人。\n\n這封郵件由系統自動傳送，無需回覆。".into();
             h.app.mail.open_uid=Some(("work@qq.com".into(),1));
@@ -7886,7 +7886,7 @@ fn mailbox_large_code_card_preserves_copy_and_identifies_source(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();
     h.app.settings.show_page_shortcuts=false;
     h.app.mail.accounts=["work@qq.com","personal@gmail.com"].into_iter().map(|email|crate::mail::Account {use_windows_proxy: false, custom: None, email:email.into(),provider:crate::mail::Provider::Qq,enabled:true}).collect();
-    h.app.mail.recent=[("work@qq.com","GitHub","274630"),("personal@gmail.com","Notion","815926")].into_iter().map(|(account,from,code)|crate::mail::Item {received_unix: None, account:account.into(),from:from.into(),subject:"登录验证码".into(),time:"09:41".into(),code:Some(code.into()),html: String::new().into(), summary:String::new().into(),links:vec![],meeting:None,uid:42}).collect();
+    h.app.mail.recent=[("work@qq.com","GitHub","274630"),("personal@gmail.com","Notion","815926")].into_iter().map(|(account,from,code)|crate::mail::Item {received_unix: None, account:account.into(),from:from.into(),subject:"登入驗證碼".into(),time:"09:41".into(),code:Some(code.into()),html: String::new().into(), summary:String::new().into(),links:vec![],meeting:None,uid:42}).collect();
     for item in h.app.mail.recent.clone(){h.app.mail.privacy.observe(&item,true,h.app.t,chrono::Utc::now().timestamp());}
     h.app.show_page(5);h.hover(H::local(200.0,90.0),1.0);
     assert!(h.shapes.iter().any(|shape|matches!(&shape.shape,egui::Shape::Text(t) if t.galley.text()=="GitHub")));
@@ -7934,7 +7934,7 @@ fn long_mail_lists_only_layout_the_visible_rows(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();
     h.app.settings.pet=false;
     h.app.mail.accounts=vec![crate::mail::Account {use_windows_proxy: false, custom: None, email:"work@qq.com".into(),provider:crate::mail::Provider::Qq,enabled:true}];
-    h.app.mail.recent=(0..60).map(|i|crate::mail::Item {received_unix: None, account:"work@qq.com".into(),from:format!("发件人 {i}"),subject:format!("第 {i} 封邮件标题"),time:"09:41".into(),code:None,html: String::new().into(), summary:String::new().into(),links:vec![],meeting:None,uid:i}).collect();
+    h.app.mail.recent=(0..60).map(|i|crate::mail::Item {received_unix: None, account:"work@qq.com".into(),from:format!("發件人 {i}"),subject:format!("第 {i} 封郵件標題"),time:"09:41".into(),code:None,html: String::new().into(), summary:String::new().into(),links:vec![],meeting:None,uid:i}).collect();
     h.app.show_page(5);h.hover(H::local(300.0,60.0),1.0);
     let count=h.ctx.fonts(|fonts|fonts.num_galleys_in_cache());
     assert!(count<100,"60 封郵件不應全部排版，當前快取了 {count} 個文字佈局");
@@ -8072,13 +8072,13 @@ fn general_settings_controls_fit_when_resizing_to_minimum_width() {
         let frame=output.lock().unwrap().take().unwrap();
         for label in labels {
             let shape=frame.shapes.iter().find(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()==label))
-                .unwrap_or_else(||panic!("窗口宽 {width} 时缺少控件 {label}"));
-            assert!(shape.clip_rect.contains_rect(shape.shape.visual_bounding_rect()),"窗口宽 {width} 时 {label} 被裁切");
+                .unwrap_or_else(||panic!("視窗寬 {width} 時缺少控制元件 {label}"));
+            assert!(shape.clip_rect.contains_rect(shape.shape.visual_bounding_rect()),"視窗寬 {width} 時 {label} 被裁切");
         }
         for shape in &frame.shapes {
             if let egui::Shape::Rect(r)=&shape.shape {
                 if r.rect.size()==egui::vec2(34.0,20.0) {
-                    assert!(r.rect.right()<=shape.clip_rect.right(),"窗口宽 {width} 时开关右侧被裁切");
+                    assert!(r.rect.right()<=shape.clip_rect.right(),"視窗寬 {width} 時開關右側被裁切");
                 }
             }
         }
@@ -8615,9 +8615,9 @@ fn avoidance_picker_add_remove_and_save() {
     h.app.settings.save();assert!(crate::model::Settings::load().avoid_apps.is_empty());
 
     h.app.settings.avoid_browsers=true;
-    h.app.settings.avoid_apps.push(("D:/one.exe".into(),"已登记".into()));
-    for (path,name,browser) in [("d:/ONE.exe","已登记",false),("D:/two.exe","工具二",false),
-        ("D:/three.exe","工具三",false),("D:/browser.exe","浏览器",true)] {
+    h.app.settings.avoid_apps.push(("D:/one.exe".into(),"已登記".into()));
+    for (path,name,browser) in [("d:/ONE.exe","已登記",false),("D:/two.exe","工具二",false),
+        ("D:/three.exe","工具三",false),("D:/browser.exe","瀏覽器",true)] {
         h.app.avoidance.entries.push(crate::avoidance::Candidate{path:path.into(),name:name.into(),title:"插件面板".into(),browser});
     }
     h.app.avoidance.open=true;
@@ -8628,7 +8628,7 @@ fn avoidance_picker_add_remove_and_save() {
     let out=draw(&mut h,vec![]);
     click(&mut h,point(&out,"全部新增"));
     // 全部添加需要二次确认：第一次只出现确认条，不添加。
-    assert!(h.app.avoidance.open);assert_eq!(h.app.settings.avoid_apps.len(),1,"确认前不能添加");
+    assert!(h.app.avoidance.open);assert_eq!(h.app.settings.avoid_apps.len(),1,"確認前不能新增");
     let out=draw(&mut h,vec![]);
     click(&mut h,point(&out,"確定新增"));
     assert!(!h.app.avoidance.open);
@@ -8663,7 +8663,7 @@ fn avoidance_icon_area_stays_one_row_and_scrolls() {
         out.shapes.iter().find_map(|s|match &s.shape{egui::Shape::Text(t) if t.galley.text()==label=>Some(t.visual_bounding_rect()),_=>None}).unwrap()
     }
     let footer="切到外掛浮窗時，宿主視窗仍遮住島就會繼續避讓。";
-    h.app.settings.avoid_apps=vec![("D:/sample/A.exe".into(),"A应用".into())];
+    h.app.settings.avoid_apps=vec![("D:/sample/A.exe".into(),"A應用".into())];
     draw(&mut h,vec![]);let one=draw(&mut h,vec![]);let baseline=text(&one,footer).top();
     let cross=text(&one,"×").center();
     assert!(one.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Circle(c) if c.radius<=7.1 && c.center.distance(cross)<3.0)),"移除角標應為小圓點，不能被按鈕最小尺寸撐大");
@@ -8882,7 +8882,7 @@ fn mailbox_wheel_stays_in_list_with_hidden_cards_and_short_lists() {
     for mode in 0..4 {for count in [0,1,3,8] {
         let mut h=H::new();
         h.app.mail.accounts=vec![crate::mail::Account{use_windows_proxy:false,custom:None,email:"test@qq.com".into(),provider:crate::mail::Provider::Qq,enabled:true}];
-        h.app.mail.recent=(1..=count).map(|uid|crate::mail::Item{received_unix:None,account:"test@qq.com".into(),from:format!("来源 {uid}"),subject:format!("邮件 {uid}"),time:"11-04 09:41".into(),code:if mode==0{None}else{Some(format!("{uid:06}"))},html: String::new().into(), summary:String::new().into(),links:vec![],meeting:None,uid}).collect();
+        h.app.mail.recent=(1..=count).map(|uid|crate::mail::Item{received_unix:None,account:"test@qq.com".into(),from:format!("來源 {uid}"),subject:format!("郵件 {uid}"),time:"11-04 09:41".into(),code:if mode==0{None}else{Some(format!("{uid:06}"))},html: String::new().into(), summary:String::new().into(),links:vec![],meeting:None,uid}).collect();
         if mode>=2 {for item in h.app.mail.recent.clone(){h.app.mail.privacy.observe(&item,true,h.app.t,chrono::Utc::now().timestamp());}}
         h.app.settings.mail_code=mode!=2;
         let cursor=H::local(if mode==3 && count>0{220.0}else{65.0},90.0);
@@ -8898,7 +8898,7 @@ fn mailbox_wheel_stays_in_list_with_hidden_cards_and_short_lists() {
 fn mailbox_compact_third_row_stays_visible_below_the_toolbar(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();
     h.app.mail.accounts=vec![crate::mail::Account {use_windows_proxy:false,custom:None,email:"test@qq.com".into(),provider:crate::mail::Provider::Qq,enabled:true}];
-    h.app.mail.recent=(1..=6).map(|uid|crate::mail::Item {received_unix:None,account:"test@qq.com".into(),from:format!("来源 {uid}"),subject:format!("邮件 {uid}"),time:"09:41".into(),code:None,html: String::new().into(), summary:String::new().into(),links:vec![],meeting:None,uid}).collect();
+    h.app.mail.recent=(1..=6).map(|uid|crate::mail::Item {received_unix:None,account:"test@qq.com".into(),from:format!("來源 {uid}"),subject:format!("郵件 {uid}"),time:"09:41".into(),code:None,html: String::new().into(), summary:String::new().into(),links:vec![],meeting:None,uid}).collect();
     h.app.show_page(5);h.hover(H::local(200.0,90.0),1.0);
     let third=h.ctx.read_response(egui::Id::new(("card",true,("mail-row",3u32,"test@qq.com")))).expect("第三封郵件應完整可見");
     assert!(third.rect.bottom()<=H::local(380.0,122.0).y+0.5);
@@ -9205,15 +9205,15 @@ fn quota_cards_expose_names_colors_settings_and_connection(){
 fn relay_icon_accounts(h:&mut H) {
     use crate::quota::{self,Provider,Snapshot};
     h.quota_accounts(2);
-    for (i,(alias,remaining)) in [("日常",24.8),("备用",67.5)].into_iter().enumerate() {
+    for (i,(alias,remaining)) in [("日常",24.8),("備用",67.5)].into_iter().enumerate() {
         let account=&mut h.app.quota.config.accounts[i];
         account.provider=Provider::NewApi;
         account.alias=alias.into();
         let id=account.id.clone();
         h.app.quota_event(quota::Event{id,result:Ok(Snapshot{
             at:chrono::Local::now().timestamp(),
-            relay:Some(quota::relay::Quota{source:"通用余额".into(),expires_at:None,amounts:vec![
-                quota::relay::Amount{scope:quota::relay::Scope::Account,label:"账户余额".into(),unit:"元".into(),
+            relay:Some(quota::relay::Quota{source:"通用餘額".into(),expires_at:None,amounts:vec![
+                quota::relay::Amount{scope:quota::relay::Scope::Account,label:"帳戶餘額".into(),unit:"元".into(),
                     remaining:Some(remaining),limit:None,used:None,unlimited:false}
             ]}),
             ..Default::default()
@@ -9228,7 +9228,7 @@ fn relay_icon_picker_saves_only_the_edited_account() {
         shapes.iter().find_map(|shape|match &shape.shape{
             egui::Shape::Text(text) if text.galley.text()==label=>Some(text.visual_bounding_rect().center()),
             _=>None,
-        }).unwrap_or_else(||panic!("应显示{label}"))
+        }).unwrap_or_else(||panic!("應顯示{label}"))
     }
     fn pointer_button(pos:Pos2,pressed:bool)->egui::Event{
         egui::Event::PointerButton{pos,button:egui::PointerButton::Primary,pressed,modifiers:Default::default()}
@@ -9601,8 +9601,8 @@ fn automatic_minimal_hides_unread_hit_area_until_reopened(){
         h.browser_at_top=Some(true);
         for _ in 0..90 {side_frame_with(&mut h,None);}
         let out=side_frame_with(&mut h,None);
-        assert!(out.notice_hit.is_none(),"{dock:?} 避让时未读仍占用鼠标区域");
-        assert!(out.click_through,"{dock:?} 细条可感应悬停，点击应交给底下的程序");
+        assert!(out.notice_hit.is_none(),"{dock:?} 避讓時未讀仍佔用滑鼠區域");
+        assert!(out.click_through,"{dock:?} 細條可感應懸停，點選應交給底下的程式");
         assert_eq!(h.app.pending_messengers.len(),2);
         h.app.show_page(0);
         for _ in 0..60 {side_frame_with(&mut h,None);}
@@ -9649,7 +9649,7 @@ fn side_frame(h:&mut H,cursor:Option<Pos2>)->crate::app::FrameOut{
 fn side_frame_events(h:&mut H,cursor:Option<Pos2>,events:Vec<egui::Event>)->crate::app::FrameOut{
     let (w,hgt)=(crate::side_dock::SIDE_W,crate::side_dock::SIDE_H);
     h.t+=1.0/60.0;
-    let env=Env{t:h.t,clock:"09:41:00".into(),today:"2026-11-04".into(),date:"11月4日 周三".into(),cursor,bt:h.bt.clone(),bt_ready:true,battery:Some(76),..Default::default()};
+    let env=Env{t:h.t,clock:"09:41:00".into(),today:"2026-11-04".into(),date:"11月4日 週三".into(),cursor,bt:h.bt.clone(),bt_ready:true,battery:Some(76),..Default::default()};
     let raw=egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,Vec2::new(w,hgt))),time:Some(h.t),focused:true,
         events,..Default::default()};
     let app=&mut h.app;let mut out=None;
@@ -9738,7 +9738,7 @@ fn workbuddy_balance_gallery(){
 fn new_mail_notification_masks_codes_in_sender_and_history(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();
     h.app.mail.accounts=vec![crate::mail::Account{email:"a@example.com".into(),provider:crate::mail::Provider::Qq,custom:None,enabled:true,use_windows_proxy:false}];
-    let item=crate::mail::Item{received_unix:None,account:"a@example.com".into(),from:"登录验证码 123456".into(),subject:"验证码 123456".into(),time:"09:41".into(),code:Some("123456".into()),html: String::new().into(), summary:"验证码 123456".into(),links:vec![],meeting:None,uid:42};
+    let item=crate::mail::Item{received_unix:None,account:"a@example.com".into(),from:"登入驗證碼 123456".into(),subject:"驗證碼 123456".into(),time:"09:41".into(),code:Some("123456".into()),html: String::new().into(), summary:"驗證碼 123456".into(),links:vec![],meeting:None,uid:42};
     h.app.mail_event(crate::mail::Event::Mail{item,new:true});
     assert!(!h.app.history.is_empty());
     for alert in h.app.alerts.iter().chain(h.app.history.iter()) {
@@ -9881,15 +9881,15 @@ fn messenger_notice_status_gallery(){
                 0=>h.app.receive_wechat_reminder_from(100,0),
                 1=>h.app.receive_notification("QQ".into(),"QQ".into(),"有新訊息 · 請到 QQ 檢視".into()),
                 2=>{for pid in [100,200,300]{h.app.receive_wechat_reminder_from(pid,0);}h.app.alerts.clear();h.app.notice=None;h.app.notification_bell_until=0.0;},
-                3=>h.app.messenger_unavailable("QQ 账号已退出"),
-                4=>h.app.messenger_unavailable("微信 账号已退出"),
-                5=>h.app.messenger_unavailable("暂时无法确认此 QQ 消息的账号"),
-                6=>h.app.messenger_unavailable("QQ 窗口暂时无法打开"),
-                7=>{h.app.show_page(4);h.app.messenger_unavailable("QQ 账号已退出");},
-                8=>h.app.alert("大写锁定","已开启",5,false),
-                9=>h.app.alert("系统音量","音量 60%",5,false),
+                3=>h.app.messenger_unavailable("QQ 帳號已退出"),
+                4=>h.app.messenger_unavailable("微信 帳號已退出"),
+                5=>h.app.messenger_unavailable("暫時無法確認此 QQ 訊息的帳號"),
+                6=>h.app.messenger_unavailable("QQ 視窗暫時無法開啟"),
+                7=>{h.app.show_page(4);h.app.messenger_unavailable("QQ 帳號已退出");},
+                8=>h.app.alert("大寫鎖定","已開啟",5,false),
+                9=>h.app.alert("系統音量","音量 60%",5,false),
                 10=>h.app.bluetooth_alert(&crate::bt::Device{id:"preview".into(),name:"耳机".into(),battery:Some(80),kind:crate::bt::DeviceKind::Headphones,..Default::default()},true),
-                11=>h.app.alert("电量偏低","剩余 15% · 请连接电源",5,false),
+                11=>h.app.alert("電量偏低","剩餘 15% · 請連線電源",5,false),
                 12=>{
                     let start=chrono::Local::now()+chrono::Duration::minutes(10);
                     h.app.meeting_alert(crate::mail::Meeting{all_day:false,title:"團隊會議".into(),start:start.timestamp(),end:None,at:start.format("%m-%d %H:%M").to_string(),uid:"preview".into()},"本機日程".into(),7);
@@ -9962,12 +9962,12 @@ fn qq_bound_notices_open_their_original_account_and_clear_independently(){
     assert_eq!(h.app.pending_messengers,[a,b]);
     for _ in 0..45{h.frame(vec![]);}
     assert!(!h.app.open);
-    let hit=h.top_bar_notice.expect("收起态的消息横幅应提供置顶命中区");
+    let hit=h.top_bar_notice.expect("收起態的訊息橫幅應提供置頂命中區");
     for id in ["messenger-view","messenger-dismiss"] {
-        let button=h.ctx.read_response(egui::Id::new(("card",true,id))).expect("横幅按钮应可点击");
-        assert!(hit.contains_rect(button.interact_rect),"{id} 应位于通知命中区内");
+        let button=h.ctx.read_response(egui::Id::new(("card",true,id))).expect("橫幅按鈕應可點選");
+        assert!(hit.contains_rect(button.interact_rect),"{id} 應位於通知命中區內");
     }
-    h.click_text("檢視");assert!(h.cmds.contains(&Cmd::ViewMessenger(a)),"横幅应打开它自己的账号，不能取最近新增的另一个账号");
+    h.click_text("檢視");assert!(h.cmds.contains(&Cmd::ViewMessenger(a)),"橫幅應開啟它自己的帳號，不能取最近新增的另一個帳號");
     h.app.viewed_client(Messenger::Qq,200);h.frame(vec![]);
     assert_eq!(h.app.pending_messengers,[a]);
     h.cmds.clear();h.click_text("檢視");assert!(h.cmds.contains(&Cmd::ViewMessenger(a)));
@@ -10130,10 +10130,10 @@ fn unread_capsule_center_stays_put_as_the_island_springs_open() {
                 }
             }
         }
-        assert!(centers.len()>30,"{dock:?} 应采集到完整展开后的按钮");
+        assert!(centers.len()>30,"{dock:?} 應採集到完整展開後的按鈕");
         let end=*centers.last().unwrap();
         let drift=centers.iter().map(|p|p.distance(end)).fold(0.0_f32,f32::max);
-        assert!(drift<0.1,"{dock:?} 未读图标展开后又移动了 {drift:.2} 个逻辑像素");
+        assert!(drift<0.1,"{dock:?} 未讀圖示展開後又移動了 {drift:.2} 個邏輯畫素");
     }
 }
 
@@ -10218,17 +10218,17 @@ fn unread_capsule_stays_full_size_when_crossing_the_gap() {
         let left=initial.center().x<panel.center().x;
         let (edge,near)=if left {(panel.left(),initial.right())}else{(panel.right(),initial.left())};
         let gap=Pos2::new(edge+(near-edge)*0.80,y);
-        assert!(!h.hit.contains(gap) && !initial.contains(gap),"间隙不属于可点击区域");
+        assert!(!h.hit.contains(gap) && !initial.contains(gap),"間隙不屬於可點選區域");
         h.hover(gap,0.8);
-        assert!(h.app.open,"{dock:?} 停在通往未读图标的间隙时误收起");
+        assert!(h.app.open,"{dock:?} 停在通往未讀圖示的間隙時誤收起");
         if dock==crate::model::Dock::Top {
             h.hover(Pos2::new(initial.center().x,panel.top()+1.0),0.4);
-            assert!(h.app.open,"沿屏幕顶边移到图标上方应保持展开");
+            assert!(h.app.open,"沿螢幕頂邊移到圖示上方應保持展開");
         }
         h.hover(initial.center(),0.2);
-        assert_eq!(badge(&h),initial,"鼠标移到图标时应保持原有位置和尺寸");
+        assert_eq!(badge(&h),initial,"滑鼠移到圖示時應保持原有位置和尺寸");
         h.hover(Pos2::new(gap.x,initial.bottom()+12.0),1.0);
-        assert!(!h.app.open,"离开胶囊高度范围后应恢复收起");
+        assert!(!h.app.open,"離開膠囊高度範圍後應恢復收起");
     }
 }
 
@@ -10277,7 +10277,7 @@ fn messenger_notifications_side_docks_keep_one_column(){
         let win=Rect::from_min_size(Pos2::ZERO,Vec2::new(WIN_W,WIN_H));
         let stack=h.ctx.read_response(egui::Id::new(("card",true,"messenger-stack"))).unwrap().rect;
         let bar=h.app.island_rect(win,h.app.w.pos,h.app.h.pos);
-        assert!((stack.center().x-bar.center().x).abs()<1.0 && (stack.top()-(bar.bottom()-stack.height()/2.0)).abs()<0.5,"收起时竖胶囊和下方未读整体居中");
+        assert!((stack.center().x-bar.center().x).abs()<1.0 && (stack.top()-(bar.bottom()-stack.height()/2.0)).abs()<0.5,"收起時豎膠囊和下方未讀整體居中");
         h.click(stack.center());for _ in 0..90{h.frame(vec![]);}
         let rect=|name|h.ctx.read_response(egui::Id::new(("card",true,name))).unwrap().rect;
         let a=rect("微信");let b=rect("QQ");
@@ -10409,7 +10409,7 @@ fn shelf_menu_last_action_fits_inside_window_and_works(){
     }).expect("右鍵選單應顯示移除操作");
     assert!(h.region.contains_rect(h.app.shelf_menu_rect.unwrap() + h.ctx.style().visuals.popup_shadow.margin()));
     assert!(h.app.shelf_menu_rect.unwrap().contains_rect(label));
-    assert!(h.top_bar_notice.is_none(),"置物架菜单不能触发通知置顶");
+    assert!(h.top_bar_notice.is_none(),"置物架選單不能觸發通知置頂");
     h.hover(label.center(),1.0);
     assert!(h.app.open);
     h.click(label.center());
@@ -10462,8 +10462,8 @@ fn calendar_add_button_does_not_overlap_the_battery_ring(){
                 && (circle.center.y-button.center().y-0.6).abs()<0.1
                 =>Some(Rect::from_center_size(circle.center,Vec2::splat(circle.radius*2.0+circle.stroke.width))),
             _=>None,
-        }).expect("展开的日程顶栏应显示充电圆环");
-        assert!(!button.expand(3.0).intersects(ring),"日程新增按钮与电量圆环应留有间距：按钮 {button:?}，圆环 {ring:?}");
+        }).expect("展開的日程頂欄應顯示充電圓環");
+        assert!(!button.expand(3.0).intersects(ring),"日程新增按鈕與電量圓環應留有間距：按鈕 {button:?}，圓環 {ring:?}");
     }
     let clock=h.app.settings.clock_text("17:43:00");
     for text in shapes.iter().filter_map(|shape|match &shape.shape{egui::Shape::Text(text) if text.galley.text()==date || clock.split_whitespace().any(|part|part==text.galley.text())=>Some(text),_=>None}){
@@ -10522,7 +10522,7 @@ fn wheel_short_lists_turn_pages(){
 fn mail_reading_wheel_over_headers_never_turns_pages(){
     let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();
     h.app.mail.accounts=vec![crate::mail::Account{use_windows_proxy:false,custom:None,email:"work@qq.com".into(),provider:crate::mail::Provider::Qq,enabled:true}];
-    h.app.mail.recent=vec![crate::mail::Item{html:String::new().into(),received_unix:None,account:"work@qq.com".into(),from:"产品团队".into(),subject:"阅读中的邮件".into(),time:"09:41".into(),code:None,summary:"正文内容。".repeat(200).into(),links:vec![],meeting:None,uid:42}];
+    h.app.mail.recent=vec![crate::mail::Item{html:String::new().into(),received_unix:None,account:"work@qq.com".into(),from:"產品團隊".into(),subject:"閱讀中的郵件".into(),time:"09:41".into(),code:None,summary:"正文內容。".repeat(200).into(),links:vec![],meeting:None,uid:42}];
     h.app.show_page(5);h.app.mail.open_uid=Some(("work@qq.com".into(),42));
     for (x,y) in [(210.0,18.0),(200.0,48.0),(200.0,73.0),(200.0,92.0),(270.0,214.0)]{
         for delta in [-120.0,120.0]{
@@ -10595,7 +10595,7 @@ fn mail_view_groups_accounts_and_scopes_bulk_operations() {
     std::fs::create_dir_all(&source).unwrap();
     let path=source.join("plugin.json");
     std::fs::write(&path,serde_json::json!({
-        "id":"test.mail-view", "name":"邮箱视图测试", "author":"测试", "version":"1.0.0",
+        "id":"test.mail-view", "name":"郵箱檢視測試", "author":"测试", "version":"1.0.0",
         "api":1, "runtime":"assets", "entry":"mail-view.json", "cover":"cover.png",
         "owner":"mail", "capabilities":["mail.view"], "dataVersion":1, "permissions":{}, "settings":[]
     }).to_string()).unwrap();
@@ -10606,7 +10606,7 @@ fn mail_view_groups_accounts_and_scopes_bulk_operations() {
     let mut second=h.app.mail.accounts[0].clone();
     second.email="other@example.com".into();
     let mut row=h.app.mail.recent[0].clone();
-    row.account=second.email.clone(); row.subject="第二账号同 UID".into();
+    row.account=second.email.clone(); row.subject="第二帳號同 UID".into();
     h.app.mail.recent.insert(0,row);
     let key=second.email.clone();
     let snapshot=h.app.mail.manage.data[&("manage@example.com".into(),Folder::Inbox)].clone();
@@ -10615,12 +10615,12 @@ fn mail_view_groups_accounts_and_scopes_bulk_operations() {
     h.app.mail.accounts.push(second);
     let text=|h:&H, expected:&str| h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text()==expected));
     h.hover(H::local(290.0,80.0),0.3);
-    assert!(text(&h,"第二账号同 UID"));
+    assert!(text(&h,"第二帳號同 UID"));
     h.cmds.clear();
     h.click(H::local(348.0,130.0));
     h.hover(H::local(288.0,80.0),0.1);
     assert_eq!(h.app.mail.manage.view_account.as_ref().map(|(_,email)| email.as_str()),Some("manage@example.com"));
-    assert!(!text(&h,"第二账号同 UID"));
+    assert!(!text(&h,"第二帳號同 UID"));
     assert!(text(&h,"測試郵件 1"));
     h.cmds.clear();
     h.click(H::local(350.0,43.0));
@@ -10632,7 +10632,7 @@ fn mail_view_groups_accounts_and_scopes_bulk_operations() {
     h.app.plugins.enable("test.mail-view",false).unwrap();
     h.hover(H::local(289.0,80.0),0.1);
     assert!(h.app.mail.manage.view_account.is_none());
-    assert!(text(&h,"第二账号同 UID"));
+    assert!(text(&h,"第二帳號同 UID"));
 }
 
 #[test]
@@ -10729,7 +10729,7 @@ fn claude_local_only_settings_show_notice_without_manual_reset_controls(){
         let mut h=H::new();h.ctx.set_visuals(if dark{egui::Visuals::dark()}else{egui::Visuals::light()});
         let account=crate::quota::Account{id:"local-test".into(),provider:crate::quota::Provider::Claude,alias:"Claude 本地帳號".into(),source:"fixture/config.json".into(),slot:Some("fixture".into()),enabled:true,pinned:true};
         h.app.quota.config.accounts.push(account.clone());
-        let snapshot=crate::quota::Snapshot{at:chrono::Utc::now().timestamp(),windows:vec![crate::quota::Window{label:"5 小时".into(),seconds:Some(18000),remaining:37.5,reset:None,amount:None},crate::quota::Window{label:"本周".into(),seconds:Some(604800),remaining:62.0,reset:None,amount:None}],..Default::default()};
+        let snapshot=crate::quota::Snapshot{at:chrono::Utc::now().timestamp(),windows:vec![crate::quota::Window{label:"5 小時".into(),seconds:Some(18000),remaining:37.5,reset:None,amount:None},crate::quota::Window{label:"本週".into(),seconds:Some(604800),remaining:62.0,reset:None,amount:None}],..Default::default()};
         h.app.quota.rows.insert(account.id.clone(),Ok(snapshot.clone()));open_quota_details(&h);let mut raster=crate::preview_raster::Raster::new(640,760);
         for connection in [false,true]{
             h.app.quota.provider=crate::quota::Provider::Claude;h.app.quota.connect_open=connection;
@@ -11063,16 +11063,16 @@ fn quota_acceptance_trae_cn_template_displays_remaining_credits(){
         script::request(&agent,source,&credential,||false)
     };
     let snapshot=fetch(r#"{"is_credits_billing":true,"usage_summary":{"total_amount":10000,"consumed_amount":2000.25}}"#).unwrap();
-    assert_eq!(snapshot.relay.as_ref().unwrap().compact(),"7999.75 积分");
+    assert_eq!(snapshot.relay.as_ref().unwrap().compact(),"7999.75 積分");
     let empty=fetch(r#"{"is_credits_billing":true,"usage_summary":{"total_amount":0,"consumed_amount":0}}"#).unwrap();
-    assert_eq!(empty.relay.unwrap().compact(),"0 积分");
+    assert_eq!(empty.relay.unwrap().compact(),"0 積分");
     assert!(fetch(r#"{"is_credits_billing":true,"usage_summary":{"total_amount":10000}}"#).is_err());
     assert!(fetch(r#"{"code":1001}"#).is_err());
 
     let _guard=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());let mut h=H::new();
-    h.app.quota.config.accounts=vec![Account{id:"trae".into(),provider:Provider::RelayCustom,alias:"TRAE 国区".into(),source:source.into(),slot:None,enabled:true,pinned:true}];
+    h.app.quota.config.accounts=vec![Account{id:"trae".into(),provider:Provider::RelayCustom,alias:"TRAE 國區".into(),source:source.into(),slot:None,enabled:true,pinned:true}];
     h.app.quota.config.selected="trae".into();h.app.quota.rows.insert("trae".into(),Ok(snapshot));h.app.show_page(6);h.hover(H::local(230.0,65.0),1.0);
-    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text()=="7999.75 积分")));
+    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text()=="7999.75 積分")));
 }
 
 #[test]
@@ -11135,13 +11135,13 @@ fn quota_acceptance_grouped_connections_preserve_saved_sources() {
     for provider in [Provider::ZCode,Provider::Glm,Provider::NewApi,Provider::OneApi,Provider::Sub2Api] {
         let mut h=H::new();h.app.settings_open=true;h.app.quota.provider=if provider==Provider::ZCode{Provider::Glm}else{provider};h.app.quota.connect_open=true;
         let source=if provider.relay(){"https://relay.example/path"}else if provider==Provider::Glm{"global"}else{"fixture/credentials.json"};
-        let account=Account{id:"existing".into(),provider,alias:"原账号".into(),source:source.into(),slot:Some("existing-reference".into()),enabled:true,pinned:false};
+        let account=Account{id:"existing".into(),provider,alias:"原帳號".into(),source:source.into(),slot:Some("existing-reference".into()),enabled:true,pinned:false};
         h.app.quota.config.accounts=vec![account.clone()];h.app.quota.config.selected=account.id.clone();h.app.quota.connect_target=Some(account.id.clone());if provider!=Provider::ZCode{h.app.quota.source=source.into();}
         for _ in 0..3{
             let output=h.ctx.run(egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,egui::vec2(780.0,850.0))),..Default::default()},|ctx|{egui::CentralPanel::default().show(ctx,|ui|h.app.quota_settings(ui));});h.shapes=output.shapes;
         }
         let expected=if provider.relay(){"中轉站"}else{"GLM / ZCode"};
-        assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text()==expected)),"应显示统一入口：{expected}");
+        assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text()==expected)),"應顯示統一入口：{expected}");
         if provider==Provider::ZCode{
             assert_eq!(h.app.quota.provider,Provider::Glm);assert_eq!(h.app.quota.source,"cn");
             assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t)if t.galley.text().contains("請填寫 Coding Plan 套餐 Key"))));
@@ -11369,10 +11369,10 @@ fn background_services_follow_the_module_switch(){
     h.app.settings.mail_enabled=true;h.app.settings.clipboard_history=true;h.app.quota.config.enabled=true;
     assert!(h.app.mail_active() && h.app.clipboard_active() && h.app.quota_active());
     for page in [MAIL_PAGE,QUOTA_PAGE,SHELF_PAGE] {h.app.set_page_visible(page,false);}
-    assert!(!h.app.mail_active() && !h.app.clipboard_active() && !h.app.quota_active(),"页面开关就是模块总开关");
-    assert!(!h.app.clipboard.is_enabled(),"置物架关闭后立即停止记录剪贴板");
+    assert!(!h.app.mail_active() && !h.app.clipboard_active() && !h.app.quota_active(),"頁面開關就是模組總開關");
+    assert!(!h.app.clipboard.is_enabled(),"置物架關閉後立即停止記錄剪貼簿");
     for page in [MAIL_PAGE,QUOTA_PAGE,SHELF_PAGE] {h.app.set_page_visible(page,true);}
-    assert!(h.app.clipboard.is_enabled(),"重开时恢复原来的剪贴板记录偏好");
+    assert!(h.app.clipboard.is_enabled(),"重開時恢復原來的剪貼簿記錄偏好");
     h.app.settings.mail_enabled=false;h.app.settings.clipboard_history=false;h.app.quota.config.enabled=false;
     assert!(!h.app.mail_active() && !h.app.clipboard_active() && !h.app.quota_active(),"模組內的開關仍然有效");
 }
@@ -11755,27 +11755,27 @@ fn performance_badge_opens_overview_and_drills_into_details() {
     h.app.set_page_visible(PERFORMANCE_PAGE,true);
     h.app.settings.performance_bar=BarStyle::Pulse;
     for _ in 0..40 {h.frame(vec![]);}
-    let badge=h.ctx.read_response(egui::Id::new(("card",true,"performance-open"))).expect("应绘制可交互的性能徽标");
+    let badge=h.ctx.read_response(egui::Id::new(("card",true,"performance-open"))).expect("應繪製可互動的效能徽標");
     assert!(badge.rect.is_positive(),"{:?}",badge.rect);
     h.click(badge.rect.center());
     assert_eq!(h.app.debug_state(),(PERFORMANCE_PAGE,true));
-    assert_eq!(h.app.performance.view,None,"展开先显示设置里的总览");
+    assert_eq!(h.app.performance.view,None,"展開先顯示設定裡的總覽");
     let tap=|h:&mut H,(x,y):(f32,f32)|{h.hover(H::local(x,y),0.8);h.click(H::local(x,y));};
     tap(&mut h,overview_card_center(View::Gpu));
-    assert_eq!(h.app.performance.view,Some(View::Gpu),"点总览卡片进入对应详情");
+    assert_eq!(h.app.performance.view,Some(View::Gpu),"點總覽卡片進入對應詳情");
     tap(&mut h,view_tab_center(3));
-    assert_eq!(h.app.performance.view,Some(View::Disk),"详情页签可以横向切换");
+    assert_eq!(h.app.performance.view,Some(View::Disk),"詳情頁籤可以橫向切換");
     tap(&mut h,(BACK[0]+BACK[2]/2.,BACK[1]+BACK[3]/2.));
-    assert_eq!(h.app.performance.view,Some(View::Overview),"返回键回到总览");
-    assert_eq!(h.app.settings.performance_view,View::Overview,"岛内浏览不改设置");
+    assert_eq!(h.app.performance.view,Some(View::Overview),"返回鍵回到總覽");
+    assert_eq!(h.app.settings.performance_view,View::Overview,"島內瀏覽不改設定");
     h.app.performance.view=Some(View::Memory);
     h.hover(Pos2::new(5.0,WIN_H-5.0),2.0);
-    assert!(!h.app.open,"移开鼠标后岛收起");
-    assert_eq!(h.app.performance.view,Some(View::Memory),"收起后再展开仍停在刚才的详情");
+    assert!(!h.app.open,"移開滑鼠後島收起");
+    assert_eq!(h.app.performance.view,Some(View::Memory),"收起後再展開仍停在剛才的詳情");
     h.app.set_page_visible(PERFORMANCE_PAGE,false);
     h.frame(vec![]);
     assert!(h.app.resident.current().x[PERFORMANCE].is_none());
-    assert_eq!(h.app.performance.view,None,"离开页面后下次从设置里的页面开始");
+    assert_eq!(h.app.performance.view,None,"離開頁面後下次從設定裡的頁面開始");
 }
 
 #[test]
@@ -11787,14 +11787,14 @@ fn wide_resident_island_stays_inside_the_window_region_while_morphing() {
     h.app.settings.performance_bar=BarStyle::Custom;
     h.app.settings.performance_metrics=Metric::ALL.iter().fold(0,|bits,m|bits|m.bit());
     for _ in 0..30 {h.frame(vec![]);}
-    assert!(h.app.resident.target.width>PW+20.0,"常驻条要比展开面板宽：{}",h.app.resident.target.width);
+    assert!(h.app.resident.target.width>PW+20.0,"常駐條要比展開面板寬：{}",h.app.resident.target.width);
     let mut widest=0.0_f32;
     for f in 0..160 {
         h.cursor=Some(if f<70 {Pos2::new(WIN_W/2.0,15.0)} else {Pos2::new(5.0,WIN_H-5.0)});
         h.frame(vec![]);
         let island=h.app.current_width();
         widest=widest.max(island);
-        assert!(h.region.width()>=island,"第 {f} 帧窗口区域 {} 窄于岛宽 {island}，两侧会被系统切掉",h.region.width());
+        assert!(h.region.width()>=island,"第 {f} 幀視窗區域 {} 窄於島寬 {island}，兩側會被系統切掉",h.region.width());
     }
     assert!(widest>PW+20.0);
 }
@@ -11820,29 +11820,29 @@ fn long_island_hover_keeps_open_at_the_original_edge() {
         } else {
             closed.right_center()-3.0*Vec2::X
         };
-        assert!(closed.contains(edge),"{dock:?} 应从收起岛体的边缘触发");
+        assert!(closed.contains(edge),"{dock:?} 應從收起島體的邊緣觸發");
 
         let mut opened=false;
         for _ in 0..90 {
             let hit=frame(&mut h,Some(edge));
-            assert!(!opened || h.app.open,"{dock:?} 光标停在原处时，展开后应保持");
+            assert!(!opened || h.app.open,"{dock:?} 游標停在原處時，展開後應保持");
             opened|=h.app.open;
             if h.app.progress()>0.99 {
-                assert!(!hit.contains(edge),"{dock:?} 岛外应继续接收桌面点击");
+                assert!(!hit.contains(edge),"{dock:?} 島外應繼續接收桌面點選");
             }
         }
-        assert!(opened && h.app.progress()>0.99,"{dock:?} 应完整展开");
+        assert!(opened && h.app.progress()>0.99,"{dock:?} 應完整展開");
 
         let center=closed.center();
         assert!(frame(&mut h,Some(center)).contains(center) && h.app.open,
-            "{dock:?} 从边缘移入面板时应保持展开");
+            "{dock:?} 從邊緣移入面板時應保持展開");
         for _ in 0..20 { frame(&mut h,Some(edge)); }
-        assert!(h.app.open,"{dock:?} 返回原悬停位置也应保持展开");
+        assert!(h.app.open,"{dock:?} 返回原懸停位置也應保持展開");
         for _ in 0..60 { frame(&mut h,Some(Pos2::new(2.0,2.0))); }
-        assert!(!h.app.open && h.app.progress()<0.05,"{dock:?} 离开面板和原触发区域后应收起");
+        assert!(!h.app.open && h.app.progress()<0.05,"{dock:?} 離開面板和原觸發區域後應收起");
 
         for _ in 0..45 { frame(&mut h,Some(edge)); }
-        assert!(h.app.open,"{dock:?} 再次悬停应展开");
+        assert!(h.app.open,"{dock:?} 再次懸停應展開");
         if dock == Dock::Top {
             h.app.settings.browser_minimal=true;
             h.browser_at_top=Some(true);
@@ -11850,10 +11850,10 @@ fn long_island_hover_keeps_open_at_the_original_edge() {
             h.app.foreground_changed(&h.ctx);
         }
         for _ in 0..60 { frame(&mut h,Some(edge)); }
-        assert!(!h.app.open,"{dock:?} 切换前台后，光标原地停留不能重新打开岛体");
+        assert!(!h.app.open,"{dock:?} 切換前景後，游標原地停留不能重新開啟島體");
         if dock == Dock::Top {
             for _ in 0..45 { frame(&mut h,Some(Pos2::new(center.x,2.0))); }
-            assert!(h.app.open,"切换到浏览器后，从原触发区直接移入极简细条也能重新展开");
+            assert!(h.app.open,"切換到瀏覽器後，從原觸發區直接移入極簡細條也能重新展開");
         }
     }
 }
@@ -11872,17 +11872,17 @@ fn performance_program_list_scrolls_under_the_wheel_without_turning_pages() {
     for (delta,first) in [(-40.0_f32,1),(-400.0,5),(-40.0,5),(40.0,4),(400.0,0),(40.0,0)] {
         h.hover(H::local(list.x,list.y),0.3);
         for _ in 0..(delta.abs() as usize/40) {h.wheel(delta.signum()*40.0);}
-        assert_eq!(h.app.page,PERFORMANCE_PAGE,"程序列表上滚到首尾都不翻页");
+        assert_eq!(h.app.page,PERFORMANCE_PAGE,"程式列表上滾到首尾都不翻頁");
         assert_eq!(h.app.performance.list_first,first);
     }
     h.app.performance.list_first=3;
     h.app.performance.view=Some(View::Cpu);
     h.frame(vec![]);
-    assert_eq!(h.app.performance.list_first,0,"换到别的详情页时列表回到顶部");
+    assert_eq!(h.app.performance.list_first,0,"換到別的詳情頁時列表回到頂部");
     h.app.performance.view=Some(View::Memory);
     h.hover(H::local(80.0,100.0),0.3);
     h.wheel(-40.0);
-    assert_ne!(h.app.page,PERFORMANCE_PAGE,"列表外的滚轮仍然翻页");
+    assert_ne!(h.app.page,PERFORMANCE_PAGE,"列表外的滾輪仍然翻頁");
 }
 
 #[cfg(windows)]
@@ -11897,7 +11897,7 @@ fn performance_keeps_sampling_across_hidden_and_open_views() {
     std::thread::sleep(std::time::Duration::from_millis(3400));
     h.fullscreen=false;
     h.frame(vec![]);
-    assert!(h.app.performance.history.len()>=3,"隐藏时也要按秒采样");
+    assert!(h.app.performance.history.len()>=3,"隱藏時也要按秒取樣");
     assert!(h.app.performance.latest.cpu.is_some());
     let at=h.app.performance.history.back().unwrap().0;
     h.app.show_page(crate::app::PERFORMANCE_PAGE);
@@ -11910,7 +11910,7 @@ fn performance_keeps_sampling_across_hidden_and_open_views() {
 
 #[cfg(windows)]
 #[test]
-#[ignore="读取一分钟实际性能数据，导出常驻与展开预览"]
+#[ignore="讀取一分鐘實際效能資料，匯出常駐與展開預覽"]
 fn performance_gallery() {
     use crate::performance::{View,BarStyle,Metric};
     let _guard=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
@@ -12040,11 +12040,11 @@ fn local_plugin_island_card_shares_todo_page_and_obeys_module_switch(){
     h.app.plugins.install(&sample).unwrap();h.app.plugins.enable("example.payday",true).unwrap();
     h.app.show_page(crate::app::TODO_PAGE);h.hover(H::local(250.,65.),1.);
     let has_text=|h:&H,word:&str|h.shapes.iter().any(|s| matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().contains(word)));
-    assert!(has_text(&h,"距离发薪"));assert!(has_text(&h,"加一個"));
+    assert!(has_text(&h,"距離發薪"));assert!(has_text(&h,"加一個"));
     if let Some(dest)=std::env::var_os("DAOZAI_LOCAL_PREVIEW"){
         let dest=std::path::PathBuf::from(dest);std::fs::create_dir_all(&dest).unwrap();
         let mut raster=feature_raster();crate::theme::load_fonts(&h.ctx);
-        shoot_feature(&mut h,&mut raster,&dest,"岛上倒计时",5,Some(H::local(250.,65.)),"2026-10-28");
+        shoot_feature(&mut h,&mut raster,&dest,"島上倒計時",5,Some(H::local(250.,65.)),"2026-10-28");
     }
     h.app.set_page_visible(crate::app::TODO_PAGE,false);h.frame(vec![]);assert!(!h.app.plugins.has_card());
     h.app.set_page_visible(crate::app::TODO_PAGE,true);
@@ -12054,7 +12054,7 @@ fn local_plugin_island_card_shares_todo_page_and_obeys_module_switch(){
 
 #[cfg(windows)]
 #[test]
-#[ignore="导出六种性能常驻样式在左侧停靠时的画面，拼成一张对照图"]
+#[ignore="匯出六種效能常駐樣式在左側停靠時的畫面，拼成一張對照圖"]
 fn performance_side_gallery() {
     use crate::{model::Dock,performance::BarStyle};
     let _guard=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
@@ -12072,7 +12072,7 @@ fn performance_side_gallery() {
         let mut raster=feature_raster_sized(w,hgt);
         for frame in 0..60 {
             h.t+=1.0/60.0;
-            let env=Env{t:h.t,clock:"09:41:00".into(),today:"2026-11-11".into(),date:"11月11日 周三".into(),cursor:Some(Pos2::new(400.0,590.0)),bt_ready:true,..Default::default()};
+            let env=Env{t:h.t,clock:"09:41:00".into(),today:"2026-11-11".into(),date:"11月11日 週三".into(),cursor:Some(Pos2::new(400.0,590.0)),bt_ready:true,..Default::default()};
             let raw=egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,Vec2::new(w,hgt))),time:Some(h.t),focused:true,
                 viewports:std::iter::once((egui::ViewportId::ROOT,egui::ViewportInfo{native_pixels_per_point:Some(2.0),..Default::default()})).collect(),..Default::default()};
             let output=h.ctx.run(raw,|ctx|{egui::CentralPanel::default().frame(egui::Frame::new()).show(ctx,|ui|{
@@ -12097,7 +12097,7 @@ fn performance_side_gallery() {
 
 #[cfg(windows)]
 #[test]
-#[ignore="导出综合监测常驻下展开、收起的逐帧画面"]
+#[ignore="匯出綜合監測常駐下展開、收起的逐幀畫面"]
 fn performance_morph_film() {
     let _guard=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
     let dir=std::path::PathBuf::from(std::env::var_os("DAOZAI_PERFORMANCE_PREVIEW_DIR").unwrap());
@@ -12122,7 +12122,7 @@ fn performance_morph_film() {
     for f in 0..300 {
         let cursor=if f<30 {away} else if f<140 {inside} else {away};
         h.t+=1.0/60.0;
-        let env=Env{t:h.t,clock:"09:41:00".into(),today:today.clone(),date:"11月4日 周三".into(),cursor:Some(cursor),bt_ready:true,..Default::default()};
+        let env=Env{t:h.t,clock:"09:41:00".into(),today:today.clone(),date:"11月4日 週三".into(),cursor:Some(cursor),bt_ready:true,..Default::default()};
         let raw=egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,Vec2::new(w,hgt))),time:Some(h.t),focused:true,
             events:vec![egui::Event::PointerMoved(cursor)],
             viewports:std::iter::once((egui::ViewportId::ROOT,egui::ViewportInfo{native_pixels_per_point:Some(ppp),..Default::default()})).collect(),..Default::default()};

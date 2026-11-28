@@ -84,29 +84,29 @@ fn wechat_wake_settings_switch_modes_and_validate_the_shortcut() {
         click_at(h, pos);
     };
     let toggle_tray = |h: &mut H| {
-        let title = text_position(h, "托盘一键唤起").expect("原托盘开关应当保留");
+        let title = text_position(h, "托盤一鍵喚起").expect("原托盤開關應當保留");
         let pos = h.shapes.iter().find_map(|shape| match &shape.shape {
             egui::Shape::Rect(rect) if rect.rect.size() == egui::vec2(34.0, 20.0)
                 && (rect.rect.center().y - title.y).abs() < 15.0 => Some(rect.rect.center()),
             _ => None,
-        }).expect("托盘开关应与标题在同一行");
+        }).expect("托盤開關應與標題在同一行");
         click_at(h, pos);
     };
 
     for _ in 0..3 { draw(&mut h, vec![]); }
     assert!(!h.app.settings.wechat_tray_open);
     assert_eq!(h.app.settings.wechat_wake_method, WechatWakeMethod::Tray);
-    assert!(text_position(&h, "系统托盘").is_none());
-    assert!(text_position(&h, "快捷键优先").is_none());
+    assert!(text_position(&h, "系統托盤").is_none());
+    assert!(text_position(&h, "快捷鍵優先").is_none());
     toggle_tray(&mut h);
     assert!(h.app.settings.wechat_tray_open);
-    assert!(text_position(&h, "系统托盘").is_some());
+    assert!(text_position(&h, "系統托盤").is_some());
     assert!(text_position(&h, "例如 Ctrl+Alt+W").is_none());
-    click(&mut h, "快捷键优先");
+    click(&mut h, "快捷鍵優先");
     assert_eq!(h.app.settings.wechat_wake_method, WechatWakeMethod::Shortcut);
-    assert!(text_position(&h, "适合微信单开且缩进托盘。点击提醒时模拟一次按键，未能唤起时改用系统托盘。").is_some());
+    assert!(text_position(&h, "適合微信單開且縮排托盤。點選提醒時模擬一次按鍵，未能喚起時改用系統托盤。").is_some());
     click(&mut h, "例如 Ctrl+Alt+W");
-    let invalid_hint = "当前使用系统托盘。组合键需用 Ctrl、Alt 或 Shift 搭配字母、数字或 F1–F12。";
+    let invalid_hint = "當前使用系統托盤。組合鍵需用 Ctrl、Alt 或 Shift 搭配字母、數字或 F1–F12。";
     draw(&mut h, vec![egui::Event::Text("Ctrl+".into())]);
     assert!(text_position(&h, invalid_hint).is_some());
     draw(&mut h, vec![egui::Event::Text("Alt+W".into())]);
@@ -115,14 +115,14 @@ fn wechat_wake_settings_switch_modes_and_validate_the_shortcut() {
     assert!(saved.wechat_tray_open);
     assert_eq!(saved.wechat_wake_method, WechatWakeMethod::Shortcut);
     assert_eq!(saved.wechat_wake_shortcut, "Ctrl+Alt+W");
-    click(&mut h, "系统托盘");
+    click(&mut h, "系統托盤");
     assert_eq!(h.app.settings.wechat_wake_method, WechatWakeMethod::Tray);
-    click(&mut h, "快捷键优先");
+    click(&mut h, "快捷鍵優先");
     assert!(text_position(&h, "Ctrl+Alt+W").is_some());
 
     toggle_tray(&mut h);
     assert!(!h.app.settings.wechat_tray_open);
-    assert!(text_position(&h, "快捷键优先").is_none());
+    assert!(text_position(&h, "快捷鍵優先").is_none());
     assert!(text_position(&h, "Ctrl+Alt+W").is_none());
     toggle_tray(&mut h);
     assert!(text_position(&h, "Ctrl+Alt+W").is_some());
@@ -183,12 +183,12 @@ fn five_client_icons_fit_collapsed_and_expand_to_their_own_click_targets(){
     assert!(compact.rect.width()>90.0,"五个来源不能仍只给两个图标留宽度");
     let left=h.hit.center().x-h.app.w.pos/2.0;
     assert!(((left+compact.rect.right())/2.0-WIN_W/2.0).abs()<0.1,
-        "主岛与五个常驻未读合并后的中心应对齐停靠点，实际偏移 {}",(left+compact.rect.right())/2.0-WIN_W/2.0);
+        "主島與五個常駐未讀合併後的中心應對齊停靠點，實際偏移 {}",(left+compact.rect.right())/2.0-WIN_W/2.0);
     h.quota_accounts(20);
     for _ in 0..90{h.frame(vec![]);}
     let stack=h.ctx.read_response(egui::Id::new(("card",true,"messenger-stack"))).unwrap().rect;
     let left=h.hit.center().x-h.app.w.pos/2.0;
-    assert!(left>=15.9 && (left+stack.right()-WIN_W).abs()<0.2,"超宽常驻内容应和未读入口一起留在画布内");
+    assert!(left>=15.9 && (left+stack.right()-WIN_W).abs()<0.2,"超寬常駐內容應和未讀入口一起留在畫布內");
     h.app.reveal_unread();for _ in 0..90{h.frame(vec![]);}
     let first=h.ctx.read_response(egui::Id::new(("card",true,"微信".to_string()))).unwrap();
     h.hover(first.rect.center(),0.1);for _ in 0..20{h.wheel(-50.0);}h.frame(vec![]);

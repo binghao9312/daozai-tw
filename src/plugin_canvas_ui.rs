@@ -340,7 +340,7 @@ fn draw_static(
             c.centered_text(
                 local.x,
                 local.y,
-                "插件画面有误",
+                "外掛畫面有誤",
                 12.0,
                 W::Regular,
                 theme::DIM,
@@ -962,11 +962,11 @@ mod tests {
         let area = Rect::from_min_size(Pos2::ZERO, vec2(200.0, 40.0));
         let fallback = CanvasTheme { palette: None, accent: None, background: Color32::BLACK };
         let texture = ctx.load_texture(
-            "首帧测试",
+            "首幀測試",
             egui::ColorImage::new([1, 1], Color32::WHITE),
             egui::TextureOptions::NEAREST,
         );
-        for (text, expected) in [("首帧内容", false), ("后续内容", true)] {
+        for (text, expected) in [("首幀內容", false), ("後續內容", true)] {
             let canvas = frame(text);
             let output = ctx.run(
                 egui::RawInput { screen_rect: Some(area), ..Default::default() },
@@ -981,7 +981,7 @@ mod tests {
                 },
             );
             assert!(output.shapes.iter().any(|shape| matches!(&shape.shape,
-                Shape::Text(text) if text.galley.text() == "首帧内容")));
+                Shape::Text(text) if text.galley.text() == "首幀內容")));
             assert!(output.shapes.iter().any(|shape| shape.shape.texture_id() == texture.id()));
         }
     }
@@ -1016,7 +1016,7 @@ mod tests {
             "../spike/examples/canvas-demo/badge.svg"
         ))
         .unwrap();
-        let texture = ctx.load_texture("插件演示图", badge, egui::TextureOptions::LINEAR);
+        let texture = ctx.load_texture("外掛演示圖", badge, egui::TextureOptions::LINEAR);
         let destination =
             std::env::var_os("DAOZAI_CANVAS_SCREENSHOTS").map(std::path::PathBuf::from);
         let mut screenshot = crate::preview_raster::Raster::new(419, 230);
@@ -1044,7 +1044,7 @@ mod tests {
                     card.text(
                         16.0,
                         26.0,
-                        "画布演示",
+                        "畫布演示",
                         15.0,
                         W::Bold,
                         theme.token(&Token::Text),
@@ -1108,7 +1108,7 @@ mod tests {
                         break;
                     }
                 }
-                assert!(found, "{name}、缩放 {scale}：未绘制演示画布");
+                assert!(found, "{name}、縮放 {scale}：未繪製演示畫布");
             }
         }
     }

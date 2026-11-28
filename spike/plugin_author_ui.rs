@@ -34,9 +34,9 @@ pub(super) enum Action {
 
 fn template_id_error(id: &str) -> Option<&'static str> {
     if id.bytes().any(|byte| byte.is_ascii_uppercase()) {
-        Some("请将插件 ID 中的大写字母改成小写。")
+        Some("請將外掛 ID 中的大寫字母改成小寫。")
     } else {
-        (!super::super::valid_id(id)).then_some("请按上方格式填写插件 ID。")
+        (!super::super::valid_id(id)).then_some("請按上方格式填寫外掛 ID。")
     }
 }
 
@@ -69,8 +69,8 @@ impl AuthorTools {
     ) -> Option<Action> {
         if option_card(
             ui,
-            "从模板创建",
-            "生成可编辑的发薪倒计时插件、封面和许可证",
+            "從模板建立",
+            "生成可編輯的發薪倒計時外掛、封面和許可證",
             false,
         ) {
             self.draft = Some(TemplateDraft::default());
@@ -80,8 +80,8 @@ impl AuthorTools {
         let mut action = None;
         ui.horizontal_wrapped(|ui| {
             if ui
-                .button("本地校验")
-                .on_hover_text("选择 plugin.json，检查清单、入口和封面并试跑卡片")
+                .button("本地校驗")
+                .on_hover_text("選擇 plugin.json，檢查清單、入口和封面並試跑卡片")
                 .clicked()
             {
                 action = Some(Action::Validate);
@@ -90,12 +90,12 @@ impl AuthorTools {
                 ui.ctx().open_url(egui::OpenUrl::new_tab(GUIDE));
             }
         });
-        ui.checkbox(watching, "监视文件变化");
-        ui.collapsing("脚本日志", |ui| {
+        ui.checkbox(watching, "監視檔案變化");
+        ui.collapsing("指令碼日誌", |ui| {
             ui.ctx()
                 .request_repaint_after(std::time::Duration::from_millis(500));
             if logs.is_empty() {
-                settings_hint(ui, "本地插件运行后，日志显示在这里。");
+                settings_hint(ui, "本地外掛執行後，日誌顯示在這裡。");
             }
             egui::ScrollArea::vertical()
                 .max_height(145.0)
@@ -124,15 +124,15 @@ impl AuthorTools {
         input(ui, "插件 ID", &mut draft.id, "例如 xiaoming.payday", 64);
         settings_hint(
             ui,
-            "用英文句点分隔，每段以小写英文字母开头，只能用小写字母、数字和连字符，最多 64 个字符。",
+            "用英文句點分隔，每段以小寫英文字母開頭，只能用小寫字母、數字和連字元，最多 64 個字元。",
         );
         let id = draft.id.trim();
         let id_error = template_id_error(id);
         if let Some(message) = id_error.filter(|_| !id.is_empty()) {
             ui.colored_label(ui.visuals().error_fg_color, message);
         }
-        input(ui, "插件名称", &mut draft.name, "例如 我的发薪倒计时", 80);
-        input(ui, "作者名称", &mut draft.author, "你的名字或昵称", 80);
+        input(ui, "外掛名稱", &mut draft.name, "例如 我的發薪倒計時", 80);
+        input(ui, "作者名稱", &mut draft.author, "你的名字或暱稱", 80);
         let ready =
             id_error.is_none() && !draft.name.trim().is_empty() && !draft.author.trim().is_empty();
         self.show_notice(ui);
@@ -140,7 +140,7 @@ impl AuthorTools {
             .horizontal_wrapped(|ui| {
                 let back = ui.button("返回").clicked();
                 let create = ui
-                    .add_enabled(ready, egui::Button::new("选择位置并创建…"))
+                    .add_enabled(ready, egui::Button::new("選擇位置並建立…"))
                     .clicked();
                 (back, create)
             })
@@ -163,7 +163,7 @@ impl AuthorTools {
                     self.notice = Some(Notice::Error(message.into()));
                     return;
                 }
-                match crate::system::pick_folder_for("选择插件模板的保存位置") {
+                match crate::system::pick_folder_for("選擇外掛模板的儲存位置") {
                     Ok(Some(parent)) => match market::create_template(
                         &parent,
                         draft.id.trim(),
@@ -181,12 +181,12 @@ impl AuthorTools {
                 }
             }
             Action::Validate => {
-                match crate::system::pick_files_for("选择要校验的 plugin.json", false) {
+                match crate::system::pick_files_for("選擇要校驗的 plugin.json", false) {
                     Ok(files) => {
                         if let Some(path) = files.first() {
                             self.notice = Some(match market::validate_project(path) {
                                 Ok(message) => Notice::Valid(message),
-                                Err(error) => Notice::Error(format!("校验失败：{error}")),
+                                Err(error) => Notice::Error(format!("校驗失敗：{error}")),
                             });
                         }
                     }
@@ -199,14 +199,14 @@ impl AuthorTools {
     fn show_notice(&mut self, ui: &mut egui::Ui) {
         match self.notice.as_ref() {
             Some(Notice::Created(manifest)) => {
-                ui.label("已创建插件模板");
+                ui.label("已建立外掛模板");
                 settings_hint(ui, &manifest.display().to_string());
                 if let Some(directory) = manifest.parent() {
-                    if ui.button("打开目录").clicked() {
+                    if ui.button("開啟目錄").clicked() {
                         let mut explorer = std::process::Command::new("explorer.exe");
                         explorer.arg(directory);
                         if let Err(error) = crate::child_process::spawn(&mut explorer) {
-                            self.notice = Some(Notice::Error(format!("无法打开目录：{error}")));
+                            self.notice = Some(Notice::Error(format!("無法開啟目錄：{error}")));
                         }
                     }
                 }

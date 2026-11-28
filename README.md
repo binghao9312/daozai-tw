@@ -6,7 +6,7 @@
 
 **一座小島，裝下桌面日常。**
 
-Windows 桌面資訊島，抬眼就能看訊息、音樂歌詞、日程、天氣、系統效能、無線裝置電量和 AI 額度。
+Windows 桌面資訊島，抬眼就能看訊息、音樂歌詞、日程、天氣、系統效能、無線裝置電量和 AI Usage。
 
 [![最新版本](https://img.shields.io/github/v/release/binghao9312/daozai-tw?color=7955b8&label=最新版本)](https://github.com/binghao9312/daozai-tw/releases/latest)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4)](#下載安裝)
@@ -110,7 +110,7 @@ Windows 桌面資訊島，抬眼就能看訊息、音樂歌詞、日程、天氣
 
 ## AI 還剩多少額度，抬眼就知道
 
-![AI 額度面板：Codex 額度、WorkBuddy 積分與 DeepSeek 餘額](docs/images/readme/ai-quota.webp)
+![AI Usage面板：Codex 額度、WorkBuddy 積分與 DeepSeek 餘額](docs/images/readme/ai-quota.webp)
 
 支援 **Codex、Claude、Antigravity、Gemini、Kimi、Grok Bot、GLM Coding Plan、WorkBuddy、DeepSeek、Kiro、OpenCode Go、MiniMax Coding Plan 與自訂中轉站**。
 
@@ -120,7 +120,7 @@ Windows 桌面資訊島，抬眼就能看訊息、音樂歌詞、日程、天氣
 - **Claude**：只讀取桌面版本機用量歷史與快取，或接收 Claude Code 官方狀態列輸出；島仔不使用 Claude 登入權杖，也不請求 Claude 額度介面。資料隨官方用戶端使用更新，桌面版快取有效時自動顯示重置時間，讀取不到時顯示未知。
 - **Gemini**：支援 Chrome 144+ 原生授權連線，讀取官網的 5 小時與每週額度，無需擴充功能。先在 Chrome 登入 Gemini，首次在 `chrome://inspect/#remote-debugging` 開啟連線，回島仔點選連線並在 Chrome 允許授權；工作階段加密儲存在本機，之後獨立重新整理。進階設定保留手動 Cookie 連線。
 - **Kiro**：只讀識別 Kiro 登入快取並驗證使用者，顯示方案、有效試用與贈送及加購點數與明細，超額上限單獨顯示；支援美國東部和歐洲中部區域。不自動續期，登入過期時請在 Kiro 中重新登入。
-- **GLM Coding Plan / ZCode**：填寫 Coding Plan 方案 Key 查詢額度；本機 ZCode 舊連線可在 AI 額度設定中重新連線。
+- **GLM Coding Plan / ZCode**：填寫 Coding Plan 方案 Key 查詢額度；本機 ZCode 舊連線可在 AI Usage設定中重新連線。
 - **WorkBuddy**：檢視剩餘積分；優先識別本機用戶端登入，也可在預設瀏覽器完成授權。
 - **DeepSeek / OpenCode Go / MiniMax Coding Plan**：使用方案或 API 金鑰連線檢視帳戶餘額與額度。
 - **中轉站**：自動識別通用餘額、New API 和 Sub2API，保留 One API 相容計費介面；New API 可用使用者 Token 查詢帳戶餘額。進階設定支援貼上 CC Switch 的 `request` / `extractor` 自訂查詢腳本，腳本與憑據加密儲存在本機，支援選擇彩色圖示及連線本機 HTTP 服務（`localhost`、`127.0.0.1` 或 `[::1]`）。
@@ -180,7 +180,7 @@ Windows 桌面資訊島，抬眼就能看訊息、音樂歌詞、日程、天氣
 | --- | --- | --- |
 | 信箱 | Gmail（`gws` OAuth 或 IMAP）、iCloud、自訂 IMAP | 使用 `gws` 登入，或啟用 IMAP 並填寫應用程式密碼；自訂服務可填寫伺服器、連接埠與登入使用者名稱 |
 | 日曆 | Google 日曆（`gws` OAuth、.ics 私密網址或 CalDAV）、iCloud、CalDAV（Basic／Digest）、Exchange ActiveSync | 使用 `gws` 登入、貼上 `.ics` 訂閱網址，或提供日曆同步憑據與伺服器位址 |
-| AI 額度 | Codex、Claude、Antigravity、Gemini、Kimi、Grok Bot、GLM Coding Plan、WorkBuddy、DeepSeek、Kiro、OpenCode Go、MiniMax Coding Plan | 對應用戶端／CLI 登入、獨立授權或 API 金鑰；具體以設定中的連線入口為準 |
+| AI Usage | Codex、Claude、Antigravity、Gemini、Kimi、Grok Bot、GLM Coding Plan、WorkBuddy、DeepSeek、Kiro、OpenCode Go、MiniMax Coding Plan | 對應用戶端／CLI 登入、獨立授權或 API 金鑰；具體以設定中的連線入口為準 |
 
 iCloud、CalDAV、Exchange 的可用性與伺服器端設定、權限和相容性有關。
 

@@ -627,12 +627,12 @@ mod tests {
             let snapshot = || service.rx.recv_timeout(Duration::from_secs(3)).unwrap();
             let baseline = snapshot();
             assert_eq!(baseline.len(), 1);
-            assert_eq!(baseline[0].name, "小米无线键鼠套装 2");
+            assert_eq!(baseline[0].name, "小米無線鍵鼠套裝 2");
             let mut data = json!({
                 "id":"daozai.wireless-receivers","api_version":1,"version":"1.1.0",
                 "receivers":[
-                    {"vid":"2717","pid":"5055","name":"兼容包里的同型号名称"},
-                    {"vid":"046D","pid":"C542","name":"罗技 Nano 接收器"}
+                    {"vid":"2717","pid":"5055","name":"相容包裡的同型號名稱"},
+                    {"vid":"046D","pid":"C542","name":"羅技 Nano 接收器"}
                 ]
             });
             let parse = |data: &serde_json::Value| {
@@ -642,16 +642,16 @@ mod tests {
 
             let updated = snapshot();
             assert_eq!(updated.len(), 2);
-            assert_eq!(updated[0].name, "罗技 Nano 接收器");
+            assert_eq!(updated[0].name, "羅技 Nano 接收器");
             assert_eq!(updated[0].id, r"usb:USB\VID_046D&PID_C542\DEVICE_1");
             assert_eq!(updated[1], baseline[0]);
             assert_eq!(store.package().unwrap().version(), "1.1.0");
 
             data["version"] = json!("1.2.0");
-            data["receivers"][1]["name"] = json!("罗技 Nano 无线接收器");
+            data["receivers"][1]["name"] = json!("羅技 Nano 無線接收器");
             store.set(Some(parse(&data)));
             let latest = snapshot();
-            assert_eq!(latest[0].name, "罗技 Nano 无线接收器");
+            assert_eq!(latest[0].name, "羅技 Nano 無線接收器");
             assert_eq!(latest[1], baseline[0]);
 
             store.set(None);
@@ -665,7 +665,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "需本机插有小米无线键鼠套装 2 的接收器"]
+    #[ignore = "需本機插有小米無線鍵鼠套裝 2 的接收器"]
     fn receiver_live_usb_builtin_survives_plugin_lifecycle() {
         let store = Store::default();
         let assert_xiaomi = || {
@@ -675,14 +675,14 @@ mod tests {
                 .iter()
                 .filter(|device| device.id.starts_with(r"usb:USB\VID_2717&PID_5055\"))
                 .collect();
-            assert_eq!(xiaomi.len(), 1, "请插入一枚小米无线键鼠套装 2 的接收器");
-            assert_eq!(xiaomi[0].name, "小米无线键鼠套装 2");
+            assert_eq!(xiaomi.len(), 1, "請插入一枚小米無線鍵鼠套裝 2 的接收器");
+            assert_eq!(xiaomi[0].name, "小米無線鍵鼠套裝 2");
             assert_eq!(xiaomi[0].battery, None);
         };
         assert_xiaomi();
         let data = json!({
             "id":"daozai.wireless-receivers","api_version":1,"version":"1.0.1",
-            "receivers":[{"vid":"2717","pid":"5055","name":"兼容包里的同型号名称"}]
+            "receivers":[{"vid":"2717","pid":"5055","name":"相容包裡的同型號名稱"}]
         });
         let package = Package::parse(&serde_json::to_vec(&data).unwrap()).unwrap();
         store.set(Some(package));
@@ -731,7 +731,7 @@ mod tests {
         .is_empty());
         assert_eq!(
             receiver_snapshot(None, [r"USB\VID_046D&PID_C548\A"])[0].name,
-            "罗技 Bolt 接收器"
+            "羅技 Bolt 接收器"
         );
     }
 
@@ -763,17 +763,17 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "按需验证本机 USB 通知及接收器枚举"]
+    #[ignore = "按需驗證本機 USB 通知及接收器列舉"]
     fn receiver_live_usb_sources() {
         let (sender, _changes) = mpsc::sync_channel(1);
-        let _notification = Notification::register(sender).expect("Windows USB 拔插通知注册应成功");
+        let _notification = Notification::register(sender).expect("Windows USB 拔插通知註冊應成功");
         let devices = receiver_snapshot(
             None,
-            present_usb_instances().expect("Windows 已插入 USB 设备枚举应成功"),
+            present_usb_instances().expect("Windows 已插入 USB 裝置列舉應成功"),
         );
         for device in devices {
             println!(
-                "{} | id={} | 电量={:?}",
+                "{} | id={} | 電量={:?}",
                 device.name, device.id, device.battery
             );
         }

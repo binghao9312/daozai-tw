@@ -420,7 +420,7 @@ mod tests {
             name: "示例助手".into(),
             id: id.into(),
             session: Some("session-1".into()),
-            markdown: "# 私有回复".into(),
+            markdown: "# 私有回覆".into(),
             title: None,
             action_label: None,
         }
@@ -467,14 +467,14 @@ mod tests {
         app.receive_plugin_notice(completion("one"));
         app.show_plugin_notice_detail("example.agent", "one");
         assert!(app.plugin_notice_ui.unread.is_empty());
-        assert_eq!(app.plugin_notice_ui.detail.as_ref().unwrap().markdown, "# 私有回复");
+        assert_eq!(app.plugin_notice_ui.detail.as_ref().unwrap().markdown, "# 私有回覆");
 
         app.settings.notification_preview = false;
         app.tick_plugin_notices(&ctx, &Env::default());
         app.receive_plugin_notice(completion("two"));
         assert!(app.plugin_notice_ui.detail.as_ref().unwrap().markdown.is_empty());
         assert!(app.plugin_notice_ui.unread[0].markdown.is_empty());
-        assert!(app.history.iter().all(|alert| !alert.body.contains("私有回复")));
+        assert!(app.history.iter().all(|alert| !alert.body.contains("私有回覆")));
         app.remove_plugin_notice_source("example.agent");
         assert!(app.plugin_notice_ui.unread.is_empty());
         assert!(!app.plugin_notice_detail_open());
@@ -489,8 +489,8 @@ mod tests {
         app.settings.notification_preview = true;
         let source = "example.agent";
         let mut card = notice(source, "state-one");
-        card.title = Some("正在处理".into());
-        card.action_label = Some("打开详情".into());
+        card.title = Some("正在處理".into());
+        card.action_label = Some("開啟詳情".into());
         app.receive_plugin_notice(Event::StatusChanged { source: source.into(), card: Some(card.clone()) });
         assert_eq!(app.plugin_notice_ui.item_count(), 1);
         assert!(app.plugin_notice_ui.unread.is_empty());
@@ -500,7 +500,7 @@ mod tests {
         let mut cmds = Vec::new();
         app.open_plugin_notice(source, "state-one", &mut cmds);
         assert!(matches!(cmds.as_slice(), [Cmd::OpenPluginNotice { id, .. }] if id == "state-one"));
-        card.title = Some("处理进度已更新".into());
+        card.title = Some("處理進度已更新".into());
         app.receive_plugin_notice(Event::StatusChanged { source: source.into(), card: Some(card.clone()) });
         assert_eq!(app.plugin_notice_ui.detail.as_ref().unwrap().title, card.title);
         app.receive_plugin_notice(Event::Opened { source: source.into(), id: card.id.clone(), ok: true });
@@ -534,7 +534,7 @@ mod tests {
         let mut app = App::new(&ctx, Default::default());
         app.settings.notifications = true;
         for index in 0..7 {
-            app.alert(format!("内置提醒 {index}"), "正文", 0, false);
+            app.alert(format!("內建提醒 {index}"), "正文", 0, false);
         }
         app.receive_plugin_notice(Event::Completed(notice("example.quiet", "keep")));
         for index in 0..MAX_UNREAD + 1 {
@@ -542,10 +542,10 @@ mod tests {
         }
         assert_eq!(app.plugin_notice_ui.unread.len(), MAX_UNREAD_PER_SOURCE + 1);
         assert!(app.plugin_notice_ui.unread.iter().any(|notice| notice.source == "example.quiet"));
-        app.alert("最新内置提醒", "正文", 0, false);
+        app.alert("最新內建提醒", "正文", 0, false);
         assert_eq!(app.alerts.len(), 8);
         assert!(app.alerts.iter().all(|alert| alert.source == AlertSource::Internal));
-        assert_eq!(app.alerts.front().unwrap().title, "内置提醒 0");
+        assert_eq!(app.alerts.front().unwrap().title, "內建提醒 0");
 
         for index in 0..MAX_SOURCES - 2 {
             let source = format!("example.other-{index}");

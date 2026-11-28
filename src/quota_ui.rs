@@ -1238,7 +1238,7 @@ mod tests {
                     )
                 };
                 let gap = bounds(0).0 - bounds(1).1;
-                assert!((gap - expected).abs() < 0.01, "环大小 {size}，剩余 {remaining:?}，间距 {gap}，应为 {expected}");
+                assert!((gap - expected).abs() < 0.01, "環大小 {size}，剩餘 {remaining:?}，間距 {gap}，應為 {expected}");
             }
         }
     }

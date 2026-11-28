@@ -158,7 +158,7 @@ mod tests {
         assert_eq!(
             battery_status(|status| match status {
                 Status::Battery => reply(&CHARGING, status),
-                Status::Link => panic!("已确认充电时无需再查链路"),
+                Status::Link => panic!("已確認充電時無需再查鏈路"),
             }),
             Some((90, Some(true)))
         );
@@ -188,7 +188,7 @@ mod tests {
             query(
                 Status::Battery,
                 |_, _| false,
-                |_| panic!("发送失败时无需读取")
+                |_| panic!("傳送失敗時無需讀取")
             ),
             None
         );

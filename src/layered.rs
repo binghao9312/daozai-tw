@@ -328,11 +328,11 @@ mod tests {
         use std::time::{Duration, Instant};
         let now = Instant::now();
         let media = Duration::from_millis(33);
-        assert_eq!(readback_delay(None, now, false, media), None, "第一次读回不等待");
-        assert_eq!(readback_delay(Some(now), now + Duration::from_millis(10), false, media), Some(Duration::from_millis(23)), "动画期间未到间隔时延后");
-        assert_eq!(readback_delay(Some(now), now + AMBIENT_READBACK, false, media), None, "到间隔立即读回");
-        assert_eq!(readback_delay(Some(now), now + Duration::from_millis(1), true, Duration::from_millis(100)), None, "有输入时保持满帧");
-        assert_eq!(readback_delay(Some(now), now + Duration::from_millis(1), false, Duration::from_millis(16)), Some(Duration::from_millis(32)), "界面要 60 帧时读回仍不超过约 30 次/秒");
+        assert_eq!(readback_delay(None, now, false, media), None, "第一次讀回不等待");
+        assert_eq!(readback_delay(Some(now), now + Duration::from_millis(10), false, media), Some(Duration::from_millis(23)), "動畫期間未到間隔時延後");
+        assert_eq!(readback_delay(Some(now), now + AMBIENT_READBACK, false, media), None, "到間隔立即讀回");
+        assert_eq!(readback_delay(Some(now), now + Duration::from_millis(1), true, Duration::from_millis(100)), None, "有輸入時保持滿幀");
+        assert_eq!(readback_delay(Some(now), now + Duration::from_millis(1), false, Duration::from_millis(16)), Some(Duration::from_millis(32)), "介面要 60 幀時讀回仍不超過約 30 次/秒");
         // 每 16.7ms 来一帧（截图事件会不断触发新帧），持续 1 秒：读回次数跟着界面自己的节奏走。
         let count = |pace: Duration| {
             let (mut last, mut count) = (None, 0);
@@ -342,9 +342,9 @@ mod tests {
             }
             count
         };
-        assert!((28..=31).contains(&count(media)), "歌词等媒体动画约 30 次/秒，实际 {}", count(media));
-        assert!((9..=11).contains(&count(Duration::from_millis(100))), "宠物睡眠只需约 10 次/秒，实际 {}", count(Duration::from_millis(100)));
-        assert!((19..=21).contains(&count(Duration::from_millis(50))), "宠物表情约 20 次/秒，实际 {}", count(Duration::from_millis(50)));
+        assert!((28..=31).contains(&count(media)), "歌詞等媒體動畫約 30 次/秒，實際 {}", count(media));
+        assert!((9..=11).contains(&count(Duration::from_millis(100))), "寵物睡眠只需約 10 次/秒，實際 {}", count(Duration::from_millis(100)));
+        assert!((19..=21).contains(&count(Duration::from_millis(50))), "寵物表情約 20 次/秒，實際 {}", count(Duration::from_millis(50)));
     }
 
     /// 兼容渲染每次读回都会发截图命令、收到截图事件：这两步本身不能再触发重绘（vendor/egui 的修改），
@@ -356,24 +356,24 @@ mod tests {
         let _ = ctx.run(egui::RawInput::default(), |_| {});
         let _ = ctx.run(egui::RawInput::default(), |ctx| ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default())));
         let _ = ctx.run(egui::RawInput::default(), |_| {});
-        assert!(!ctx.has_requested_repaint(), "截图命令拍的是本帧，不应再请求重绘");
+        assert!(!ctx.has_requested_repaint(), "截圖命令拍的是本幀，不應再請求重繪");
         let image = std::sync::Arc::new(egui::ColorImage::new([1, 1], egui::Color32::BLACK));
         let shot = egui::RawInput { events: vec![egui::Event::Screenshot { viewport_id: egui::ViewportId::ROOT, user_data: Default::default(), image }], ..Default::default() };
         let _ = ctx.run(shot, |_| {});
-        assert!(!ctx.has_requested_repaint(), "截图事件不是用户输入，不应再多画两帧");
+        assert!(!ctx.has_requested_repaint(), "截圖事件不是使用者輸入，不應再多畫兩幀");
         let click = egui::RawInput { events: vec![egui::Event::PointerMoved(egui::pos2(1.0, 1.0))], ..Default::default() };
         let _ = ctx.run(click, |_| {});
-        assert!(ctx.has_requested_repaint(), "真正的输入照常立即重绘");
+        assert!(ctx.has_requested_repaint(), "真正的輸入照常立即重繪");
     }
 
     #[test]
     fn opaque_readback_is_not_trusted_for_layering() {
         let opaque = [0u8, 0, 0, 255].repeat(16);
-        assert!(!has_real_alpha([4, 4], &opaque), "读不到 alpha 时不能切到分层窗口");
+        assert!(!has_real_alpha([4, 4], &opaque), "讀不到 alpha 時不能切到分層視窗");
         let mut clear = opaque.clone();
         clear[3] = 0;
         assert!(has_real_alpha([4, 4], &clear));
-        assert!(!has_real_alpha([4, 4], &clear[..32]), "尺寸不符视为无效");
+        assert!(!has_real_alpha([4, 4], &clear[..32]), "尺寸不符視為無效");
     }
 
     #[test]
@@ -396,12 +396,12 @@ mod tests {
         assert_eq!(mask[10 * 20 + 10], 255);
         assert_eq!(mask[0], 0);
         let soft = mask.iter().filter(|&&a| a > 0 && a < 255).count();
-        assert!(soft >= 30, "圆周应有一圈抗锯齿过渡像素，实际 {soft}");
+        assert!(soft >= 30, "圓周應有一圈抗鋸齒過渡畫素，實際 {soft}");
         // 两块方向相反、互相重叠的轮廓取并集，重叠处不能被抵消成空洞。
         let a = vec![(0.0, 0.0), (6.0, 0.0), (6.0, 4.0), (0.0, 4.0)];
         let b = vec![(4.0, 0.0), (4.0, 4.0), (10.0, 4.0), (10.0, 0.0)];
         let both = coverage_mask([10, 4], &[a, b]);
-        assert!(both.iter().all(|&v| v == 255), "并集应整块覆盖：{both:?}");
+        assert!(both.iter().all(|&v| v == 255), "並集應整塊覆蓋：{both:?}");
         // 轮廓超出画布时安全截断。
         let out = coverage_mask([4, 4], &[vec![(-5.0, -5.0), (9.0, -5.0), (9.0, 9.0), (-5.0, 9.0)]]);
         assert!(out.iter().all(|&v| v == 255));
@@ -438,16 +438,16 @@ mod tests {
             let mut present = |n: u32, layered: &mut Layered| for i in 0..n {
                 frame[(i as usize * 4) % (w * h * 4)] = (i % 251) as u8;
                 frame[3] = (i % 200) as u8;
-                assert!(layered.present(owner, [w, h], &frame).unwrap(), "每帧画面不同，必须真正提交");
+                assert!(layered.present(owner, [w, h], &frame).unwrap(), "每幀畫面不同，必須真正提交");
             };
             present(300, &mut layered);
             let gdi = |kind| GetGuiResources(GetCurrentProcess(), kind);
             let (mem0, gdi0, user0) = (crate::resources::snapshot().unwrap().private_bytes, gdi(GR_GDIOBJECTS), gdi(GR_USEROBJECTS));
             present(3000, &mut layered);
             let (mem1, gdi1, user1) = (crate::resources::snapshot().unwrap().private_bytes, gdi(GR_GDIOBJECTS), gdi(GR_USEROBJECTS));
-            eprintln!("3000 帧：私有内存 {:+.1} MB，GDI {gdi0}→{gdi1}，USER {user0}→{user1}", (mem1 as f64 - mem0 as f64) / 1048576.0);
-            assert!(mem1 < mem0 + 8 * 1024 * 1024, "3000 帧后私有内存增长超过 8MB");
-            assert!(gdi1 <= gdi0 + 2 && user1 <= user0 + 2, "GDI/USER 对象随帧数增长");
+            eprintln!("3000 幀：私有記憶體 {:+.1} MB，GDI {gdi0}→{gdi1}，USER {user0}→{user1}", (mem1 as f64 - mem0 as f64) / 1048576.0);
+            assert!(mem1 < mem0 + 8 * 1024 * 1024, "3000 幀後私有記憶體增長超過 8MB");
+            assert!(gdi1 <= gdi0 + 2 && user1 <= user0 + 2, "GDI/USER 物件隨幀數增長");
             drop(layered);
             let _ = DestroyWindow(owner);
         }
@@ -465,40 +465,40 @@ mod tests {
             assert!(layered.present(owner, [4, 2], &px).unwrap());
             let mut alpha = 0u8;
             GetLayeredWindowAttributes(owner, None, Some(&mut alpha), None).unwrap();
-            assert_eq!(alpha, OWNER_ALPHA, "岛仔窗口几乎不可见，但不能是 0（否则点不到）");
+            assert_eq!(alpha, OWNER_ALPHA, "島仔視窗幾乎不可見，但不能是 0（否則點不到）");
             assert!(IsWindowVisible(layered.display()).as_bool());
-            assert_eq!(next_visible(layered.display()), Some(owner), "岛仔窗口紧贴在显示窗口下面");
-            assert!(!layered.present(owner, [4, 2], &px).unwrap(), "同一画面不重复提交");
-            assert!(!layered.present(owner, [8, 1], &[0u8; 32]).unwrap(), "尺寸与窗口不符时跳过");
+            assert_eq!(next_visible(layered.display()), Some(owner), "島仔視窗緊貼在顯示視窗下面");
+            assert!(!layered.present(owner, [4, 2], &px).unwrap(), "同一畫面不重複提交");
+            assert!(!layered.present(owner, [8, 1], &[0u8; 32]).unwrap(), "尺寸與視窗不符時跳過");
             SetWindowPos(owner, None, -9000, -9000, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE).unwrap();
             layered.sync(owner, false);
             let mut d = RECT::default();
             GetWindowRect(layered.display(), &mut d).unwrap();
-            assert_eq!((d.left, d.top), (-9000, -9000), "窗口移动后显示窗口跟随");
+            assert_eq!((d.left, d.top), (-9000, -9000), "視窗移動後顯示視窗跟隨");
             SetWindowPos(owner, None, -9002, -9000, 8, 2, SWP_NOZORDER | SWP_NOACTIVATE).unwrap();
             layered.keep_frame_position_after_widening(-2);
-            assert!(!layered.present(owner, [4, 2], &px).unwrap(), "加宽后跳过上一尺寸的帧");
+            assert!(!layered.present(owner, [4, 2], &px).unwrap(), "加寬後跳過上一尺寸的幀");
             layered.sync(owner, false);
             GetWindowRect(layered.display(), &mut d).unwrap();
-            assert_eq!(d.left, -9000, "加宽画布时旧画面留在原位");
+            assert_eq!(d.left, -9000, "加寬畫布時舊畫面留在原位");
             assert!(layered.present(owner, [8, 2], &[0; 64]).unwrap());
             GetWindowRect(layered.display(), &mut d).unwrap();
-            assert_eq!(d.left, -9002, "新一帧改用新的画布坐标");
+            assert_eq!(d.left, -9002, "新一幀改用新的畫布座標");
             SetWindowPos(owner, None, -9000, -9000, 4, 2, SWP_NOZORDER | SWP_NOACTIVATE).unwrap();
             // 全屏隐藏保留主窗口的事件循环，仅清空它的窗口区域。
             assert_ne!(SetWindowRgn(owner, CreateRectRgn(0, 0, 0, 0), true), 0);
             assert!(IsWindowVisible(owner).as_bool());
             layered.sync(owner, false);
-            assert!(!IsWindowVisible(layered.display()).as_bool(), "进入全屏后显示层仍然可见");
+            assert!(!IsWindowVisible(layered.display()).as_bool(), "進入全螢幕後顯示層仍然可見");
             px[4] = 32;
             assert!(layered.present(owner, [4, 2], &px).unwrap());
-            assert!(!IsWindowVisible(layered.display()).as_bool(), "迟到的读回帧重新显示了岛仔");
+            assert!(!IsWindowVisible(layered.display()).as_bool(), "遲到的讀回幀重新顯示了島仔");
             assert_ne!(SetWindowRgn(owner, CreateRectRgn(0, 0, 4, 1), true), 0);
             layered.sync(owner, false);
-            assert!(IsWindowVisible(layered.display()).as_bool(), "恢复为细线时也应立即显示");
+            assert!(IsWindowVisible(layered.display()).as_bool(), "恢復為細線時也應立即顯示");
             let _ = ShowWindow(owner, SW_HIDE);
             layered.sync(owner, false);
-            assert!(!IsWindowVisible(layered.display()).as_bool(), "岛仔窗口隐藏时显示窗口一起隐藏");
+            assert!(!IsWindowVisible(layered.display()).as_bool(), "島仔視窗隱藏時顯示視窗一起隱藏");
             layered.detach(owner);
             assert!(GetWindowLongPtrW(owner, GWL_EXSTYLE) & WS_EX_LAYERED.0 as isize == 0);
             let _ = DestroyWindow(owner);

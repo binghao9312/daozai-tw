@@ -366,7 +366,7 @@ impl Runtime {
             Ok(())=>Some(unread),
             Err(OpenError::Exited)=>None,
             Err(error)=>{
-                if !cfg!(test){trace(format!("登记 {} 账号 {} · 窗口 {:#x}：{error:?}",unread.source.name(),unread.pid,unread.window));}
+                if !cfg!(test){trace(format!("登記 {} 帳號 {} · 視窗 {:#x}：{error:?}",unread.source.name(),unread.pid,unread.window));}
                 Some(Unread::of(unread.source))
             }
         }
@@ -443,7 +443,7 @@ fn resolve_open_target(target:Target,paths:&[String])->Result<Target,OpenError>{
             return Ok(replacement);
         }
     }
-    wake_step("原窗口已失效，无法确认唯一的替换主窗");
+    wake_step("原視窗已失效，無法確認唯一的替換主窗");
     Err(OpenError::Unavailable)
 }
 
@@ -635,13 +635,13 @@ mod tests {
         let replacement=Target{unread:Unread{window:window.0 as isize,..target.unread},..target};
         let paths=[normalized(&std::env::current_exe().unwrap().to_string_lossy())];
         let mut runtime=Runtime::default();
-        assert_eq!(runtime.register_taskbar(target.unread,None),Some(Unread::of(Messenger::DingTalk)),"缺少原闪动的代际证据时，不能把提醒显示为已确认账号");
-        assert_eq!(runtime.register_taskbar(target.unread,Some(Target{started:target.started+1,..target})),None,"不能把旧进程的提醒交给复用 PID 的进程");
-        assert_eq!(runtime.register_taskbar(target.unread,Some(target)),Some(target.unread),"窗口重建后仍可登记原进程代际");
+        assert_eq!(runtime.register_taskbar(target.unread,None),Some(Unread::of(Messenger::DingTalk)),"缺少原閃動的代際證據時，不能把提醒顯示為已確認帳號");
+        assert_eq!(runtime.register_taskbar(target.unread,Some(Target{started:target.started+1,..target})),None,"不能把舊程序的提醒交給複用 PID 的程序");
+        assert_eq!(runtime.register_taskbar(target.unread,Some(target)),Some(target.unread),"視窗重建後仍可登記原程序代際");
         assert_eq!(runtime.request(target.unread,&Settings::default()).target,Some(target));
         assert_eq!(resolve_open_target(target,&paths),Ok(replacement));
         let ambiguous=create();
-        assert_eq!(resolve_open_target(target,&paths),Err(OpenError::Unavailable),"同进程多个候选不能猜替换窗口");
+        assert_eq!(resolve_open_target(target,&paths),Err(OpenError::Unavailable),"同程序多個候選不能猜替換視窗");
         DestroyWindow(ambiguous).unwrap();
         assert_eq!(runtime.replace_opened(target.unread,Target{started:target.started+1,..replacement}),Err(OpenError::Unavailable));
         runtime.replace_opened(target.unread,replacement).unwrap();
@@ -671,29 +671,29 @@ mod tests {
             let old=create();
             let original=Target{unread:Unread{source:client,pid,window:old.0 as isize},started};
             let mut runtime=Runtime::default();
-            assert_eq!(runtime.foreground_at(old,client,&paths),None,"没有原账号登记时不得认领前台窗口");
+            assert_eq!(runtime.foreground_at(old,client,&paths),None,"沒有原帳號登記時不得認領前景視窗");
             assert_eq!(runtime.register_taskbar(original.unread,Some(original)),Some(original.unread));
             assert_eq!(runtime.foreground_at(old,client,&paths),Some(pid));
             let rebuilt=create();
-            assert_eq!(runtime.foreground_at(rebuilt,client,&paths),None,"原窗口仍在时不得把另一个主窗当成重建");
+            assert_eq!(runtime.foreground_at(rebuilt,client,&paths),None,"原視窗仍在時不得把另一個主窗當成重建");
             DestroyWindow(old).unwrap();
             let extra=create();
-            assert_eq!(runtime.foreground_at(rebuilt,client,&paths),None,"同进程多个合格候选时保留提醒");
+            assert_eq!(runtime.foreground_at(rebuilt,client,&paths),None,"同程序多個合格候選時保留提醒");
             DestroyWindow(extra).unwrap();
             let popup=CreateWindowExW(WS_EX_TOOLWINDOW,class,title,WS_VISIBLE|WS_POPUP,-10000,-10000,800,600,None,None,instance,None).unwrap();
-            assert_eq!(runtime.foreground_at(popup,client,&paths),None,"同进程的辅助窗不能触发清理");
+            assert_eq!(runtime.foreground_at(popup,client,&paths),None,"同程序的輔助窗不能觸發清理");
             DestroyWindow(popup).unwrap();
             let _=ShowWindow(rebuilt,SW_SHOWMINNOACTIVE);
-            assert_eq!(runtime.foreground_at(rebuilt,client,&paths),None,"新窗口仍最小化时保留提醒");
+            assert_eq!(runtime.foreground_at(rebuilt,client,&paths),None,"新視窗仍最小化時保留提醒");
             let _=ShowWindow(rebuilt,SW_SHOWNOACTIVATE);
-            assert_eq!(runtime.foreground_at(rebuilt,client,&paths),Some(pid),"原账号唯一的新主窗可确认查看");
-            assert_eq!(runtime.request(original.unread,&Settings::default()).target,Some(original),"确认查看不应改写已登记的原提醒");
+            assert_eq!(runtime.foreground_at(rebuilt,client,&paths),Some(pid),"原帳號唯一的新主窗可確認檢視");
+            assert_eq!(runtime.request(original.unread,&Settings::default()).target,Some(original),"確認檢視不應改寫已登記的原提醒");
             let other=Target{unread:Unread{pid:pid+1,..original.unread},..original};
             runtime.targets.remove(&original.unread);
             runtime.targets.insert(other.unread,other);
-            assert_eq!(runtime.foreground_at(rebuilt,client,&paths),None,"前台的新窗口不能清另一个账号");
+            assert_eq!(runtime.foreground_at(rebuilt,client,&paths),None,"前景的新視窗不能清另一個帳號");
             runtime.targets.insert(original.unread,Target{started:started+1,..original});
-            assert_eq!(runtime.foreground_at(rebuilt,client,&paths),None,"相同 PID 的新进程不能清旧提醒");
+            assert_eq!(runtime.foreground_at(rebuilt,client,&paths),None,"相同 PID 的新程序不能清舊提醒");
             DestroyWindow(rebuilt).unwrap();
         }
     }}

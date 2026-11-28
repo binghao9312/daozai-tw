@@ -18,8 +18,6 @@ const STATS_LIMIT: u64 = 256 * 1024;
 const QUEUE_LIMIT: usize = 1024;
 const BATCH_LIMIT: usize = 32;
 const RETRY_INTERVAL: Duration = Duration::from_secs(30);
-#[cfg(not(test))]
-const METRICS_URL: &str = "https://daozai-market-metrics.xiaotang-daozai.workers.dev";
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 pub(super) struct Counts {
@@ -99,11 +97,8 @@ impl MarketMetrics {
                 return Self::with_endpoint(dir, Some(endpoint), channel, "preview-test");
             }
         }
-        #[cfg(not(test))]
-        let endpoint = Some(Url::parse(METRICS_URL).expect("集市统计地址有效"));
-        #[cfg(test)]
-        let endpoint = None;
-        Self::with_endpoint(dir, endpoint, channel, channel)
+        // 臺灣在地化版不把下載與收藏事件送往上游作者的統計伺服器：集市統計停用，只在本機記錄收藏。
+        Self::with_endpoint(dir, None, channel, channel)
     }
 
     fn with_endpoint(
@@ -433,7 +428,7 @@ pub(super) mod tests {
         let mut metrics =
             MarketMetrics::with_endpoint(&dir.0, Some(endpoint.clone()), "preview", "preview");
         let local = BTreeMap::from([
-            (ID.into(), "发薪倒计时".into()),
+            (ID.into(), "發薪倒計時".into()),
             ("dev.local".into(), "本地插件".into()),
         ]);
         metrics.sync_favorites(&local, [ID].into_iter());

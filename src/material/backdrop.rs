@@ -91,17 +91,17 @@ impl Geometry {
 
         let mut client = RECT::default();
         unsafe { GetClientRect(hwnd, &mut client) }
-            .map_err(|err| format!("读取岛体客户区：{err}"))?;
+            .map_err(|err| format!("讀取島體客戶區：{err}"))?;
         let mut at = POINT::default();
         if !unsafe { ClientToScreen(hwnd, &mut at) }.as_bool() {
-            return Err(format!("读取岛体屏幕原点：{}", Error::from_win32()));
+            return Err(format!("讀取島體螢幕原點：{}", Error::from_win32()));
         }
         let origin = (at.x, at.y);
         let Some(body_geometry) = Self::from_rects(body, body, origin, ppp) else {
             return Ok(None);
         };
         let Some(monitor) = Monitor::for_rect(body_geometry.screen) else {
-            return Err("无法定位岛体所在显示器".into());
+            return Err("無法定位島體所在顯示器".into());
         };
         let bounds = monitor.bounds;
         let clip = Rect::from_min_max(
@@ -199,7 +199,7 @@ impl Backdrop {
     pub(super) fn capture(&mut self, geometry: Geometry) -> Result<Option<&CleanPlate>, &str> {
         if self.failed.is_none() {
             if let Err(error) = self.capture_frame(geometry) {
-                log(&format!("抓屏失败，退回基础皮肤：{error}"));
+                log(&format!("抓屏失敗，退回基礎皮膚：{error}"));
                 self.fail(error);
             }
         }
@@ -239,7 +239,7 @@ impl Backdrop {
                 self.source = None;
                 self.plate = None;
                 self.settle_until = Some(now + Duration::from_millis(1000));
-                log("显示器拓扑变化，等待桌面稳定后重建抓屏会话");
+                log("顯示器拓撲變化，等待桌面穩定後重建抓屏會話");
             }
             self.topology = Some(topology);
         }
@@ -249,7 +249,7 @@ impl Backdrop {
             return Ok(());
         }
         let Some(monitor) = Monitor::for_rect(rect) else {
-            return Err("无法定位岛体所在显示器".into());
+            return Err("無法定位島體所在顯示器".into());
         };
         let Some(source_box) = rect.source_box(monitor.bounds) else {
             // 窗口在切屏时有可能还没移到新屏，先用基础皮肤等待下一帧。
@@ -267,13 +267,13 @@ impl Backdrop {
             self.plate = None;
         }
         if self.source.is_none() {
-            self.source = Some(Wgc::new(monitor).map_err(|err| format!("启动 WGC：{err}"))?);
+            self.source = Some(Wgc::new(monitor).map_err(|err| format!("啟動 WGC：{err}"))?);
             self.waiting_since = None;
         }
         let source = self.source.as_mut().unwrap();
         let raw = source
             .read(rect, &source_box, self.plate.is_none())
-            .map_err(|err| format!("读取 WGC 帧：{err}"))?;
+            .map_err(|err| format!("讀取 WGC 幀：{err}"))?;
         if let Some(raw) = raw {
             let island = geometry.island_bounds();
             let (inner, outer) = split_luma(&raw, rect, island);
@@ -307,7 +307,7 @@ impl Backdrop {
             .waiting_since
             .is_some_and(|since| now - since >= Duration::from_secs(2))
         {
-            return Err("WGC 未能提供可用的桌面帧".into());
+            return Err("WGC 未能提供可用的桌面幀".into());
         }
         Ok(())
     }
@@ -450,10 +450,10 @@ impl Wgc {
             };
             let _ = source.session.SetIsCursorCaptureEnabled(false);
             if let Err(err) = source.session.SetIsBorderRequired(false) {
-                log(&format!("保留系统捕获边框：{err}"));
+                log(&format!("保留系統捕獲邊框：{err}"));
             }
             source.session.StartCapture()?;
-            log(&format!("抓屏会话已启动：{:?}", monitor.bounds));
+            log(&format!("抓屏會話已啟動：{:?}", monitor.bounds));
             Ok(source)
         }
     }
@@ -752,12 +752,12 @@ mod tests {
             plate: Some(plate(geometry)),
             ..Default::default()
         };
-        backdrop.fail("测试抓屏失败".into());
+        backdrop.fail("測試抓屏失敗".into());
         assert!(backdrop.plate.is_none());
         assert!(backdrop.source.is_none());
         assert!(matches!(
             backdrop.capture(geometry),
-            Err("测试抓屏失败")
+            Err("測試抓屏失敗")
         ));
     }
 

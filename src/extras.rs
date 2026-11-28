@@ -942,7 +942,7 @@ mod tests {
             println!("ICON-OFFSET {uri} {dx:.2} {dy:.2}");
             if dx.abs()>0.25||dy.abs()>0.25 {off.push(format!("{kind:?} 偏移 ({dx:.2},{dy:.2})"));}
         }
-        assert!(off.is_empty(),"图标没有居中：{off:?}");
+        assert!(off.is_empty(),"圖示沒有居中：{off:?}");
     }
 
     #[test]
@@ -1935,7 +1935,7 @@ impl App {
                         ui.add_enabled_ui(on,|ui|{
                             settings_label(ui,"島上常駐");
                             settings_card(ui,|ui|{
-                                resident_setting_row(ui,"無線裝置電量","收起時顯示，最多兩台",on,&mut self.settings.show_bluetooth);
+                                resident_setting_row(ui,"無線裝置電量","收起時顯示，最多兩臺",on,&mut self.settings.show_bluetooth);
                                 if self.settings.show_bluetooth {
                                     settings_separator(ui);
                                     self.wireless_resident_settings(ui);
@@ -1984,7 +1984,7 @@ impl App {
                             resident_setting_row(ui,"天氣","天氣圖示和溫度，點選開啟天氣頁",
                                 self.module_on(crate::app::WEATHER_PAGE),&mut self.settings.show_weather);
                             ui.separator();
-                            resident_setting_row(ui,"無線裝置電量","收起時顯示，最多兩台",
+                            resident_setting_row(ui,"無線裝置電量","收起時顯示，最多兩臺",
                                 self.module_on(crate::app::BLUETOOTH_PAGE),&mut self.settings.show_bluetooth);
                             ui.separator();
                             ui.add_enabled_ui(self.module_on(crate::app::PERFORMANCE_PAGE),|ui|setting_row(ui,"系統效能","點選常駐指標開啟效能頁",&mut self.settings.show_performance));
@@ -2043,7 +2043,7 @@ impl App {
                                             setting_row_text(ui,PAGE_NAMES[page],descriptions[page],text_w);
                                             ui.add_enabled_ui(can_disable,|ui|switch(ui,&mut visible));
                                             let change_hidden=page_visibility_action(ui,visible,hidden,can_disable);
-                                            if ui.add_sized([jump_w,26.0],egui::Button::new(egui::RichText::new("设置 ›").size(12.0)).frame(false)).on_hover_text(format!("打开「{}」设置",PAGE_NAMES[page])).clicked(){jump=Some(crate::app::PAGE_SETTINGS_TABS[page]);}
+                                            if ui.add_sized([jump_w,26.0],egui::Button::new(egui::RichText::new("設定 ›").size(12.0)).frame(false)).on_hover_text(format!("開啟「{}」設定",PAGE_NAMES[page])).clicked(){jump=Some(crate::app::PAGE_SETTINGS_TABS[page]);}
                                             if change_hidden {
                                                 self.set_page_settings_hidden(page,!hidden);
                                             } else if visible!=self.settings.visible_pages[page] {
@@ -2242,16 +2242,16 @@ impl App {
                                     if ui.add_enabled(self.settings.island_size!=100,egui::Button::new("恢復預設")).clicked(){self.settings.island_size=100;}
                                 }).response
                             });
-                            settings_hint(ui,"只影響島體，放大後文字和圖示依舊清晰。");
+                            settings_hint(ui,"隻影響島體，放大後文字和圖示依舊清晰。");
                         });
                         settings_label(ui,"島體顯示");
                         settings_card(ui,|ui|{
                             let mut minimal=self.settings.minimal;
-                            setting_row(ui,"极简刘海","收起时显示一条细线",&mut minimal);
+                            setting_row(ui,"極簡劉海","收起時顯示一條細線",&mut minimal);
                             if minimal!=self.settings.minimal {self.set_minimal(minimal);}
                             ui.separator();
                             let mut pet=self.settings.pet;
-                            setting_row(ui,"岛仔吉祥物","收起时常驻，播放音乐时一起唱歌",&mut pet);
+                            setting_row(ui,"島仔吉祥物","收起時常駐，播放音樂時一起唱歌",&mut pet);
                             if pet!=self.settings.pet {self.set_pet(pet);}
                             #[cfg(feature="sdk-js")]
                             self.plugins.appearance_picker(ui,crate::sdk_spike::local::appearance_assets::Kind::Pet,None);
@@ -2786,7 +2786,7 @@ impl App {
                                     ui.painter().text(rect.center(),egui::Align2::CENTER_CENTER,cfg.provider.label().chars().next().unwrap_or('日'),egui::FontId::proportional(13.0),Color32::WHITE);
                                     ui.vertical(|ui|{
                                         ui.spacing_mut().item_spacing.y=2.0;
-                                        ui.label(egui::RichText::new(format!("{} · 最后同步 {}",cfg.provider.label(),if self.calendar.last_sync.is_empty(){"—".to_string()}else{self.calendar.last_sync.clone()})).size(13.0).color(settings_color(ctx,Color32::WHITE,Color32::from_rgb(30,34,41))));
+                                        ui.label(egui::RichText::new(format!("{} · 最後同步 {}",cfg.provider.label(),if self.calendar.last_sync.is_empty(){"—".to_string()}else{self.calendar.last_sync.clone()})).size(13.0).color(settings_color(ctx,Color32::WHITE,Color32::from_rgb(30,34,41))));
                                         let status = if self.calendar.connected {
                                             if n == 0 && !self.calendar.warning.is_empty() { "● 已連線 · 日程同步不完整".into() }
                                             else { format!("● 已連線 · 未來 24 小時 {n} 個日程") }

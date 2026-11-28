@@ -1,6 +1,6 @@
 fn material(i : MaterialIn) -> vec4<f32> {
     let fill = 1.0 - smoothstep(-0.6, 0.6, body_sdf(i.px));
-    // 逐像素读取底片，避免在有效纹理边缘插值，方便核对屏幕坐标。
+    // 逐畫素讀取底片，避免在有效紋理邊緣插值，方便核對螢幕座標。
     let pixel = clamp(vec2<i32>(i.px), vec2<i32>(0), vec2<i32>(frame.tex.zw) - 1);
     let desktop = textureLoad(backdrop, pixel, 0).rgb;
     var border = 0.0;

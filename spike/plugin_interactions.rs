@@ -192,7 +192,7 @@ impl Manifest {
             .chain(status.items.iter().filter_map(|item| item.open.as_deref()));
         for link in links {
             if self.open_action_url(link).is_none() {
-                return Err(fail("动作链接须为清单 network.hosts 中的 HTTPS 地址"));
+                return Err(fail("動作連結須為清單 network.hosts 中的 HTTPS 地址"));
             }
         }
         Ok(())
@@ -202,11 +202,11 @@ impl Manifest {
         for node in nodes {
             if let Some(hit) = &node.hit {
                 if !self.has_capability("action") {
-                    return Err(fail("画布的点击区域需要声明 action"));
+                    return Err(fail("畫布的點選區域需要宣告 action"));
                 }
                 if let Hit::Open(url) = hit {
                     if self.open_action_url(url).is_none() {
-                        return Err(fail("动作链接须为清单 network.hosts 中的 HTTPS 地址"));
+                        return Err(fail("動作連結須為清單 network.hosts 中的 HTTPS 地址"));
                     }
                 }
             }
@@ -346,7 +346,7 @@ impl LocalPlugins {
                     !reported
                 });
                 if report {
-                    logs.append(id, vec!["画布绘制超过 4 毫秒，已回退到缓存帧".to_owned()]);
+                    logs.append(id, vec!["畫布繪製超過 4 毫秒，已回退到快取幀".to_owned()]);
                 }
             }
         };

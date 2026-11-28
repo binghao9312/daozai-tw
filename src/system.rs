@@ -307,7 +307,7 @@ unsafe fn log_maximized_exclusion(hwnd: HWND, window: RECT, monitor: RECT) {
     let n = GetClassNameW(hwnd, &mut cls);
     let mut c = RECT::default();
     let _ = GetClientRect(hwnd, &mut c);
-    let line = format!("{} 普通最大化不隐藏：类名={} 样式=0x{:08x} 扩展=0x{:08x} 窗口={:?} 客户区={}×{} 屏幕={:?}",
+    let line = format!("{} 普通最大化不隱藏：類名={} 樣式=0x{:08x} 擴展=0x{:08x} 視窗={:?} 客戶區={}×{} 螢幕={:?}",
         chrono::Local::now().format("%Y-%m-%d %H:%M:%S"), String::from_utf16_lossy(&cls[..n.max(0) as usize]),
         GetWindowLongPtrW(hwnd, GWL_STYLE) as u32, GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32,
         (window.left, window.top, window.right, window.bottom), c.right - c.left, c.bottom - c.top,
@@ -382,8 +382,8 @@ mod fullscreen_follow_tests {
             cover();
             let fullscreen = covering_monitor(hwnd);
             DestroyWindow(hwnd).unwrap();
-            assert!(fullscreen.is_some(), "无边框全屏仍应隐藏岛仔");
-            assert!(maximized.is_none(), "普通最大化即使盖满屏幕也应显示岛仔");
+            assert!(fullscreen.is_some(), "無邊框全螢幕仍應隱藏島仔");
+            assert!(maximized.is_none(), "普通最大化即使蓋滿螢幕也應顯示島仔");
         }
     }
 
@@ -410,8 +410,8 @@ mod fullscreen_follow_tests {
             let captioned = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32 & WS_CAPTION.0 == WS_CAPTION.0;
             let result = covering_monitor(hwnd);
             DestroyWindow(hwnd).unwrap();
-            assert!(zoomed && captioned, "复现条件：最大化且保留标题栏样式");
-            assert!(result.is_some(), "客户区盖满整屏的全屏游戏应隐藏岛仔");
+            assert!(zoomed && captioned, "復現條件：最大化且保留標題欄樣式");
+            assert!(result.is_some(), "客戶區蓋滿整屏的全螢幕遊戲應隱藏島仔");
         }
     }
 
@@ -1194,7 +1194,7 @@ mod avoidance_tests {
             let path=r"C:\Windows\explorer.exe";
             let mut settings=crate::model::Settings::default();
             settings.browser_minimal=true;
-            settings.avoid_apps.push((path.into(),"文件资源管理器".into()));
+            settings.avoid_apps.push((path.into(),"檔案總管".into()));
             let last=std::cell::Cell::new(None);
             let poll=|hwnd| avoidance_for_window(hwnd,island,GetCurrentProcessId(),&settings,&last,||Some(path.into()));
 
@@ -1208,11 +1208,11 @@ mod avoidance_tests {
             DestroyWindow(desktop).unwrap();
             UnregisterClassW(desktop_class,instance).unwrap();
 
-            assert_eq!(covering,Some(true),"文件夹窗口遮住岛仔时应避让");
-            assert_eq!(desktop_result,Some(false),"切到桌面时不应触发或沿用资源管理器避让");
-            assert_eq!(after_desktop,None,"桌面要清除上一次资源管理器窗口");
-            assert_eq!(back_to_explorer,Some(true),"切回实际遮挡的文件夹窗口时应恢复避让");
-            assert_eq!(moved,Some(false),"文件夹窗口移开后不应避让");
+            assert_eq!(covering,Some(true),"資料夾視窗遮住島仔時應避讓");
+            assert_eq!(desktop_result,Some(false),"切到桌面時不應觸發或沿用資源管理器避讓");
+            assert_eq!(after_desktop,None,"桌面要清除上一次資源管理器視窗");
+            assert_eq!(back_to_explorer,Some(true),"切回實際遮擋的資料夾視窗時應恢復避讓");
+            assert_eq!(moved,Some(false),"資料夾視窗移開後不應避讓");
         }
     }
 
@@ -1244,8 +1244,8 @@ mod avoidance_tests {
             let minimized=poll(path);
             DestroyWindow(panel).unwrap();
             DestroyWindow(host).unwrap();
-            assert_eq!(detached,Some(true),"独立浮窗获得焦点时，仍遮住岛的 Max 窗口应触发避让");
-            assert_eq!(hidden_panel,Some(true),"前台浮窗短暂不可用时，仍应检查实际遮住岛的窗口");
+            assert_eq!(detached,Some(true),"獨立浮窗獲得焦點時，仍遮住島的 Max 視窗應觸發避讓");
+            assert_eq!(hidden_panel,Some(true),"前景浮窗短暫不可用時，仍應檢查實際遮住島的視窗");
             assert_eq!([unregistered,moved,minimized],[Some(false);3]);
         }
     }
@@ -1261,7 +1261,7 @@ mod avoidance_tests {
             let path=std::env::current_exe().unwrap();
             let mut settings=crate::model::Settings::default();
             settings.browser_minimal=true;
-            settings.avoid_apps.push((path.to_string_lossy().into_owned(),"测试宿主".into()));
+            settings.avoid_apps.push((path.to_string_lossy().into_owned(),"測試宿主".into()));
             let last=std::cell::Cell::new(None);
             let mut island_rect=RECT::default();
             GetWindowRect(island,&mut island_rect).unwrap();
@@ -1272,22 +1272,22 @@ mod avoidance_tests {
             let results=[poll(host,&settings),poll(panel,&settings),poll(host,&settings)];
             let detached=create(600,300,300,200,None,WS_EX_TOOLWINDOW);
             let nested=create(700,400,100,100,Some(&panel),WS_EX_TOOLWINDOW);
-            assert_eq!(poll(detached,&settings),Some(true),"无 owner 的同进程工具窗沿用刚获得焦点的主窗口");
-            assert_eq!(poll(nested,&settings),Some(true),"嵌套插件对话框应找到宿主");
-            assert_eq!(avoidance_for_window(panel,island_rect,0,&settings,&last,||None),Some(true),"面板进程不可识别时仍可通过所有者识别宿主");
+            assert_eq!(poll(detached,&settings),Some(true),"無 owner 的同程序工具窗沿用剛獲得焦點的主視窗");
+            assert_eq!(poll(nested,&settings),Some(true),"巢狀外掛對話方塊應找到宿主");
+            assert_eq!(avoidance_for_window(panel,island_rect,0,&settings,&last,||None),Some(true),"面板程序不可識別時仍可透過所有者識別宿主");
             let independent=create(600,300,300,200,None,WS_EX_APPWINDOW);
             last.set(None);
-            assert_eq!(poll(detached,&settings),Some(false),"两个可见主窗且无法确定宿主时，不借用后台窗口");
+            assert_eq!(poll(detached,&settings),Some(false),"兩個可見主窗且無法確定宿主時，不借用背景視窗");
             let small=poll(independent,&settings);
-            assert_eq!(poll(detached,&settings),Some(false),"当前主窗不遮岛时不能借用同进程另一个大窗");
+            assert_eq!(poll(detached,&settings),Some(false),"當前主窗不遮島時不能借用同程序另一個大窗");
             SetWindowPos(independent,HWND_BOTTOM,-9700,-9995,96,80,SWP_NOACTIVATE).unwrap();
-            assert_eq!(poll(independent,&settings),Some(true),"小窗确实遮住岛时也要避让");
+            assert_eq!(poll(independent,&settings),Some(true),"小窗確實遮住島時也要避讓");
             assert_eq!(poll(host,&settings),Some(true));
 
             SetWindowPos(host,HWND_BOTTOM,-8000,-10000,1920,1080,SWP_NOACTIVATE).unwrap();
             let other_screen=[poll(host,&settings),poll(panel,&settings)];
             SetWindowPos(panel,HWND_TOP,-9700,-9995,96,80,SWP_NOACTIVATE).unwrap();
-            assert_eq!(poll(panel,&settings),Some(true),"宿主在副屏时，浮窗自身遮住岛也应避让");
+            assert_eq!(poll(panel,&settings),Some(true),"宿主在副屏時，浮窗自身遮住島也應避讓");
             SetWindowPos(panel,HWND_TOP,-9400,-9700,300,200,SWP_NOACTIVATE).unwrap();
             SetWindowPos(host,HWND_BOTTOM,-10000,-10000,1920,1080,SWP_NOACTIVATE).unwrap();
             let _=ShowWindow(host,SW_SHOWMINNOACTIVE);
@@ -1315,11 +1315,11 @@ mod avoidance_tests {
             DestroyWindow(independent).unwrap();
             DestroyWindow(host).unwrap();
             DestroyWindow(island).unwrap();
-            assert_eq!(results,[Some(true);3],"焦点从宿主切到中央插件浮窗再切回时应持续避让");
-            assert_eq!(small,Some(false),"同进程的独立小窗只检查自己的位置");
-            assert_eq!(other_screen,[Some(false);2],"主窗口移到副屏后，浮窗也应停止避让");
-            assert_eq!([hidden_panel,hidden_panel_with_unknown_process,hidden_tool],[Some(true);3],"前台浮窗不可见时仍应检查已识别的宿主");
-            assert_eq!([minimized,minimized_owner,hidden_host,hidden_independent],[Some(false);4],"宿主收起或隐藏时结束避让，独立小窗也不能借用后台窗口");
+            assert_eq!(results,[Some(true);3],"焦點從宿主切到中央外掛浮窗再切回時應持續避讓");
+            assert_eq!(small,Some(false),"同程序的獨立小窗只檢查自己的位置");
+            assert_eq!(other_screen,[Some(false);2],"主視窗移到副屏後，浮窗也應停止避讓");
+            assert_eq!([hidden_panel,hidden_panel_with_unknown_process,hidden_tool],[Some(true);3],"前景浮窗不可見時仍應檢查已識別的宿主");
+            assert_eq!([minimized,minimized_owner,hidden_host,hidden_independent],[Some(false);4],"宿主收起或隱藏時結束避讓，獨立小窗也不能借用背景視窗");
             assert_eq!((disabled,removed),(Some(false),Some(false)));
         }
     }

@@ -142,7 +142,7 @@ impl Worker {
         if !exe.is_absolute() {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "须使用已校验的电量组件绝对路径",
+                "須使用已校驗的電量元件絕對路徑",
             ));
         }
         let shared = Arc::new(Shared::default());
@@ -250,7 +250,7 @@ struct Reply {
 }
 
 fn invalid_response() -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidData, "电量组件响应无效")
+    io::Error::new(io::ErrorKind::InvalidData, "電量元件響應無效")
 }
 
 fn read_json<T: DeserializeOwned>(reader: &mut impl BufRead) -> io::Result<T> {
@@ -652,7 +652,7 @@ mod tests {
     }
 
     fn reading(instance: Option<&str>, fresh: bool, age_ms: Option<u64>) -> Value {
-        json!({ "key":"mouse", "name":"无线鼠标", "kind":"mouse", "level":0,
+        json!({ "key":"mouse", "name":"無線滑鼠", "kind":"mouse", "level":0,
             "charging":null, "online":true, "vid":0x3367, "pid":0x1961,
             "usb_instance":instance, "fresh":fresh, "age_ms":age_ms })
     }

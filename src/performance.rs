@@ -394,7 +394,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "单独运行以测量实际系统采样的 CPU 时间"]
+    #[ignore = "單獨執行以測量實際系統取樣的 CPU 時間"]
     fn continuous_sampling_cost() {
         let ctx = egui::Context::default();
         let mut monitor = Monitor::default();

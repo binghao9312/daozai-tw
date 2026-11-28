@@ -61,8 +61,8 @@ fn reopening_reminder_modules_checks_due_items_again() {
     for page in [FOCUS_PAGE,WATER_PAGE,TODO_PAGE,CALENDAR_PAGE] {h.app.set_page_visible(page,false);}
     h.app.settings.water_start=0;h.app.settings.water_end=0;h.app.settings.lunch_rest=false;
     h.app.water.remind=true;h.app.last_reminder=h.t-3600.0;
-    h.app.todos.items.push(crate::model::TodoItem{text:"交周报".into(),due:Some("2026-10-28 09:40".into()),..Default::default()});
-    h.app.calendar.local.push(crate::local_calendar::Entry{event:meeting("周会"),reminder:Some(15)});
+    h.app.todos.items.push(crate::model::TodoItem{text:"交週報".into(),due:Some("2026-10-28 09:40".into()),..Default::default()});
+    h.app.calendar.local.push(crate::local_calendar::Entry{event:meeting("週會"),reminder:Some(15)});
     h.frame(vec![]);
     assert!(h.app.history.is_empty());
     assert!(!h.app.todos.items[0].reminded && h.app.mail.fired.is_empty());
@@ -71,7 +71,7 @@ fn reopening_reminder_modules_checks_due_items_again() {
     for title in ["喝水時間到了","待辦到時間了","會議提醒"] {
         assert!(h.app.history.iter().any(|alert|alert.title==title),"重新開啟後應檢查 {title}");
     }
-    assert!(!h.app.pomo.running,"重新开启专注不自动启动计时");
+    assert!(!h.app.pomo.running,"重新開啟專注不自動啟動計時");
 }
 
 #[test]

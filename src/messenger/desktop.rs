@@ -138,13 +138,13 @@ pub(crate) fn describe_process_windows(client:Messenger,pid:u32)->String{unsafe{
     let total=search.windows.len();
     let mut lines=search.windows.iter().take(12).map(|&window|{
         let mut rect=RECT::default();let _=GetWindowRect(window,&mut rect);
-        format!("{:#x} {} 样式 {:#010x}/{:#x} {}×{}{}{}{}",window.0 as usize,class_name(window),
+        format!("{:#x} {} 樣式 {:#010x}/{:#x} {}×{}{}{}{}",window.0 as usize,class_name(window),
             GetWindowLongW(window,GWL_STYLE)as u32,GetWindowLongW(window,GWL_EXSTYLE)as u32,rect.right-rect.left,rect.bottom-rect.top,
             if IsWindowVisible(window).as_bool(){""}else{" 隐藏"},if IsIconic(window).as_bool(){" 最小化"}else{""},
             if main_window(window,client){" 主窗口"}else{""})
     }).collect::<Vec<_>>();
-    if total>12{lines.push(format!("另有 {} 个",total-12));}
-    format!("进程 {pid} 顶层窗口 {total} 个：{}",lines.join("；"))
+    if total>12{lines.push(format!("另有 {} 個",total-12));}
+    format!("程序 {pid} 頂層視窗 {total} 個：{}",lines.join("；"))
 }}
 /// 飛書主視窗的標題固定為應用名（切換訊息、雲文件等頁面不變，關到系統匣後仍保留）；
 /// 「在獨立視窗開啟」的會話、文件視窗與主視窗同程序、同類名、同樣式，只有標題是會話或文件名。
@@ -353,10 +353,10 @@ fn open(target:Target,paths:&[String],_:bool)->Result<Target,OpenError>{unsafe{
 }}
 
 fn finish_open(show_queued:Option<bool>,focus:impl FnOnce()->bool)->Result<(),OpenError>{
-    if show_queued==Some(false){wake_step("系统未接受窗口恢复请求");return Err(OpenError::Unavailable);}
+    if show_queued==Some(false){wake_step("系統未接受視窗恢復請求");return Err(OpenError::Unavailable);}
     if focus(){wake_step("系统已接受");return Ok(());}
     if show_queued==Some(true){
-        wake_step("恢复请求已提交，等待原窗口到前台");
+        wake_step("恢復請求已提交，等待原視窗到前景");
         Ok(())
     }else{
         wake_step("系统拒绝切前台");
@@ -389,10 +389,10 @@ unsafe fn relaunch_line(target:Target,paths:&[String])->Result<Target,OpenError>
     if !launched {
         let Some(path)=crate::smtc::player_process::image_path(target.unread.pid) else{wake_step("无法读取客户端程序路径");return Err(OpenError::Unavailable);};
         if !path_allowed(&normalized(&path),paths) {wake_step("客户端程序不在已知安装路径中");return Err(OpenError::Unavailable);}
-        wake_step("窗口在托盘中，由 LINE.exe 唤起");
+        wake_step("視窗在托盤中，由 LINE.exe 喚起");
         let started=std::process::Command::new(&path)
             .stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn();
-        if started.is_err(){wake_step("启动 LINE 失败");return Err(OpenError::Unavailable);}
+        if started.is_err(){wake_step("啟動 LINE 失敗");return Err(OpenError::Unavailable);}
     }
     wait_for_relaunched_target(target,paths,"LINE")
 }
@@ -420,14 +420,14 @@ unsafe fn wait_for_relaunched_target(target:Target,paths:&[String],label:&str)->
     let until=std::time::Instant::now()+std::time::Duration::from_secs(3);
     while std::time::Instant::now()<until {
         if let Some(shown)=visible_relaunched_target(target,paths){
-            if shown==target{wake_step(format!("{label} 已显示原主窗口"));}
-            else{wake_step(format!("{label} 已显示同一账号的新主窗口 · {:#x} → {:#x}",target.unread.window,shown.unread.window));}
+            if shown==target{wake_step(format!("{label} 已顯示原主視窗"));}
+            else{wake_step(format!("{label} 已顯示同一帳號的新主視窗 · {:#x} → {:#x}",target.unread.window,shown.unread.window));}
             let window=HWND(shown.unread.window as *mut _);
             return finish_open(Some(true),||SetForegroundWindow(window).as_bool()).map(|_|shown);
         }
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
-    wake_step(format!("{label} 3 秒内没有显示主窗口"));Err(OpenError::Unavailable)
+    wake_step(format!("{label} 3 秒內沒有顯示主視窗"));Err(OpenError::Unavailable)
 }
 
 /// 啟動提醒視窗所屬程序自己的程式（單例項：不會多開，飛書把已有主視窗顯示出來），再等視窗出現。
@@ -439,7 +439,7 @@ unsafe fn relaunch(target:Target,paths:&[String])->Result<Target,OpenError>{
         wake_step(reason);OpenError::Failed(reason.into())
     })?;
     wake_step("窗口在托盘中，由客户端自己显示主窗口");
-    wait_for_relaunched_target(target,paths,"客户端")
+    wait_for_relaunched_target(target,paths,"客戶端")
 }
 
 unsafe fn visible_relaunched_target(original:Target,paths:&[String])->Option<Target>{
@@ -477,13 +477,13 @@ mod tests{
                 (pid==100).then_some(original.started)
             });
             assert_eq!(snapshot,Some(vec![original]));
-            assert_eq!(queried,[100],"另一实例退出时不应查询它的进程元数据");
+            assert_eq!(queried,[100],"另一例項退出時不應查詢它的程序後設資料");
         }
     }
     #[test]
     fn feishu_in_tray_is_shown_by_feishu_itself(){
         assert_eq!(wake_route(Messenger::Feishu,false,false),WakeRoute::Relaunch,"关到托盘的飞书不能由岛仔直接显示（#181 卡死）");
-        assert_eq!(wake_route(Messenger::Feishu,false,true),WakeRoute::Relaunch,"隐藏优先于残留的最小化标志");
+        assert_eq!(wake_route(Messenger::Feishu,false,true),WakeRoute::Relaunch,"隱藏優先於殘留的最小化標誌");
         assert_eq!(wake_route(Messenger::Feishu,true,true),WakeRoute::Restore,"最小化的飞书照常还原");
         assert_eq!(wake_route(Messenger::Feishu,true,false),WakeRoute::Focus);
         for client in [Messenger::DingTalk,Messenger::WeCom] {assert_eq!(wake_route(client,false,false),WakeRoute::Show,"其他客户端未验证，保持原做法");}
@@ -508,7 +508,7 @@ mod tests{
         assert_eq!(visible_relaunched_target(original,&paths),None);
         DestroyWindow(hidden).unwrap();
         assert_eq!(visible_relaunched_target(original,&paths),None,"新主視窗尚未建立時應繼續等待");
-        let helper=create(w!("独立会话"));
+        let helper=create(w!("獨立會話"));
         let _=ShowWindow(helper,SW_SHOWNOACTIVATE);
         let unrelated=visible_relaunched_target(original,&paths);
         DestroyWindow(helper).unwrap();
@@ -525,7 +525,7 @@ mod tests{
     #[ignore="需要本机飞书已登录并关到托盘"]
     fn live_feishu_tray_window_is_shown_by_feishu(){unsafe{
         let paths=client_paths(Messenger::Feishu);
-        let accounts:Vec<_>=client_processes(Messenger::Feishu).expect("应找到飞书进程").into_iter()
+        let accounts:Vec<_>=client_processes(Messenger::Feishu).expect("應找到飛書程序").into_iter()
             .filter_map(|pid|candidates(Messenger::Feishu,pid)).flatten().collect();
         let [target]=accounts.as_slice() else{panic!("应只有一个飞书主窗口：{}",accounts.len())};
         let window=HWND(target.unread.window as *mut _);
@@ -539,7 +539,7 @@ mod tests{
         while GetForegroundWindow()!=window && std::time::Instant::now()<until{
             std::thread::sleep(std::time::Duration::from_millis(50));
         }
-        assert_eq!(GetForegroundWindow(),window,"应将原飞书主窗口切到前台");
+        assert_eq!(GetForegroundWindow(),window,"應將原飛書主視窗切到前景");
         assert!(IsWindowVisible(window).as_bool() && !IsIconic(window).as_bool());
         assert!(steps.iter().any(|s|s.contains("由客户端自己显示")));
     }}
@@ -608,7 +608,7 @@ mod tests{
             DestroyWindow(first).unwrap();
             assert!(!ready_with_paths(original,&paths),"不能换成仍存活的其他窗口");
             if client==Messenger::Feishu || client==Messenger::DingTalk && class_name(second)!=DINGTALK_FRAME {
-                assert_eq!(rebuild_target(original,&paths),None,"没有主窗口特征的独立窗口不能作为重建窗口");
+                assert_eq!(rebuild_target(original,&paths),None,"沒有主視窗特徵的獨立視窗不能作為重建視窗");
             }
             assert_eq!(open(original,&paths,true),Err(OpenError::Unavailable));
             assert!(!IsWindowVisible(second).as_bool(),"不能打开其他窗口");
@@ -682,17 +682,17 @@ mod tests{
         let create=|title,width,height|CreateWindowExW(WINDOW_EX_STYLE(0),w!("Chrome_WidgetWin_1"),title,WS_OVERLAPPEDWINDOW,-10000,-10000,width,height,None,None,instance,None).unwrap();
         let main=create(w!("飞书"),998,726);
         let small=create(w!("Feishu"),220,220);
-        let chat=create(w!("独立会话"),400,500);
+        let chat=create(w!("獨立會話"),400,500);
         for window in [main,small]{
             let _=ShowWindow(window,SW_SHOWMINNOACTIVE);
-            assert!(IsIconic(window).as_bool(),"测试窗口必须进入最小化状态");
+            assert!(IsIconic(window).as_bool(),"測試視窗必須進入最小化狀態");
         }
         let original=Target{unread:Unread{source:Messenger::Feishu,pid,window:main.0 as isize},started};
-        assert!(!main_window(small,Messenger::Feishu),"真正的小窗最小化后仍应被排除");
-        assert!(ready_with_paths(original,&paths),"正常的主窗口最小化后仍可识别");
+        assert!(!main_window(small,Messenger::Feishu),"真正的小窗最小化後仍應被排除");
+        assert!(ready_with_paths(original,&paths),"正常的主視窗最小化後仍可識別");
         assert_eq!(flash_target(Messenger::Feishu,main,&paths),Some(original.unread));
-        assert_eq!(flash_target(Messenger::Feishu,chat,&paths),Some(original.unread),"同名小窗不影响独立会话的归属");
-        assert_eq!(flash_target(Messenger::Feishu,small,&paths),Some(Unread::of(Messenger::Feishu)),"同名小窗闪动不应借用主窗口");
+        assert_eq!(flash_target(Messenger::Feishu,chat,&paths),Some(original.unread),"同名小窗不影響獨立會話的歸屬");
+        assert_eq!(flash_target(Messenger::Feishu,small,&paths),Some(Unread::of(Messenger::Feishu)),"同名小窗閃動不應借用主視窗");
         for window in [chat,small,main]{DestroyWindow(window).unwrap();}
     }}
     #[test]

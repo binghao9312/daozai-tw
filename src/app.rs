@@ -424,9 +424,9 @@ mod blur_piece_tests {
                         let near = [(-1.5, 0.0), (1.5, 0.0), (0.0, 1.5), (0.0, -1.5)];
                         let deep_in = inside(lx, ly) && near.iter().all(|(dx, dy)| inside((lx + dx / ppp).clamp(0.01, 499.99), ly + dy / ppp));
                         let far_out = !inside(lx, ly) && near.iter().all(|(dx, dy)| !inside(lx + dx / ppp, ly + dy / ppp));
-                        if deep_in { assert!(covered(&pieces, px, py), "{dock:?} {ppp}: 岛体内 ({px},{py}) 没有模糊"); checked += 1; }
+                        if deep_in { assert!(covered(&pieces, px, py), "{dock:?} {ppp}: 島體內 ({px},{py}) 沒有模糊"); checked += 1; }
                         let on_canvas = lx > 0.5 && lx < 499.5 && (dock!=model::Dock::Bottom || ly<340.0);
-                        if far_out && on_canvas { assert!(!covered(&pieces, px, py), "{dock:?} {ppp}: 岛体外 ({px},{py}) 不能有模糊"); }
+                        if far_out && on_canvas { assert!(!covered(&pieces, px, py), "{dock:?} {ppp}: 島體外 ({px},{py}) 不能有模糊"); }
                     }
                 }
                 assert!(checked > 1000);
@@ -3003,7 +3003,7 @@ impl App {
                 let interactive=opacity>=0.85 && banner;
                 let overlay=Card::new(ui,panel.min+Vec2::new(self.pet_space(),0.0),clip).faded(opacity);
                 let overlay=if interactive {overlay}else{overlay.ghost()};
-                if interactive && a.title=="系统音量" {top_bar_notice=Some(clip);}
+                if interactive && a.title=="系統音量" {top_bar_notice=Some(clip);}
                 self.draw_notice(&overlay,panel,&a,&mut cmds);
             }
         }else if banner {

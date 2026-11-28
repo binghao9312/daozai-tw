@@ -28,7 +28,7 @@ impl Picker {
         let ctx=ctx.clone();
         std::thread::spawn(move||{
             #[cfg(windows)] let result=crate::system::avoidance_windows();
-            #[cfg(not(windows))] let result=Err("应用选择仅支持 Windows".into());
+            #[cfg(not(windows))] let result=Err("應用選擇僅支援 Windows".into());
             let _=tx.send(result);ctx.request_repaint();
         });
     }

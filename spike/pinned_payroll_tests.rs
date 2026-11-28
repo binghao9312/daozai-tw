@@ -139,7 +139,7 @@ fn payroll_stable_rows(
             matches!(&shape.shape, egui::Shape::Rect(rect)
             if rect.fill != egui::Color32::TRANSPARENT && slot.contains_rect(rect.rect))
         }),
-        "金额文字无分格底"
+        "金額文字無分格底"
     );
     let mut rows = Vec::new();
     for (text, clip) in payroll_numbers(frame) {
@@ -172,7 +172,7 @@ fn payroll_coin(frame: &egui::FullOutput, slot: egui::Rect) -> egui::Pos2 {
             _ => None,
         })
         .collect();
-    assert_eq!(coins.len(), 1, "应保留绿色圆形币标");
+    assert_eq!(coins.len(), 1, "應保留綠色圓形幣標");
     assert!(frame
         .shapes
         .iter()
@@ -199,7 +199,7 @@ fn payroll_amount_row<'a>(
         glyphs
             .iter()
             .all(|(_, position)| (position.y - y).abs() <= 0.5),
-        "小数点与每位数字共用基线"
+        "小數點與每位數字共用基線"
     );
     rows[0]
 }
@@ -220,13 +220,13 @@ fn payroll_roll_column(
         column
             .iter()
             .any(|(ch, position)| *ch == old && position.y < stable.y - 0.5),
-        "变动列的旧数字应向上推出：{column:?}"
+        "變動列的舊數字應向上推出：{column:?}"
     );
     assert!(
         column
             .iter()
             .any(|(ch, position)| *ch == new && position.y > stable.y + 0.5),
-        "变动列的新数字应从下方进入：{column:?}"
+        "變動列的新數字應從下方進入：{column:?}"
     );
 }
 
@@ -250,7 +250,7 @@ fn live_pay_horizontal_pinned_keeps_coin_and_aligned_rolling_amount() {
         assert!(coin.x < painted.left());
         assert!(
             (coin.y - painted.center().y).abs() <= 1.0,
-            "币标和金额上下居中"
+            "幣標和金額上下居中"
         );
         capture_payroll_pinned(&ctx, name, &warm, &first);
 
@@ -269,7 +269,7 @@ fn live_pay_horizontal_pinned_keeps_coin_and_aligned_rolling_amount() {
                 rolling
                     .iter()
                     .any(|(ch, position)| *ch == expected && position.distance(fixed) <= 0.75),
-                "未变的数字与小数点保持基线和横坐标"
+                "未變的數字與小數點保持基線和橫座標"
             );
         }
 
@@ -287,7 +287,7 @@ fn live_pay_horizontal_pinned_keeps_coin_and_aligned_rolling_amount() {
             let new = after[after.len() - index].1;
             assert!(
                 (old.x - new.x).abs() <= 0.75,
-                "进位时尾数列应右对齐：{old:?} → {new:?}"
+                "進位時尾數列應右對齊：{old:?} → {new:?}"
             );
         }
 
@@ -301,7 +301,7 @@ fn live_pay_horizontal_pinned_keeps_coin_and_aligned_rolling_amount() {
             );
         }
         let (reopened, _, animating) = payroll_frame(&ctx, &display, slot, false, 5.0);
-        assert!(!animating, "重新显示时从当前金额起步");
+        assert!(!animating, "重新顯示時從當前金額起步");
         payroll_amount_row(&reopened, slot, "104.03", 12.0);
     }
 }
@@ -365,7 +365,7 @@ fn live_pay_side_pinned_keeps_every_digit_when_large_amounts_need_multiple_lines
                 painted
                     .windows(2)
                     .all(|pair| pair[0].bottom() <= pair[1].top()),
-                "数字各行互不重叠：{painted:?}"
+                "數字各行互不重疊：{painted:?}"
             );
             if amount >= 10000.0 {
                 let name = format!("live-pay-pinned-{side}-{}.png", amount as u32);

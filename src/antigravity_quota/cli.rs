@@ -42,7 +42,7 @@ const MAX_REPORT: u64 = 1024 * 1024;
 const MAX_DIAGNOSTICS: u64 = 64 * 1024;
 const UPDATE_KEY: &str = "AGY_CLI_DISABLE_AUTO_UPDATE";
 const START_ERROR: &str = "無法在背景啟動 Antigravity CLI，請檢查安裝或系統原則";
-const TIMEOUT: &str = "Antigravity 用量查詢逾時";
+pub(super) const TIMEOUT: &str = "Antigravity 用量查詢逾時";
 const SETTINGS_ERROR: &str = "無法核對 Antigravity CLI 的斜線指令設定，請檢查 CLI 設定";
 
 pub(super) fn discover() -> Option<PathBuf> {
@@ -452,7 +452,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "供额度子进程测试启动"]
+    #[ignore = "供額度子程序測試啟動"]
     fn quota_no_console_fixture() {
         use windows::{
             core::w,
@@ -478,7 +478,7 @@ mod tests {
                 None,
             )
         };
-        assert!(console_input.is_err(), "后台额度查询不应获得控制台输入");
+        assert!(console_input.is_err(), "背景額度查詢不應獲得控制檯輸入");
     }
 
     #[test]
@@ -537,12 +537,12 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "需要通过 DAOZAI_TEST_OFFICIAL_AGY 指定官方签名的 CLI，仅执行版本查询"]
+    #[ignore = "需要透過 DAOZAI_TEST_OFFICIAL_AGY 指定官方簽名的 CLI，僅執行版本查詢"]
     fn official_google_cli_passes_the_native_version_probe() {
         let exe = PathBuf::from(env::var_os("DAOZAI_TEST_OFFICIAL_AGY").unwrap())
             .canonicalize()
             .unwrap();
-        let _verified = super::super::lock_official_cli(&exe).expect("官方 CLI 应通过签名校验");
+        let _verified = super::super::lock_official_cli(&exe).expect("官方 CLI 應透過簽名校驗");
         let output = run(
             &exe,
             "--disable-slash-commands=false --version",
@@ -550,7 +550,7 @@ mod tests {
             Duration::from_secs(10),
         )
         .ok()
-        .expect("官方 CLI 应返回版本报告");
+        .expect("官方 CLI 應返回版本報告");
         assert_eq!(output.code, 0);
         assert!(supports_read_only_report(&output.stdout));
     }

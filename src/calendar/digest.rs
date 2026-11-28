@@ -280,9 +280,9 @@ mod tests {
             .unwrap()
             .unwrap();
         let header = utf8
-            .authorization("用户+1", "secret", "PROPFIND", "/dav", "")
+            .authorization("使用者+1", "secret", "PROPFIND", "/dav", "")
             .unwrap();
-        assert!(header.starts_with("Digest username*=UTF-8''%E7%94%A8%E6%88%B7%2B1,"));
+        assert!(header.starts_with("Digest username*=UTF-8''%E4%BD%BF%E7%94%A8%E8%80%85%2B1,"));
         assert_eq!(
             utf8.authorization("user\r\nInjected: field", "secret", "PROPFIND", "/dav", ""),
             Err(ChallengeError::Malformed)
@@ -292,7 +292,7 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(
-            legacy.authorization("用户", "secret", "PROPFIND", "/dav", ""),
+            legacy.authorization("使用者", "secret", "PROPFIND", "/dav", ""),
             Err(ChallengeError::Unsupported)
         );
     }
@@ -300,7 +300,7 @@ mod tests {
     #[test]
     fn selects_the_strongest_digest_from_combined_and_separate_headers() {
         let headers = [
-            r#"Basic realm="Digest, Basic", dIgEsT REALM = "wps, \"日历\"", Nonce="legacy", QOP="auth""#,
+            r#"Basic realm="Digest, Basic", dIgEsT REALM = "wps, \"日曆\"", Nonce="legacy", QOP="auth""#,
             r#"Bearer token, Digest realm="work", nonce="strong", algorithm=sha-256, stale=TRUE, qop="future, AUTH", Basic realm="other""#,
         ];
         let selected = challenge(&headers).unwrap().unwrap();
@@ -309,7 +309,7 @@ mod tests {
         assert_eq!(selected.0.algorithm.algo, AlgorithmType::SHA2_256);
         assert_eq!(selected.0.qop, Some(vec![Qop::AUTH]));
         let fallback = challenge(&headers[..1]).unwrap().unwrap();
-        assert_eq!(fallback.0.realm, "wps, \"日历\"");
+        assert_eq!(fallback.0.realm, "wps, \"日曆\"");
         assert_eq!(fallback.0.algorithm.algo, AlgorithmType::MD5);
         assert!(offers_basic(&headers));
         assert!(!offers_basic(&[r#"Bearer realm="example, Basic realm""#]));

@@ -17,7 +17,7 @@ enum MarketSort {
 impl MarketSort {
     fn label(self) -> &'static str {
         match self {
-            Self::Downloads => "下载量",
+            Self::Downloads => "下載量",
             Self::Latest => "最新",
         }
     }
@@ -80,14 +80,14 @@ fn market_frame(ui: &egui::Ui) -> egui::Frame {
 pub(super) fn show_badge(ui: &mut egui::Ui, official: bool, sample: bool) {
     let label = match (official, sample) {
         (true, _) => "官方",
-        (false, true) => "验收样例",
+        (false, true) => "驗收樣例",
         _ => return,
     };
     small_tag(ui, label);
 }
 
 pub(super) fn display_author(author: &str, official: bool) -> &str {
-    if official && author == "岛仔" {
+    if official && author == "島仔" {
         "小唐"
     } else {
         author
@@ -121,8 +121,8 @@ fn entry_description<'a>(entry: &'a market::Entry) -> &'a str {
         .as_ref()
         .and_then(|details| details.description.as_deref())
         .unwrap_or(match entry.owner() {
-            Some("wireless") => "扩展 2.4G USB 接收器型号。",
-            _ => "在岛上显示信息。",
+            Some("wireless") => "擴充套件 2.4G USB 接收器型號。",
+            _ => "在島上顯示資訊。",
         })
 }
 
@@ -221,7 +221,7 @@ fn refresh_button(ui: &mut egui::Ui, enabled: bool, spinning: bool, failure: Opt
     } else {
         egui::Sense::hover()
     });
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, "刷新目录"));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, "重新整理目錄"));
     let ctx = ui.ctx().clone();
     let time = ui.input(|input| input.time) as f32;
     let amber = warn_color(ui);
@@ -279,8 +279,8 @@ fn refresh_button(ui: &mut egui::Ui, enabled: bool, spinning: bool, failure: Opt
         egui::Stroke::NONE,
     ));
     match failure {
-        Some(error) if !spinning => response.on_hover_text(format!("同步失败，正在显示上次的集市目录。点一下重试\n{error}")),
-        _ => response.on_hover_text("刷新目录"),
+        Some(error) if !spinning => response.on_hover_text(format!("同步失敗，正在顯示上次的集市目錄。點一下重試\n{error}")),
+        _ => response.on_hover_text("重新整理目錄"),
     }
 }
 
@@ -342,9 +342,9 @@ impl LocalPlugins {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
             let preview_build = market::IS_PREVIEW_BUILD;
-            let online = if preview_build { "预览集市" } else { "官方" };
+            let online = if preview_build { "預覽集市" } else { "官方" };
             if has_test {
-                let options = [online.to_owned(), "本地测试".to_owned()];
+                let options = [online.to_owned(), "本地測試".to_owned()];
                 if let Some(index) = segmented(ui, "plugin-market-source", &options, usize::from(!official), &[false, false], 12.0) {
                     nav = MarketNav::Source { official: index == 0 };
                 }
@@ -366,7 +366,7 @@ impl LocalPlugins {
                 .width(72.0)
                 .selected_text(order.label())
                 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut order, MarketSort::Downloads, "按下载量");
+                    ui.selectable_value(&mut order, MarketSort::Downloads, "按下載量");
                     ui.selectable_value(&mut order, MarketSort::Latest, "按最新");
                 })
                 .response
@@ -376,7 +376,7 @@ impl LocalPlugins {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
             if !official {
-                ui.label(egui::RichText::new("本地测试集市").strong());
+                ui.label(egui::RichText::new("本地測試集市").strong());
             }
             if chip(ui, "全部", filter == "all").clicked() {
                 filter = "all".to_owned();
@@ -411,14 +411,14 @@ impl LocalPlugins {
                         settings_hint(ui, "正在同步插件集市…");
                     });
                 } else {
-                    ui.strong("暂时无法加载集市，请刷新重试");
+                    ui.strong("暫時無法載入集市，請重新整理重試");
                 }
             });
         }
         if favorites && favorites_count == 0 {
             settings_card(ui, |ui| {
-                ui.strong("还没有收藏插件");
-                settings_hint(ui, "点卡片上的心形收藏，之后在这里找到它。");
+                ui.strong("還沒有收藏外掛");
+                settings_hint(ui, "點卡片上的心形收藏，之後在這裡找到它。");
             });
         }
         if let Some(catalog) = &catalog {
@@ -440,7 +440,7 @@ impl LocalPlugins {
             });
             if entries.is_empty() && !favorites {
                 settings_card(ui, |ui| {
-                    ui.strong("目录中暂无插件");
+                    ui.strong("目錄中暫無外掛");
                 });
             }
             let columns = if ui.available_width() >= 575.0 {
@@ -482,7 +482,7 @@ impl LocalPlugins {
                                 if catalog.is_some() {
                                     "已下架"
                                 } else {
-                                    "详情暂不可用"
+                                    "詳情暫不可用"
                                 },
                             );
                             if ui.button("取消收藏").clicked() {
@@ -513,7 +513,7 @@ impl LocalPlugins {
     ) -> bool {
         let key = egui::Id::new(("market", &catalog.path, &entry.sha256));
         let width = ui.available_width();
-        plugin_cover(ui, key, width, radius, "封面暂不可用", false, || {
+        plugin_cover(ui, key, width, radius, "封面暫不可用", false, || {
             if catalog.is_official() {
                 self.official_cover(catalog, entry)
                     .map(|cover| cover.map(|png| png.bytes().to_vec()))
@@ -574,7 +574,7 @@ impl LocalPlugins {
                         pixels.as_raw(),
                     );
                     ui.ctx()
-                        .load_texture("插件作者头像", image, egui::TextureOptions::LINEAR)
+                        .load_texture("外掛作者頭像", image, egui::TextureOptions::LINEAR)
                 });
             ui.data_mut(|data| {
                 let cache = data.get_temp_mut_or_default::<AvatarTextures>(cache_id);
@@ -660,7 +660,7 @@ impl LocalPlugins {
                 if ui
                     .interact(
                         cover.response.rect,
-                        ui.id().with("详情封面"),
+                        ui.id().with("詳情封面"),
                         egui::Sense::click(),
                     )
                     .on_hover_cursor(egui::CursorIcon::PointingHand)
@@ -704,7 +704,7 @@ impl LocalPlugins {
                         let place = self
                             .entry_owner(entry)
                             .and_then(|owner| owner_label(&owner))
-                            .map_or_else(String::new, |label| format!("装到 {label}"));
+                            .map_or_else(String::new, |label| format!("裝到 {label}"));
                         ui.add(
                             egui::Label::new(egui::RichText::new(place).size(11.0).color(muted_color(ui)))
                                 .truncate(),
@@ -716,8 +716,8 @@ impl LocalPlugins {
                                 let downloads = self.market_counts(&entry.id).map(|counts| counts.downloads);
                                 download_count(ui, &compact(downloads))
                                     .on_hover_text(downloads.map_or_else(
-                                        || "暂无统计数据".to_owned(),
-                                        |count| format!("{count} 次下载"),
+                                        || "暫無統計資料".to_owned(),
+                                        |count| format!("{count} 次下載"),
                                     ));
                             }
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -780,7 +780,7 @@ impl LocalPlugins {
                 .show(ui, |ui| {
                     ui.spacing_mut().item_spacing.y = 8.0;
                     if let Some(error) = self.errors.get(id) {
-                        settings_hint(ui, &format!("刷新失败 · {error}"));
+                        settings_hint(ui, &format!("重新整理失敗 · {error}"));
                     }
                     match &found {
                         Some((catalog, entry)) => {
@@ -799,7 +799,7 @@ impl LocalPlugins {
                                 ui.strong(if self.market_catalog(true).is_some() {
                                     "此插件已下架"
                                 } else {
-                                    "暂时无法查看详情"
+                                    "暫時無法檢視詳情"
                                 });
                             }
                             if self.is_favorite(id) && ui.button("取消收藏").clicked() {
@@ -853,12 +853,12 @@ impl LocalPlugins {
                 .as_ref()
                 .and_then(|details| details.updated_on.as_ref())
             {
-                meta.push_str(&format!(" · 更新于 {date}"));
+                meta.push_str(&format!(" · 更新於 {date}"));
             }
             if catalog.is_official() {
                 let counts = self.market_counts(&entry.id);
                 meta.push_str(&format!(
-                    " · 下载 {} · 收藏 {}",
+                    " · 下載 {} · 收藏 {}",
                     compact(counts.as_ref().map(|c| c.downloads)),
                     compact(counts.as_ref().map(|c| c.favorites))
                 ));
@@ -868,15 +868,15 @@ impl LocalPlugins {
         ui.label(if is_material == Some(true)
             && entry.presentation.as_ref().and_then(|details| details.description.as_ref()).is_none()
         {
-            "为主岛应用 GPU 材质。"
+            "為主島應用 GPU 材質。"
         } else {
             entry_description(entry)
         });
         let permissions = is_material.map(|is_material| {
             if is_material {
-                "首次启用时授权读取岛体背后的屏幕画面"
+                "首次啟用時授權讀取島體背後的螢幕畫面"
             } else {
-                "无需外部权限"
+                "無需外部許可權"
             }
         });
         egui::Frame::new()
@@ -890,14 +890,14 @@ impl LocalPlugins {
                 let place = owner
                     .as_deref()
                     .and_then(owner_label)
-                    .map(|label| format!("设置 › {label}"));
+                    .map(|label| format!("設定 › {label}"));
                 let management = (owner.as_deref() == Some("wireless"))
-                    .then_some("设置 › 插件 › 已安装");
+                    .then_some("設定 › 外掛 › 已安裝");
                 for (label, value) in [
-                    ("设置在", place.as_deref()),
+                    ("設定在", place.as_deref()),
                     ("管理在", management),
-                    ("新增页面", Some("不会")),
-                    ("权限", permissions),
+                    ("新增頁面", Some("不會")),
+                    ("許可權", permissions),
                 ]
                 .into_iter()
                 .filter_map(|(label, value)| value.map(|value| (label, value)))
@@ -917,7 +917,7 @@ impl LocalPlugins {
             });
         if self.market_status(catalog, entry) == MarketStatus::Update {
             let package = self.records[&entry.id].package.as_ref().unwrap();
-            settings_hint(ui, &format!("已安装 v{}", package.manifest.version));
+            settings_hint(ui, &format!("已安裝 v{}", package.manifest.version));
         }
         ui.add_space(2.0);
         ui.horizontal(|ui| {
@@ -927,8 +927,8 @@ impl LocalPlugins {
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if entry.id == WIRELESS_PLUGIN_ID {
-                    ui.hyperlink_to("反馈设备适配", WIRELESS_FEEDBACK_URL);
-                } else if catalog.is_official() && ui.add(egui::Button::new("反馈问题").frame(false)).clicked() {
+                    ui.hyperlink_to("反饋裝置適配", WIRELESS_FEEDBACK_URL);
+                } else if catalog.is_official() && ui.add(egui::Button::new("反饋問題").frame(false)).clicked() {
                     request_plugin_feedback(ui, &entry.id, &entry.name, &entry.version);
                 }
             });
@@ -956,7 +956,7 @@ impl LocalPlugins {
         let state = self.market_status(catalog, entry);
         if self.market_job_id() == Some(entry.id.as_str()) {
             // 安装中：按钮保持原位，文字换成转圈。
-            let label = if state == MarketStatus::Update { "更新" } else { "安装" };
+            let label = if state == MarketStatus::Update { "更新" } else { "安裝" };
             let button = egui::Button::new(egui::RichText::new(label).color(Color32::TRANSPARENT))
                 .fill(plugin_accent(ui))
                 .corner_radius(6.0);
@@ -970,26 +970,26 @@ impl LocalPlugins {
             return false;
         }
         let label = match state {
-            MarketStatus::Install => "安装",
+            MarketStatus::Install => "安裝",
             MarketStatus::Update => "更新",
             MarketStatus::Installed => {
                 let green = ok_color(ui);
                 let response = ui
                     .add(
-                        egui::Button::new(egui::RichText::new("已安装").color(green))
+                        egui::Button::new(egui::RichText::new("已安裝").color(green))
                             .fill(color(ui.ctx(), Color32::from_rgb(31, 53, 39), Color32::from_rgb(227, 243, 232)))
                             .stroke(egui::Stroke::NONE)
                             .corner_radius(6.0),
                     )
-                    .on_hover_text("在已安装里管理");
+                    .on_hover_text("在已安裝裡管理");
                 return response.clicked();
             }
             MarketStatus::OtherSource => {
-                settings_hint(ui, "已从其他来源安装");
+                settings_hint(ui, "已從其他來源安裝");
                 return false;
             }
             MarketStatus::Unavailable => {
-                settings_hint(ui, "已安装更高版本");
+                settings_hint(ui, "已安裝更高版本");
                 return false;
             }
             MarketStatus::Revoked => {
@@ -1000,7 +1000,7 @@ impl LocalPlugins {
         let mut response = ui.add_enabled(!self.market_busy() && has_cover, market_button(ui, label));
         if state == MarketStatus::Update {
             let installed = &self.records[&entry.id].package.as_ref().unwrap().manifest.version;
-            response = response.on_hover_text(format!("已安装 v{installed}，更新到 v{}", entry.version));
+            response = response.on_hover_text(format!("已安裝 v{installed}，更新到 v{}", entry.version));
         }
         if response.clicked() {
             self.notice = self

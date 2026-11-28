@@ -1648,7 +1648,7 @@ mod tests {
         for (free, cache) in [(Some(gb), Some(9 * gb)), (Some(20 * gb), None), (None, Some(9 * gb)), (None, Some(gb)), (Some(0), None)] {
             let r = Reading { memory: Some((12 * gb, 16 * gb)), memory_free: free, memory_cache: cache, memory_kernel: Some(gb), ..Default::default() };
             let (parts, free) = memory_parts(&r);
-            assert_eq!(parts[2].1 + free, 4 * gb, "缓存 {} + 空闲 {free} 应等于可用", parts[2].1);
+            assert_eq!(parts[2].1 + free, 4 * gb, "快取 {} + 空閒 {free} 應等於可用", parts[2].1);
             assert_eq!(parts[0].1 + parts[1].1, 12 * gb);
         }
     }

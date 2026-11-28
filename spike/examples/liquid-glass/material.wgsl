@@ -1,4 +1,4 @@
-// 液态玻璃，移植自轻九九九（@cayww）的 PR #235。
+// 液態玻璃，移植自輕九九九（@cayww）的 PR #235。
 const LUMA : vec3<f32> = vec3<f32>(0.299, 0.587, 0.114);
 const NEUTRAL_TINT : vec3<f32> = vec3<f32>(0.62, 0.66, 0.74);
 const ROLE_ISLAND_LYRICS : u32 = 7u;
@@ -10,7 +10,7 @@ fn hash21(p : vec2<f32>) -> f32 {
     return fract((q.x + q.y) * q.x);
 }
 
-// 通过十字五点采样模糊底片，红蓝通道沿法线反向采样。
+// 透過十字五點取樣模糊底片，紅藍通道沿法線反向取樣。
 fn tap5(p : vec2<f32>, dispersion : vec2<f32>, blur : f32) -> vec3<f32> {
     var offsets = array<vec2<f32>, 5>(
         vec2<f32>(0.0), vec2<f32>(blur, 0.0), vec2<f32>(-blur, 0.0),
@@ -60,7 +60,7 @@ struct ControlHit {
 fn pick_control(p : vec2<f32>) -> ControlHit {
     let count = min(frame.count.x, 16u);
     var hit = ControlHit(count, vec2<f32>(0.0), vec2<f32>(1.0), 0.0, 0.0);
-    // 宿主按面积从大到小提供控件，较小的玻璃片覆盖较大的底板。
+    // 宿主按面積從大到小提供控制元件，較小的玻璃片覆蓋較大的底板。
     for (var index = 0u; index < count; index = index + 1u) {
         let ctrl = frame.ctl_shape[index];
         if (ctrl.y < 0.5) { continue; }
@@ -130,7 +130,7 @@ fn material(i : MaterialIn) -> vec4<f32> {
     if (distance > 2.75 || body_sdf_exact(p) > 2.0) { return vec4<f32>(0.0); }
     let edge_bg = sample_backdrop(p);
 
-    // 位置和法线使用物理像素，清单的长度参数使用逻辑点。
+    // 位置和法線使用物理畫素，清單的長度引數使用邏輯點。
     let ppp = frame.env.z;
     let optics = Optics(param(0u) * ppp, param(1u) * ppp, param(2u) * ppp, param(4u) * ppp, param(5u));
     let mat = clamp(frame.motion.y, 0.0, 1.0);
@@ -147,7 +147,7 @@ fn material(i : MaterialIn) -> vec4<f32> {
         smoothstep(3.0, 48.0, pointer_distance)
     ) + vec2<f32>(1e-6));
 
-    // 展开和收起都按宿主平滑后的速度增强折射。
+    // 展開和收起都按宿主平滑後的速度增強折射。
     let morph = max(param(6u), 0.0) * clamp(frame.motion.z, 0.0, 1.0);
     let band = max(param(3u) * ppp, 1.0) * (1.0 + morph * 0.08);
     let t = clamp(-distance / band, 0.0, 1.0);
@@ -167,7 +167,7 @@ fn material(i : MaterialIn) -> vec4<f32> {
     col = mix(col, vec3<f32>(0.30), scrim);
     col = mix(vec3<f32>(dot(col, LUMA)), col, 1.06);
 
-    // 倒角暗带与青绿色导光，迎光侧和背光侧各有一层高光。
+    // 倒角暗帶與青綠色導光，迎光側和背光側各有一層高光。
     let tq = (distance + 2.2) / 0.9;
     let bevel = exp(-tq * tq);
     col *= 1.0 - bevel * 0.08;

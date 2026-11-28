@@ -269,7 +269,7 @@ impl<'de> Deserialize<'de> for CanvasImage {
         use serde::de::Error;
         let encoded = String::deserialize(deserializer)?;
         if encoded.len() as u64 > IMAGE_LIMIT.div_ceil(3) * 4 {
-            return Err(Error::custom("插件画布图片超过 512 KiB"));
+            return Err(Error::custom("外掛畫布圖片超過 512 KiB"));
         }
         let bytes = STANDARD.decode(encoded).map_err(Error::custom)?;
         Ok(Self {
@@ -299,7 +299,7 @@ pub(super) fn names(base: &Path) -> Result<Vec<String>> {
                     .to_string_lossy()
                     .replace('\\', "/");
                 if !valid_image_path(&name) {
-                    return Err(fail(&format!("插件画布图片路径无效：{name}")));
+                    return Err(fail(&format!("外掛畫布圖片路徑無效：{name}")));
                 }
                 names.push(name);
             }
@@ -311,7 +311,7 @@ pub(super) fn names(base: &Path) -> Result<Vec<String>> {
 pub(super) fn read(base: &Path) -> Result<CanvasImages> {
     decode_all(names(base)?, |name, remaining| {
         let mut bytes = Vec::new();
-        open_plain_file(&base.join(name), "插件画布图片必须是包内普通文件")?
+        open_plain_file(&base.join(name), "外掛畫布圖片必須是包內普通檔案")?
             .take(remaining + 1)
             .read_to_end(&mut bytes)?;
         Ok(bytes)
@@ -328,7 +328,7 @@ pub(super) fn decode_all(
     names.sort_by_key(|name| name == COVER_FILE);
     for name in names {
         if !valid_image_path(&name) {
-            return Err(fail(&format!("插件画布图片路径无效：{name}")));
+            return Err(fail(&format!("外掛畫布圖片路徑無效：{name}")));
         }
         let limit = if name == COVER_FILE {
             COVER_LIMIT
@@ -337,7 +337,7 @@ pub(super) fn decode_all(
         };
         let bytes = load(&name, limit)?;
         if bytes.len() as u64 > limit {
-            return Err(fail("插件画布图片合计超过 512 KiB"));
+            return Err(fail("外掛畫布圖片合計超過 512 KiB"));
         }
         if name == COVER_FILE && bytes.len() as u64 > remaining {
             continue;
@@ -402,7 +402,7 @@ mod tests {
         });
         assert!(
             out.textures_delta.free.contains(&second),
-            "换轮播图时释放最久没用的纹理"
+            "換輪播圖時釋放最久沒用的紋理"
         );
         assert!(!out.textures_delta.free.contains(&first));
     }
@@ -424,7 +424,7 @@ mod tests {
             if drawn.is_empty() {
                 drawn = frame;
             } else {
-                assert_eq!(frame, drawn, "超过历史预算的可见图片仍应复用");
+                assert_eq!(frame, drawn, "超過歷史預算的可見圖片仍應複用");
             }
         }
         let hidden = ctx.run(egui::RawInput::default(), |_| {});
@@ -470,7 +470,7 @@ mod tests {
             .1
             .image;
         let egui::ImageData::Color(img) = img else {
-            panic!("应上传新资源")
+            panic!("應上傳新資源")
         };
         assert_eq!(img.pixels[0], egui::Color32::BLUE);
         drop(original);
@@ -544,7 +544,7 @@ mod tests {
             .is_err()
         );
         assert!(decode_all(vec!["../other.svg".into()], |_, _| panic!(
-            "越界路径不得交给读取器"
+            "越界路徑不得交給讀取器"
         ))
         .is_err());
     }

@@ -84,7 +84,7 @@ mod archive {
             Some(PathBuf::from(
                 args.next()
                     .filter(|arg| !arg.is_empty())
-                    .ok_or("请指定诊断包保存目录")?,
+                    .ok_or("請指定診斷包儲存目錄")?,
             ))
         } else {
             None
@@ -98,7 +98,7 @@ mod archive {
             .filter_map(|key| std::env::var(key).ok().map(|value| (key, value)))
             .collect();
         let archive = save(data_dir, &target, environment::collect(), &private_paths)
-            .map_err(|error| format!("无法保存诊断包：{error}"))?;
+            .map_err(|error| format!("無法儲存診斷包：{error}"))?;
         if output.is_none() {
             reveal(&archive);
         }
@@ -125,7 +125,7 @@ mod archive {
         let mut bytes = Vec::new();
         file.take(MAX_LOG_SIZE + 1).read_to_end(&mut bytes)?;
         if bytes.len() as u64 > MAX_LOG_SIZE {
-            return Err(io::Error::other("日志超过收集大小上限"));
+            return Err(io::Error::other("日誌超過收集大小上限"));
         }
         let text = String::from_utf8(bytes).map_err(io::Error::other)?;
         Ok(text
@@ -146,7 +146,7 @@ mod archive {
                 let regex = RegexBuilder::new(&regex::escape(&spelling))
                     .case_insensitive(true)
                     .build()
-                    .expect("字面路径应能编译为正则表达式");
+                    .expect("字面路徑應能編譯為正規表示式");
                 masks.push((regex, format!("%{key}%")));
             }
         }
@@ -255,7 +255,7 @@ mod archive {
                 Err(error) if error.kind() == io::ErrorKind::NotFound => {
                     missing.push((*name).to_owned())
                 }
-                Err(_) => missing.push(format!("{name}：无法读取")),
+                Err(_) => missing.push(format!("{name}：無法讀取")),
             }
         }
         info.insert("CollectedAt".into(), json!(time.to_rfc3339()));
@@ -272,7 +272,7 @@ mod archive {
 
         fs::create_dir_all(output_dir)?;
         let output = output_dir.join(format!(
-            "岛仔诊断-{}-{}.zip",
+            "島仔診斷-{}-{}.zip",
             time.format("%Y%m%d-%H%M%S-%9f"),
             std::process::id()
         ));
@@ -295,7 +295,7 @@ mod archive {
 
     fn reveal(path: &Path) {
         let message = format!(
-            "诊断包已保存到：\n{}\n\n诊断包包含岛仔日志和系统状态。音乐日志可能包含歌名和歌手，请自行决定是否分享。\n\n点击确定后查看诊断包。",
+            "診斷包已儲存到：\n{}\n\n診斷包包含島仔日誌和系統狀態。音樂日誌可能包含歌名和歌手，請自行決定是否分享。\n\n點選確定後檢視診斷包。",
             path.display()
         );
         let message_wide = wide(OsStr::new(&message));
@@ -304,7 +304,7 @@ mod archive {
             MessageBoxW(
                 None,
                 PCWSTR(message_wide.as_ptr()),
-                w!("岛仔诊断"),
+                w!("島仔診斷"),
                 MB_OK | MB_ICONINFORMATION,
             );
             let initialized = CoInitializeEx(None, COINIT_APARTMENTTHREADED).is_ok();

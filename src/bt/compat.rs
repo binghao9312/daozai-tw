@@ -57,12 +57,12 @@ pub(crate) struct Package {
 
 impl Package {
     pub(crate) fn parse(raw: &[u8]) -> Result<Self, &'static str> {
-        let manifest: Manifest = serde_json::from_slice(raw).map_err(|_| "兼容包格式无效")?;
+        let manifest: Manifest = serde_json::from_slice(raw).map_err(|_| "相容包格式無效")?;
         if manifest.id != PACKAGE_ID {
-            return Err("此文件不是岛仔无线设备兼容包");
+            return Err("此檔案不是島仔無線裝置相容包");
         }
         if !matches!(manifest.api_version, 1 | 2) {
-            return Err("当前岛仔版本不支持此兼容包接口");
+            return Err("當前島仔版本不支援此相容包介面");
         }
         if manifest.api_version == 1
             && manifest
@@ -70,10 +70,10 @@ impl Package {
                 .iter()
                 .any(|receiver| receiver.battery_protocol.is_some())
         {
-            return Err("兼容包接口版本 1 不支持电量协议");
+            return Err("相容包介面版本 1 不支援電量協議");
         }
         if !valid_text(&manifest.version, 32) {
-            return Err("兼容包版本无效");
+            return Err("相容包版本無效");
         }
         Ok(Self {
             version: manifest.version,
@@ -116,10 +116,10 @@ impl ReceiverTable {
         for receiver in rows {
             let vid = usb_id(&receiver.vid)
                 .filter(|id| *id != 0)
-                .ok_or("接收器 VID 无效")?;
-            let pid = usb_id(&receiver.pid).ok_or("接收器 PID 无效")?;
+                .ok_or("接收器 VID 無效")?;
+            let pid = usb_id(&receiver.pid).ok_or("接收器 PID 無效")?;
             if !valid_text(&receiver.name, 64) {
-                return Err("接收器名称无效");
+                return Err("接收器名稱無效");
             }
             let battery_protocol = match receiver.battery_protocol.as_deref() {
                 Some("compx") => Some(BatteryProtocol::CompX),
@@ -141,7 +141,7 @@ impl ReceiverTable {
                             byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-'
                         }) =>
                 {
-                    return Err("接收器电量协议名称无效");
+                    return Err("接收器電量協議名稱無效");
                 }
                 _ => None,
             };
@@ -150,7 +150,7 @@ impl ReceiverTable {
                 battery_protocol,
             };
             if receivers.insert((vid, pid), info).is_some() {
-                return Err("兼容包有重复的接收器 VID/PID");
+                return Err("相容包有重複的接收器 VID/PID");
             }
         }
         Ok(Self(receivers))
@@ -175,8 +175,8 @@ impl ReceiverTable {
 pub(super) fn builtin_receivers() -> &'static ReceiverTable {
     static TABLE: std::sync::OnceLock<ReceiverTable> = std::sync::OnceLock::new();
     TABLE.get_or_init(|| {
-        let rows = serde_json::from_slice(BUILTIN).expect("内置接收器识别表应使用有效的 JSON");
-        ReceiverTable::new(rows).expect("内置接收器识别表应包含有效的设备数据")
+        let rows = serde_json::from_slice(BUILTIN).expect("內建接收器識別表應使用有效的 JSON");
+        ReceiverTable::new(rows).expect("內建接收器識別表應包含有效的裝置資料")
     })
 }
 
@@ -242,13 +242,13 @@ mod tests {
             "id": PACKAGE_ID,
             "api_version": 1,
             "version": "1.0.3",
-            "receivers": [{"vid": "046D", "pid": "c542", "name": "罗技 Nano 接收器"}]
+            "receivers": [{"vid": "046D", "pid": "c542", "name": "羅技 Nano 接收器"}]
         });
         let package = Package::parse(&serde_json::to_vec(&valid).unwrap()).unwrap();
         assert_eq!(package.version(), "1.0.3");
         assert_eq!(
             package.receiver_name("VID_046D&PID_C542"),
-            Some("罗技 Nano 接收器")
+            Some("羅技 Nano 接收器")
         );
         assert_eq!(package.receiver_name("VID_046D&PID_C542&MI_00"), None);
         assert_eq!(package.battery_protocol("VID_046D&PID_C542"), None);
@@ -274,7 +274,7 @@ mod tests {
                 "receivers",
                 json!([
                     {"vid": "046D", "pid": "C542", "name": "接收器"},
-                    {"vid": "046d", "pid": "c542", "name": "重复接收器"}
+                    {"vid": "046d", "pid": "c542", "name": "重複接收器"}
                 ]),
             ),
         ] {
@@ -295,8 +295,8 @@ mod tests {
             "version": "1.1.0",
             "receivers": [
                 {"vid": "3554", "pid": "f58a", "name": "VXE 接收器", "battery_protocol": "compx"},
-                {"vid": "046D", "pid": "C539", "name": "罗技接收器", "battery_protocol": "logitech-hidpp-2"},
-                {"vid": "046D", "pid": "C542", "name": "罗技 Nano 接收器"}
+                {"vid": "046D", "pid": "C539", "name": "羅技接收器", "battery_protocol": "logitech-hidpp-2"},
+                {"vid": "046D", "pid": "C542", "name": "羅技 Nano 接收器"}
             ]
         });
         let parse = |data: &serde_json::Value| Package::parse(&serde_json::to_vec(data).unwrap());

@@ -53,7 +53,7 @@ fn cwa_settings_show_authkey_flow_and_no_qweather_text(){
     assert!(texts.iter().any(|t|t.contains("申請授權碼")),"應提供授權碼申請入口");
     assert!(texts.iter().any(|t|t.contains("臺灣中央氣象署 (CWA OpenData) API 授權碼")),"設定標題應與需求一致");
     assert!(!texts.iter().any(|t|t.contains("19°")||t.contains("杭州")),"未套用的 CWA 草稿不應混入預設來源的實況卡片");
-    for banned in ["和風","和风","QWeather","qweather","配置教程","Host"] {
+    for banned in ["和風","和風","QWeather","qweather","配置教程","Host"] {
         assert!(!texts.iter().any(|t|t.contains(banned)),"設定頁不應再出現 {banned}");
     }
 }

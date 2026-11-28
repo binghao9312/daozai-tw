@@ -133,14 +133,19 @@ pub(super) fn discover() -> Option<PathBuf> {
     None
 }
 
+/// 查詢逾時後的重試間隔（秒）。
+#[cfg(windows)]
+const TIMEOUT_RETRY: u64 = 1800;
+
 pub(super) fn fetch(source: &Path) -> Result<super::Snapshot, (String, u64)> {
     #[cfg(windows)]
     {
         let exe = discover().ok_or((CLI_MISSING.into(), 0))?;
-        if source != exe {
+        let exe = exe.canonicalize().map_err(|_| (CLI_MISSING.into(), 0))?;
+        // v0.6.77 存的是 canonicalize 後的長路徑（\\?\C:\...），新版存一般路徑；兩邊都正規化後再比對，升級後不必重新連線。
+        if source.canonicalize().ok().as_deref() != Some(exe.as_path()) {
             return Err(("Antigravity CLI 位置已變化，請重新連線".into(), 0));
         }
-        let exe = exe.canonicalize().map_err(|_| (CLI_MISSING.into(), 0))?;
         let guard = guard_path();
         if let Some(message) = guarded(&guard, &exe) {
             return Err((message, 0));
@@ -185,7 +190,11 @@ pub(super) fn fetch(source: &Path) -> Result<super::Snapshot, (String, u64)> {
             }
             Err(Failure::Login) => return Err((LOGIN_REQUIRED.into(), 120)),
             Err(Failure::Message(error)) => return Err((error, 0)),
-            Err(Failure::Temporary(error)) => return Err((error, 60)),
+            // 逾時也可能是 /usage 被當成對話送出還在跑，拉長重試間隔，避免每分鐘都可能消耗額度。
+            Err(Failure::Temporary(error)) => {
+                let wait = if error == cli::TIMEOUT { TIMEOUT_RETRY } else { 60 };
+                return Err((error, wait));
+            }
         };
         snapshot.antigravity = Some(details);
         Ok(snapshot)

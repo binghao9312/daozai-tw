@@ -31,23 +31,23 @@ fn device_kind(name: &str, classic: bool, class: Option<u32>) -> DeviceKind {
     if name.contains("freebuds") && word("pro") { return EarbudsStemTips; }
     if any(&["joy-con", "joycon"]) { return JoyCon; }
     // Shokz 的开放式耳机不是骨传导，要先于骨传导规则。
-    if any(&["openfit", "opendots", "freeclip", "ultra open", "耳夹"]) { return OpenEar; }
+    if any(&["openfit", "opendots", "freeclip", "ultra open", "耳夾"]) { return OpenEar; }
     if any(&["shokz", "aftershokz", "openmove", "openrun", "openswim", "骨传导"]) { return Bone; }
     if word("wf") || any(&["earbuds", "buds", "earphones", "入耳"]) { return Earbuds; }
     if word("wh") { return Headphones; }
-    if any(&["hearing", "助听"]) { return HearingAid; }
-    if any(&["trackpad", "touchpad", "触控板"]) { return Trackpad; }
+    if any(&["hearing", "助聽"]) { return HearingAid; }
+    if any(&["trackpad", "touchpad", "觸控板"]) { return Trackpad; }
     if any(&["keyboard", "键盘"]) { return Keyboard; }
     if any(&["mouse", "鼠标"]) { return Mouse; }
-    if any(&["stylus", "手写笔", "触控笔"]) || word("pen") || word("pencil") { return Pen; }
-    if any(&["presenter", "spotlight", "翻页"]) { return Presenter; }
+    if any(&["stylus", "手寫筆", "觸控筆"]) || word("pen") || word("pencil") { return Pen; }
+    if any(&["presenter", "spotlight", "翻頁"]) { return Presenter; }
     if any(&["gamepad", "controller", "dualsense", "dualshock", "手柄"]) { return Gamepad; }
     if any(&["speaker", "soundlink", "音箱", "音响"]) { return Speaker; }
-    if any(&["microphone", "麦克风"]) || word("mic") { return Mic; }
-    if any(&["遥控"]) || word("remote") { return Remote; }
+    if any(&["microphone", "麥克風"]) || word("mic") { return Mic; }
+    if any(&["遙控"]) || word("remote") { return Remote; }
     if any(&["ipad", "tablet", "matepad", "平板"]) { return Tablet; }
-    if any(&["手表"]) || words.iter().any(|w| w.starts_with("watch")) { return Watch; }
-    if any(&["手环"]) || word("band") { return Band; }
+    if any(&["手錶"]) || words.iter().any(|w| w.starts_with("watch")) { return Watch; }
+    if any(&["手環"]) || word("band") { return Band; }
     if any(&["心率"]) || word("hrm") || word("heart") { return Health; }
     if let Some(class) = class {
         if classic {
@@ -127,7 +127,7 @@ mod tests {
         assert_eq!(device_kind("MX Anywhere", false, Some(962)), DeviceKind::Mouse);
         assert_eq!(device_kind("耳机", true, Some(0x0404)), DeviceKind::Headphones);
         assert_eq!(device_kind("AirPods", true, None), DeviceKind::EarbudsStem);
-        assert_eq!(device_kind("未知设备", false, None), DeviceKind::Other);
+        assert_eq!(device_kind("未知裝置", false, None), DeviceKind::Other);
     }
 
     #[test]
@@ -140,7 +140,7 @@ mod tests {
             ("Joy-Con (L)", JoyCon), ("Xbox Wireless Controller", Gamepad), ("Magic Trackpad", Trackpad),
             ("Surface Slim Pen 2", Pen), ("HUAWEI M-Pencil", Pen), ("Logi Spotlight", Presenter),
             ("DJI Mic 2", Mic), ("Galaxy Watch6", Watch), ("HUAWEI WATCH GT 4", Watch), ("Mi Smart Band 8", Band),
-            ("小米手环 8", Band), ("MatePad Pro", Tablet), ("JBL Flip 6 speaker", Speaker),
+            ("小米手環 8", Band), ("MatePad Pro", Tablet), ("JBL Flip 6 speaker", Speaker),
         ] { assert_eq!(device_kind(name, false, None), kind, "{name}"); }
     }
 

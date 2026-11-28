@@ -48,7 +48,7 @@ fn doubao_closing_either_window_cancels_validation_and_clears_the_cookie() {
         if close_settings { h.app.settings_open=false;h.app.quota_tick(); } else { h.app.quota_close_connection(); }
         assert!(cancel.load(std::sync::atomic::Ordering::Acquire));
         assert!(h.app.quota.doubao_connecting.is_none() && h.app.quota.doubao_cookie.is_empty());
-        assert!(h.app.quota.config.accounts.is_empty(),"关闭窗口不能新增账号");
+        assert!(h.app.quota.config.accounts.is_empty(),"關閉視窗不能新增帳號");
     }
 }
 
@@ -58,8 +58,8 @@ fn doubao_connection_offers_official_login_without_an_extension() {
     h.app.open_settings();h.app.quota.provider=crate::quota::Provider::Doubao;h.app.quota.connect_open=true;
     for _ in 0..5 { settings_frame(&mut h,vec![]); }
     for label in ["新增帳號","瀏覽器登入","從本機匯入","使用 Cookie 連線"] { assert!(has_text(&h,label),"連線視窗缺少 {label}"); }
-    assert!(!has_text(&h,"Kimi"),"豆包登录不能依赖浏览器扩展");
-    assert!(!has_text(&h,"登录 JSON"),"豆包不应走登录文件导入");
+    assert!(!has_text(&h,"Kimi"),"豆包登入不能依賴瀏覽器擴充套件");
+    assert!(!has_text(&h,"登入 JSON"),"豆包不應走登入檔案匯入");
 }
 
 #[test]

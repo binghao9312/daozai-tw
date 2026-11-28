@@ -1236,7 +1236,7 @@ impl App {
                 .map_or(0, |index| index + 1);
             let mut index = current;
             let y = 123.0;
-            for (x, label, delta, hint) in [(176.0, "‹", accounts.len(), "上一个邮箱"), (339.0, "›", 1, "下一个邮箱")] {
+            for (x, label, delta, hint) in [(176.0, "‹", accounts.len(), "上一個郵箱"), (339.0, "›", 1, "下一個郵箱")] {
                 c.text(x + 8.0, y + 12.0, label, 12.0, W::Bold, theme::BLUE, H::Center);
                 if c.hit(x, y, 16.0, 16.0, ("mail-view-account-step", x as i32))
                     .on_hover_text(hint).clicked()
@@ -1246,9 +1246,9 @@ impl App {
             }
             let address = index.checked_sub(1).map(|i| accounts[i].email.clone());
             let label = address.as_deref().map(|email| layout.aliases.get(&email.to_ascii_lowercase())
-                .map_or(email, String::as_str)).unwrap_or("全部邮箱");
+                .map_or(email, String::as_str)).unwrap_or("全部郵箱");
             c.text(267.0, y + 12.0, &c.fit(label, 9.0, W::Regular, 144.0), 9.0, W::Regular, theme::WHITE, H::Center);
-            let tooltip = format!("{}（{}/{}）{}", address.as_deref().unwrap_or("全部邮箱"),
+            let tooltip = format!("{}（{}/{}）{}", address.as_deref().unwrap_or("全部郵箱"),
                 index + 1, accounts.len() + 1, layout.start_date.map_or(String::new(), |date| format!(" · {} 起", date)));
             c.hit(193.0, y, 145.0, 16.0, "mail-view-account-current").on_hover_text(tooltip);
             self.mail.manage.view_account = address.as_ref().map(|email| (id.clone(), email.clone()));
