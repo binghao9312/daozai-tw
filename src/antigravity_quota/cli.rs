@@ -2,36 +2,25 @@ use std::{
     env,
     fs::File,
     io::{self, Read},
-    os::windows::{
-        ffi::OsStrExt,
-        io::{AsRawHandle, FromRawHandle, OwnedHandle},
-    },
+    os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle},
     path::{Path, PathBuf},
+    process::{Command, Stdio},
     sync::mpsc::{self, Receiver},
     time::{Duration, Instant},
 };
 
 use serde_json::Value;
 use windows::{
-    core::{PCWSTR, PWSTR},
+    core::PCWSTR,
     Win32::{
-        Foundation::{
-            SetHandleInformation, HANDLE, HANDLE_FLAG_INHERIT, WAIT_OBJECT_0, WAIT_TIMEOUT,
-        },
+        Foundation::{HANDLE, WAIT_OBJECT_0, WAIT_TIMEOUT},
         System::{
             JobObjects::{
-                CreateJobObjectW, JobObjectExtendedLimitInformation, SetInformationJobObject,
-                JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+                AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
+                SetInformationJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+                JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
             },
-            Pipes::CreatePipe,
-            Threading::{
-                CreateProcessW, DeleteProcThreadAttributeList, GetExitCodeProcess,
-                InitializeProcThreadAttributeList, UpdateProcThreadAttribute, WaitForSingleObject,
-                CREATE_UNICODE_ENVIRONMENT, DETACHED_PROCESS, EXTENDED_STARTUPINFO_PRESENT,
-                LPPROC_THREAD_ATTRIBUTE_LIST, PROCESS_INFORMATION,
-                PROC_THREAD_ATTRIBUTE_HANDLE_LIST, PROC_THREAD_ATTRIBUTE_JOB_LIST,
-                STARTF_USESTDHANDLES, STARTUPINFOEXW, STARTUPINFOW,
-            },
+            Threading::{GetExitCodeProcess, TerminateProcess, WaitForSingleObject, DETACHED_PROCESS},
         },
     },
 };
@@ -236,34 +225,12 @@ fn handle(value: &OwnedHandle) -> HANDLE {
     HANDLE(value.as_raw_handle())
 }
 
-fn pipe() -> windows::core::Result<(OwnedHandle, OwnedHandle)> {
-    let mut read = HANDLE::default();
-    let mut write = HANDLE::default();
-    unsafe {
-        CreatePipe(&mut read, &mut write, None, 0)?;
-        Ok((
-            OwnedHandle::from_raw_handle(read.0),
-            OwnedHandle::from_raw_handle(write.0),
-        ))
-    }
-}
-
-struct Attributes {
-    list: LPPROC_THREAD_ATTRIBUTE_LIST,
-    _storage: Vec<usize>,
-}
-
-impl Drop for Attributes {
-    fn drop(&mut self) {
-        unsafe { DeleteProcThreadAttributeList(self.list) };
-    }
-}
-
-fn start(
-    exe: &Path,
-    arguments: &str,
-    dir: &Path,
-) -> windows::core::Result<(OwnedHandle, OwnedHandle, File, File)> {
+/// 以無主控台的分離程序啟動官方 CLI，並在啟動後立刻放進「關閉即結束」的 Job，逾時或結束時整棵程序樹一起回收。
+///
+/// 上游版本用 `CreateProcessW` 搭配 `PROC_THREAD_ATTRIBUTE_HANDLE_LIST` 和自組環境區塊，在部分電腦上
+/// `agy -p /usage` 會一直不結束、每次都逾時；改用標準庫的程序建立（同樣的分離旗標與管道），實測約 2.5 秒完成。
+fn start(exe: &Path, arguments: &str, dir: &Path) -> io::Result<(OwnedHandle, OwnedHandle, File, File)> {
+    use std::os::windows::{io::IntoRawHandle, process::CommandExt};
     let job = unsafe { OwnedHandle::from_raw_handle(CreateJobObjectW(None, PCWSTR::null())?.0) };
     let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
     limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
@@ -275,114 +242,27 @@ fn start(
             size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
         )?;
     }
-    let (stdin, stdin_writer) = pipe()?;
-    let (stdout, stdout_writer) = pipe()?;
-    let (stderr, stderr_writer) = pipe()?;
-    let handles = [
-        handle(&stdin),
-        handle(&stdout_writer),
-        handle(&stderr_writer),
-    ];
-    let job_handles = [handle(&job)];
-    for child in handles {
-        unsafe { SetHandleInformation(child, HANDLE_FLAG_INHERIT.0, HANDLE_FLAG_INHERIT)? };
+    let mut child = Command::new(exe)
+        .args(arguments.split_whitespace())
+        .current_dir(dir)
+        // 每次查詢沿用目前環境，只關閉本次官方 CLI 程序的自動更新。
+        .env(UPDATE_KEY, "true")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        // 隱藏的主控台仍可開啟 CONIN$，CLI 會據此發起互動登入；分離程序沒有主控台。
+        .creation_flags(DETACHED_PROCESS.0)
+        .spawn()?;
+    // 不提供輸入：關閉寫入端，CLI 讀到 EOF。
+    drop(child.stdin.take());
+    let stdout = child.stdout.take().ok_or(io::ErrorKind::BrokenPipe)?;
+    let stderr = child.stderr.take().ok_or(io::ErrorKind::BrokenPipe)?;
+    let process = unsafe { OwnedHandle::from_raw_handle(child.into_raw_handle()) };
+    if unsafe { AssignProcessToJobObject(handle(&job), handle(&process)) }.is_err() {
+        unsafe { let _ = TerminateProcess(handle(&process), 1); }
+        return Err(io::ErrorKind::PermissionDenied.into());
     }
-    drop(stdin_writer);
-
-    // 在创建时指定 Job 和允许继承的句柄，子进程启动前即受 Job 管理。
-    let mut bytes = 0;
-    let _ = unsafe {
-        InitializeProcThreadAttributeList(LPPROC_THREAD_ATTRIBUTE_LIST::default(), 2, 0, &mut bytes)
-    };
-    let mut storage = vec![0usize; bytes.div_ceil(size_of::<usize>())];
-    let list = LPPROC_THREAD_ATTRIBUTE_LIST(storage.as_mut_ptr().cast());
-    unsafe { InitializeProcThreadAttributeList(list, 2, 0, &mut bytes)? };
-    let attrs = Attributes {
-        list,
-        _storage: storage,
-    };
-    unsafe {
-        UpdateProcThreadAttribute(
-            attrs.list,
-            0,
-            PROC_THREAD_ATTRIBUTE_HANDLE_LIST as usize,
-            Some(handles.as_ptr().cast()),
-            size_of_val(&handles),
-            None,
-            None,
-        )?;
-        UpdateProcThreadAttribute(
-            attrs.list,
-            0,
-            PROC_THREAD_ATTRIBUTE_JOB_LIST as usize,
-            Some(job_handles.as_ptr().cast()),
-            size_of_val(&job_handles),
-            None,
-            None,
-        )?;
-    }
-    let startup = STARTUPINFOEXW {
-        StartupInfo: STARTUPINFOW {
-            cb: size_of::<STARTUPINFOEXW>() as u32,
-            dwFlags: STARTF_USESTDHANDLES,
-            hStdInput: handles[0],
-            hStdOutput: handles[1],
-            hStdError: handles[2],
-            ..Default::default()
-        },
-        lpAttributeList: attrs.list,
-    };
-    let application: Vec<u16> = exe.as_os_str().encode_wide().chain([0]).collect();
-    let directory: Vec<u16> = dir.as_os_str().encode_wide().chain([0]).collect();
-    // 应用路径单独交给 Windows，参数固定；argv[0] 仍提供实际安装位置。
-    let mut command: Vec<u16> = std::iter::once(b'"' as u16)
-        .chain(exe.as_os_str().encode_wide())
-        .chain("\" ".encode_utf16())
-        .chain(arguments.encode_utf16())
-        .chain([0])
-        .collect();
-    let environment = child_environment();
-    let mut process = PROCESS_INFORMATION::default();
-    unsafe {
-        CreateProcessW(
-            PCWSTR(application.as_ptr()),
-            PWSTR(command.as_mut_ptr()),
-            None,
-            None,
-            true,
-            // 隐藏的控制台仍可打开 CONIN$，CLI 会据此发起交互登录。
-            EXTENDED_STARTUPINFO_PRESENT | DETACHED_PROCESS | CREATE_UNICODE_ENVIRONMENT,
-            Some(environment.as_ptr().cast()),
-            PCWSTR(directory.as_ptr()),
-            &startup.StartupInfo,
-            &mut process,
-        )?;
-        drop(OwnedHandle::from_raw_handle(process.hThread.0));
-        Ok((
-            job,
-            OwnedHandle::from_raw_handle(process.hProcess.0),
-            stdout.into(),
-            stderr.into(),
-        ))
-    }
-}
-
-fn child_environment() -> Vec<u16> {
-    let mut entries: Vec<_> = env::vars_os()
-        .filter(|(key, _)| !key.eq_ignore_ascii_case(UPDATE_KEY))
-        .collect();
-    // 每次查询沿用当前环境，只关闭本次官方 CLI 进程的自动更新。
-    entries.push((UPDATE_KEY.into(), "true".into()));
-    entries.sort_unstable_by_key(|(key, _)| key.to_string_lossy().to_uppercase());
-    entries
-        .into_iter()
-        .flat_map(|(mut key, value)| {
-            key.push("=");
-            key.push(value);
-            key.encode_wide().chain([0]).collect::<Vec<_>>()
-        })
-        .chain([0])
-        .collect()
+    Ok((job, process, File::from(OwnedHandle::from(stdout)), File::from(OwnedHandle::from(stderr))))
 }
 
 fn read_bounded(read: impl Read, maximum: u64) -> io::Result<Vec<u8>> {
