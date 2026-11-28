@@ -389,6 +389,30 @@ struct Output {
     next_refresh_at: Option<i64>,
 }
 
+impl Output {
+    /// 臺灣版：只轉純顯示的文字；ID、動作、表單值、複製內容、圖片、字型與繫結名稱保留原文。
+    fn localize(&mut self, simplified_source: bool) {
+        let text = |value: &str| crate::s2t::localize(value, simplified_source);
+        self.card = text(&self.card);
+        self.marker = text(&self.marker);
+        if let Some(status) = self.status.as_mut() {
+            status.localize(&text);
+            if let Some(canvas) = status.canvas.as_mut() {
+                Arc::make_mut(canvas).localize(simplified_source);
+            }
+        }
+        if let Some(quota) = self.quota.as_mut() {
+            quota.localize(&text);
+        }
+        if let Some(notice) = self.notice.as_mut() {
+            notice.localize(simplified_source);
+        }
+        if let Some(pinned) = self.pinned.as_mut() {
+            pinned.localize(simplified_source);
+        }
+    }
+}
+
 #[derive(Clone, Serialize)]
 #[serde(tag = "status", rename_all = "snake_case")]
 enum SourceInput {
@@ -444,28 +468,30 @@ impl Manifest {
         false
     }
 
-    /// 臺灣版：外掛名稱、作者、標題強調字與設定項目的顯示文字轉為繁體；設定的鍵名、預設值與選項值不變。
-    fn localize(&mut self) {
-        fn fields(list: &mut [Field]) {
-            for field in list {
-                field.label = crate::s2t::display(&field.label);
-                if let Some(unit) = field.unit.as_mut() {
-                    *unit = crate::s2t::display(unit);
-                }
-                for choice in field.choices.iter_mut().flatten() {
-                    choice.label = crate::s2t::display(&choice.label);
-                }
-                if let Some(item) = field.item.as_mut() {
-                    fields(item);
-                }
-            }
+    /// 臺灣版：名稱或作者含簡體特有字，就把整個外掛當作簡體來源，顯示時連「刷新」「信息」這類共用詞也換成臺灣用語。
+    pub(super) fn simplified_source(&self) -> bool {
+        crate::s2t::is_simplified(&self.name) || crate::s2t::is_simplified(&self.author)
+    }
+
+    /// 畫面上顯示的文字。清單原文（驗證、快照、打包、市集比對）一律不變，只在顯示時轉繁體。
+    pub(super) fn shown<'a>(&self, text: &'a str) -> &'a str {
+        crate::s2t::shown(text, self.simplified_source())
+    }
+
+    pub(crate) fn shown_name(&self) -> &str {
+        self.shown(&self.name)
+    }
+
+    /// 轉換後名稱末尾對應的強調字。兩段轉出來對不上時就不強調，外掛照常可用。
+    fn shown_title_accent(&self) -> Option<&str> {
+        let accent = self.title_accent.as_deref()?;
+        let name = self.shown_name();
+        let shown = self.shown(accent);
+        if name.ends_with(shown) {
+            return Some(&name[name.len() - shown.len()..]);
         }
-        self.name = crate::s2t::display(&self.name);
-        self.author = crate::s2t::display(&self.author);
-        if let Some(accent) = self.title_accent.as_mut() {
-            *accent = crate::s2t::display(accent);
-        }
-        fields(&mut self.settings);
+        let prefix = crate::s2t::localize(self.name.strip_suffix(accent)?, self.simplified_source());
+        name.strip_prefix(prefix.as_str()).filter(|tail| !tail.is_empty())
     }
 
     fn decode(contents: &str) -> Result<Self> {
@@ -480,8 +506,7 @@ impl Manifest {
                 "需要更新島仔。此外掛需要 API v{api}，當前支援 v{API_VERSION}"
             )));
         }
-        let mut manifest: Self = serde_json::from_str(contents)?;
-        manifest.localize();
+        let manifest: Self = serde_json::from_str(contents)?;
         manifest.validate()?;
         if manifest.cover.is_none() {
             return Err(fail("請在外掛清單中宣告 cover: \"cover.png\""));
@@ -1106,7 +1131,7 @@ impl Package {
         if output.notice.as_ref().is_some_and(|notice| {
             !self.manifest.has_capability("notice") || !notice.valid()
         }) {
-            return Err(fail("插件提醒需要 notice 能力以及格式有效的 id、title 和 body"));
+            return Err(fail("外掛提醒需要 notice 能力以及格式有效的 id、title 和 body"));
         }
         if output.pinned.as_ref().is_some_and(|pinned| !has(Surface::IslandPinned) || !pinned.valid()) {
             return Err(fail("常駐位需要宣告 island.pinned 並返回符合格式的 pinned"));
@@ -1138,6 +1163,8 @@ impl Package {
         if !output.storage.is_null() && !self.manifest.capabilities.iter().any(|s| s == "storage") {
             return Err(fail("未宣告私有儲存"));
         }
+        // 全部檢查都以外掛原文進行，通過後才把純顯示文字轉繁體（轉換可能讓字數變多，不能再拿去驗證）。
+        output.localize(self.manifest.simplified_source());
         Ok((output, raw))
     }
 }
@@ -1160,6 +1187,13 @@ struct Job {
     fetch: std::sync::mpsc::Receiver<source_https::FetchState>,
     result: std::thread::JoinHandle<std::result::Result<Rendered, String>>,
 }
+/// 已移除的外掛。`wireless_reset` 表示無線裝置相容包的資料已刪除，連帶關閉「電量增強」，
+/// 免得之後重裝相容包時自動啟動上次下載的元件。
+pub(crate) struct Removed {
+    pub(crate) id: String,
+    pub(crate) wireless_reset: bool,
+}
+
 pub struct LocalPlugins {
     jobs: BTreeMap<String, Job>,
     devtools: devtools::DevTools,
@@ -1177,6 +1211,8 @@ pub struct LocalPlugins {
     #[cfg(windows)]
     market_metrics: market_metrics::MarketMetrics,
     invalid: std::collections::BTreeSet<String>,
+    /// 剛解除安裝或清除記錄的外掛，等 App 取走後清掉島上的提醒等外掛以外的狀態。
+    removed: Vec<Removed>,
     dir: PathBuf,
     records: BTreeMap<String, Record>,
     appearance: appearance_assets::Selection,
@@ -1220,6 +1256,7 @@ impl LocalPlugins {
             #[cfg(windows)]
             market_metrics: market_metrics::MarketMetrics::open(&dir),
             invalid: Default::default(),
+            removed: Vec::new(),
             #[cfg(feature = "sdk-material")]
             selected_material: Self::read_material_id(&dir),
             appearance: appearance_assets::Selection::read(&dir),
@@ -1262,11 +1299,7 @@ impl LocalPlugins {
                 let parsed = bounded(&p, font_assets::SNAPSHOT_LIMIT)
                     .ok()
                     .and_then(|v| {
-                        let mut record = serde_json::from_str::<Record>(&v).ok()?;
-                        // 舊版存下的快照仍是外掛原文，載入時同樣轉成繁體顯示。
-                        if let Some(package) = record.package.as_mut() {
-                            package.manifest.localize();
-                        }
+                        let record = serde_json::from_str::<Record>(&v).ok()?;
                         (v.len() <= 4 * 1024 * 1024 || record.package.as_ref().is_some_and(|package| {
                             package.manifest.has_capability("appearance.font")
                         })).then_some(record)
@@ -1501,7 +1534,7 @@ impl LocalPlugins {
         let path = path.canonicalize()?;
         let pkg = Package::read(&path)?;
         if pkg.manifest.is_wireless() {
-            return Err(fail("請從外掛集市安裝無線裝置相容包"));
+            return Err(fail("請從外掛市集安裝無線裝置相容包"));
         }
         if !cfg!(all(windows, feature = "sdk-material")) && pkg.manifest.is_material() {
             return Err(fail("當前版本未啟用 Windows GPU 材質支援"));
@@ -1729,6 +1762,7 @@ impl LocalPlugins {
         }
         self.forget_view(id);
         self.restore_pins();
+        self.removed.push(Removed { id: id.to_owned(), wireless_reset: !keep && id == WIRELESS_PLUGIN_ID });
         Ok(())
     }
     /// 移除重启检查没通过的安装记录。插件已经停止运行，这里只删掉留下的记录文件。
@@ -1740,8 +1774,43 @@ impl LocalPlugins {
             Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
             _ => {}
         }
+        // 記錄讀不出來，無法得知外掛是否存過金鑰；刪除不存在的金鑰會直接成功。
+        #[cfg(windows)]
+        let _ = source_https::delete_secret(id);
         self.invalid.remove(id);
+        self.removed.push(Removed { id: id.to_owned(), wireless_reset: id == WIRELESS_PLUGIN_ID });
         Ok(())
+    }
+    /// 解除安裝時選了「保留資料」的外掛：列表上看不到，在這裡清除留下的設定與資料，
+    /// 之後就能從任何來源重新安裝同一個 ID。
+    fn remove_kept(&mut self, id: &str) -> Result<()> {
+        if self.records.get(id).is_none_or(|record| record.package.is_some()) {
+            return Err(fail("沒有保留的資料可清除"));
+        }
+        self.forget_appearance(id)?;
+        match fs::remove_file(self.path(id)) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
+            _ => {}
+        }
+        self.records.remove(id);
+        #[cfg(windows)]
+        {
+            let _ = source_https::delete_secret(id);
+            self.cancel_market(id);
+        }
+        self.forget_view(id);
+        self.removed.push(Removed { id: id.to_owned(), wireless_reset: id == WIRELESS_PLUGIN_ID });
+        Ok(())
+    }
+
+    /// 取走剛移除的外掛清單。
+    pub(crate) fn take_removed(&mut self) -> Vec<Removed> {
+        std::mem::take(&mut self.removed)
+    }
+
+    /// 解除安裝時保留了資料、目前沒有安裝的外掛。
+    fn kept_ids(&self) -> Vec<String> {
+        self.records.iter().filter(|(_, record)| record.package.is_none()).map(|(id, _)| id.clone()).collect()
     }
     pub fn pause_owner(&mut self, owner: &str) {
         let records = &self.records;
@@ -2077,7 +2146,7 @@ impl LocalPlugins {
         self.quota.iter().filter_map(|(id, quota)| {
             let record = self.records.get(id).filter(|record| record.enabled)?;
             let package = record.package.as_ref()?;
-            Some((id.as_str(), package.manifest.name.as_str(), quota))
+            Some((id.as_str(), package.manifest.shown_name(), quota))
         })
     }
 
@@ -2096,7 +2165,7 @@ impl LocalPlugins {
                 .filter(|package| package.manifest.is_status_page())?;
             Some((
                 id.as_str(),
-                package.manifest.name.as_str(),
+                package.manifest.shown_name(),
                 record.enabled,
                 !record.status_page_disabled,
             ))
@@ -2124,7 +2193,7 @@ impl LocalPlugins {
 
     pub(crate) fn status_title_accent(&self, id: &str) -> Option<(&str, Option<[u8; 3]>)> {
         let manifest = &self.records.get(id)?.package.as_ref()?.manifest;
-        let suffix = manifest.title_accent.as_deref()?;
+        let suffix = manifest.shown_title_accent()?;
         let color = manifest.status_layout.as_ref().and_then(|layout| layout.style.accent_rgb());
         Some((suffix, color))
     }
@@ -2134,9 +2203,10 @@ impl LocalPlugins {
         &self,
         id: &str,
     ) -> Option<(&str, Option<&str>, Option<&chrono::DateTime<chrono::Local>>)> {
-        let attribution = self.records.get(id)?.package.as_ref()?.manifest.attribution.as_ref()?;
+        let manifest = &self.records.get(id)?.package.as_ref()?.manifest;
+        let attribution = manifest.attribution.as_ref()?;
         let last_success = self.source_fetch.get(id).and_then(|fetch| fetch.last_success.as_ref());
-        Some((&attribution.label, attribution.url.as_deref(), last_success))
+        Some((manifest.shown(&attribution.label), attribution.url.as_deref(), last_success))
     }
 
     pub(crate) fn status_page(&self, id: &str) -> Option<(&str, Option<&PluginStatus>, StatusHealth)> {
@@ -2163,7 +2233,7 @@ impl LocalPlugins {
             None if self.errors.contains_key(id) => (None, StatusHealth::Invalid),
             None => (None, StatusHealth::Waiting),
         };
-        Some((package.manifest.name.as_str(), snapshot, health))
+        Some((package.manifest.shown_name(), snapshot, health))
     }
     pub fn has_card(&self) -> bool {
         !self.cards.is_empty()

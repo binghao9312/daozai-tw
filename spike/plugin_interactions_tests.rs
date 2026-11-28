@@ -193,7 +193,7 @@ fn stale_buttons_and_late_results_are_discarded() -> Result<()> {
     assert!(host.jobs.contains_key(ID));
     host.enable(ID, false)?;
     settle(&mut host);
-    assert!(!queue_note(&mut host, current, "插件已停用"));
+    assert!(!queue_note(&mut host, current, "外掛已停用"));
     assert_eq!(
         host.records[ID].storage["items"].as_array().unwrap().len(),
         1
@@ -476,5 +476,17 @@ fn host_actions_validate_links_and_dispatch_without_running_script() -> Result<(
     assert!(host.submit_action(&ctx, ID, current, ClickTarget::Item(0)));
     settle(&mut host);
     assert_eq!(host.records[ID].storage["items"], json!([]));
+    Ok(())
+}
+
+#[test]
+fn notice_localize_keeps_the_dedupe_id() -> Result<()> {
+    let mut notice: ScriptNotice =
+        serde_json::from_value(json!({"id": "发薪-简体", "title": "发薪提醒", "body": "今天发薪"}))?;
+    assert!(notice.valid());
+    notice.localize(true);
+    assert_eq!(notice.id, "发薪-简体", "去重用的 id 必須保留原文");
+    assert_eq!(notice.title, "發薪提醒");
+    assert_eq!(notice.body.as_deref(), Some("今天發薪"));
     Ok(())
 }

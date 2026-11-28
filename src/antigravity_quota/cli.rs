@@ -48,7 +48,8 @@ pub(super) fn discover() -> Option<PathBuf> {
         .find(|exe| exe.is_absolute() && exe.is_file())
 }
 
-pub(super) fn report(exe: &Path, credits: bool) -> Result<Value, Failure> {
+/// 查詢前的核對：執行檔、CLI 版本與斜線指令設定。每次輪詢只跑一次，再分別查 `/usage` 與 `/credits`。
+pub(super) fn preflight(exe: &Path) -> Result<(), Failure> {
     if !exe.is_absolute()
         || !exe
             .file_name()
@@ -57,13 +58,16 @@ pub(super) fn report(exe: &Path, credits: bool) -> Result<Value, Failure> {
     {
         return Err(Failure::Message(CLI_MISSING.into()));
     }
-    let work_dir = env::temp_dir();
-    let version = run(exe, "--version", &work_dir, Duration::from_secs(5))?;
+    let version = run(exe, "--version", &env::temp_dir(), Duration::from_secs(5))?;
     if version.code != 0 || !supports_read_only_report(&version.stdout) {
         return Err(Failure::Message(CLI_OLD.into()));
     }
-    check_settings()?;
+    check_settings()
+}
 
+/// 執行一次唯讀報告。呼叫前要先通過 [`preflight`]。
+pub(super) fn report(exe: &Path, credits: bool) -> Result<Value, Failure> {
+    let work_dir = env::temp_dir();
     let command = if credits { "credits" } else { "usage" };
     let arguments = if credits {
         "--disable-slash-commands=false -p /credits --output-format json"
@@ -358,7 +362,7 @@ mod tests {
                 None,
             )
         };
-        assert!(console_input.is_err(), "背景額度查詢不應獲得控制檯輸入");
+        assert!(console_input.is_err(), "背景額度查詢不應獲得控制台輸入");
     }
 
     #[test]

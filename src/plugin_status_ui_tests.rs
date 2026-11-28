@@ -181,8 +181,8 @@ fn plugin_settings_pages_gear_routes_by_id_and_sidebar_fits() {
     for size in [egui::vec2(690.0, 560.0), egui::vec2(600.0, 450.0)] {
         let output = render_settings(&mut h, size);
         for (_, name) in standalone { assert!(visible(&output, name, true), "側欄未完整顯示 {name}"); }
-        assert!(visible(&output, "插件", true));
-        assert_eq!(visible_rows(&output, "插件", false), 1, "獨立詳情只在標題標記外掛來源");
+        assert!(visible(&output, "外掛", true));
+        assert_eq!(visible_rows(&output, "外掛", false), 1, "獨立詳情只在標題標記外掛來源");
         assert!(visible(&output, "關於", true));
         assert!(visible(&output, "開啟功能頁", false));
         assert!(visible(&output, "啟用金價測試", false));
@@ -238,7 +238,7 @@ fn plugin_page_order_drag_persists_across_restart_and_visibility() {
     let _guard = ENV_LOCK.lock().unwrap_or_else(|error| error.into_inner());
     let mut h = H::new();
     let profile = crate::model::config_dir();
-    let (id, name) = ("test.page-order", "排序插件");
+    let (id, name) = ("test.page-order", "排序外掛");
     install(&mut h, &profile, id, name, &json!({"state":"idle","label":name}));
     h.app.plugins = crate::sdk_spike::local::LocalPlugins::open(profile.join("local-plugins"));
     h.app.plugins.enable(id, true).unwrap();

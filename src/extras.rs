@@ -428,7 +428,7 @@ impl App {
         self.pending_messengers.retain(|u|u.source!=source);
         self.clear_messenger_notices(source);
     }
-    /// 只清已檢視的賬號；無法確認賬號的 QQ 提醒由使用者明確關閉。
+    /// 只清已檢視的帳號；無法確認帳號的 QQ 提醒由使用者明確關閉。
     pub fn viewed_client(&mut self,source:crate::app::Messenger,pid:u32){
         self.pending_messengers.retain(|u|!u.viewed_by(source,pid));
         if pid!=0{self.clear_account_notices(source,pid);}
@@ -475,7 +475,7 @@ impl App {
         self.pending_messengers.iter().rev().find(|u|u.source==source).copied().unwrap_or(crate::app::Unread::of(source))
     }
     pub fn receive_wechat_reminder(&mut self){self.receive_wechat_reminder_from(0,0);}
-    /// 微信視窗閃動：`pid` 是該賬號的程式，`window` 是閃動的視窗。
+    /// 微信視窗閃動：`pid` 是該帳號的程式，`window` 是閃動的視窗。
     pub fn receive_wechat_reminder_from(&mut self,pid:u32,window:isize){
         self.receive_messenger_reminder(crate::app::Unread{source:crate::app::Messenger::Wechat,pid,window});
     }
@@ -1578,7 +1578,7 @@ pub(crate) const SETTINGS_TAB_PLUGIN_DETAIL: usize = 18;
 const SETTINGS_GROUPS: [(&str,usize,usize,&str);15 + cfg!(feature="sdk-js") as usize] = [
     ("常規",0,0,"島仔"), ("外觀",SETTINGS_TAB_APPEARANCE,SETTINGS_TAB_APPEARANCE,""), ("位置",SETTINGS_TAB_POSITION,SETTINGS_TAB_POSITION,""), ("頁面管理",SETTINGS_TAB_PAGES,SETTINGS_TAB_PAGES,""),
     ("音樂",1,1,"功能"), ("專注與健康",2,3,""), ("待辦與置物",4,5,""), ("訊息提醒",6,6,""), ("信箱",7,7,""), ("日程",8,8,""), ("AI Usage",11,11,""), ("天氣",12,12,""), ("系統效能",15,15,""), ("無線裝置",SETTINGS_TAB_WIRELESS,SETTINGS_TAB_WIRELESS,""),
-    #[cfg(feature="sdk-js")] ("插件",SETTINGS_TAB_PLUGINS,SETTINGS_TAB_PLUGINS,""),
+    #[cfg(feature="sdk-js")] ("外掛",SETTINGS_TAB_PLUGINS,SETTINGS_TAB_PLUGINS,""),
     ("關於",9,9,""),
 ];
 const SETTINGS_BOTTOM_ROWS: usize = if cfg!(feature="sdk-js") { 2 } else { 1 };
@@ -1955,6 +1955,15 @@ impl App {
                         if let Some(route)=self.plugins.manage(ui,on,calendar_on,quota_on,
                             #[cfg(all(windows,feature="sdk-material"))] self.material_active_id.as_deref().filter(|_| self.material_capture_forced),
                         ){self.apply_settings_navigation(route);}
+                        // 外掛移除後，清掉它推到島上的未讀提醒；無線相容包連資料刪除時一併關閉電量增強。
+                        for removed in self.plugins.take_removed() {
+                            self.remove_plugin_notice_source(&format!("sdk:{}",removed.id));
+                            #[cfg(windows)]
+                            if removed.wireless_reset {
+                                let ctx=ui.ctx().clone();
+                                let _=self.wireless_enhancement.set_enabled(false,move||ctx.request_repaint());
+                            }
+                        }
                     }
                     12=>{
                         let on=self.settings_feature_header(ui,crate::app::WEATHER_PAGE,"當地天氣與七日預報",|_,_|{});

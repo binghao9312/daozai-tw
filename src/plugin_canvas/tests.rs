@@ -212,3 +212,30 @@ fn sdk_spike_canvas_bounds_live_declarations() {
     assert!(with_nodes(json!(vec![hit; 65])).is_err());
     assert!(with_nodes(json!([{"rect":[0,0,1,1],"hit":{"copy":"島".repeat(2001)}}])).is_err());
 }
+
+#[test]
+fn sdk_spike_canvas_localize_keeps_fonts_images_binds_and_copy_text() {
+    let mut canvas = Canvas::parse(json!({
+        "height":60,
+        "binds":{"进度":{"progress":[100,200]}},
+        "nodes":[
+            {"text":"当前进度 {进度}","at":[0,12],"size":12,"font":"站酷快乐体",
+                "hit":{"copy":"复制的简体原文"},"hover":{"hint":"点击复制"}},
+            {"image":"图标.png","rect":[0,20,20,20]},
+            {"rect":[0,40,{"bind":"进度","map":[0,100]},8]}
+        ]
+    })).unwrap();
+    canvas.localize(true);
+    let Kind::Text { text, font, .. } = &canvas.nodes[0].kind else { panic!("缺少文字節點") };
+    assert_eq!(text, "當前進度 {进度}", "佔位符保留繫結原名");
+    assert_eq!(font.as_deref(), Some("站酷快乐体"), "字型包以原名註冊");
+    assert_eq!(canvas.nodes[0].hover.as_ref().unwrap().hint.as_deref(), Some("點選複製"));
+    assert!(matches!(&canvas.nodes[0].hit, Some(live::Hit::Copy(copy)) if copy == "复制的简体原文"),
+        "複製到剪貼簿的內容保留原文：{:?}", canvas.nodes[0].hit);
+    assert!(matches!(&canvas.nodes[1].kind, Kind::Image { image, .. } if image == "图标.png"));
+    assert!(canvas.binds.contains_key("进度"));
+    assert!(canvas.validate_images(|name| name == "图标.png").is_ok());
+    let (evaluated, _) = canvas.evaluate(chrono::DateTime::from_timestamp(150, 0).unwrap(), 1.0);
+    let Kind::Text { text, .. } = &evaluated.nodes[0].kind else { panic!("缺少文字節點") };
+    assert!(!text.contains('{'), "轉換後仍能代入繫結：{text}");
+}

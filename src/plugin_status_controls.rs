@@ -276,7 +276,8 @@ impl<'a> Interaction<'a> {
         if let Some(anchor) = anchor {
             input = input.frame(false).margin(egui::Margin::symmetric((6.0 * c.s).round() as i8, 0));
             if let Some(hint) = &anchor.placeholder {
-                input = input.hint_text(hint);
+                // 臺灣版：佈局裡的提示文字來自外掛清單，顯示時轉繁體。
+                input = input.hint_text(crate::s2t::shown(hint, false));
             }
         }
         let response = if field.multiline {

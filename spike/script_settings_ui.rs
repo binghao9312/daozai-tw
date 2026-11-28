@@ -44,7 +44,8 @@ fn field_label<'a>(plugin: &str, field: &'a Field) -> &'a str {
         ("daozai.days", "name") => "名稱",
         ("daozai.days", "pinned_text") => "常駐文字",
         ("daozai.days", "pinned_day") => "常駐日子",
-        _ => &field.label,
+        // 臺灣版：簡體作者的設定標籤顯示為繁體。
+        _ => crate::s2t::shown(&field.label, false),
     }
 }
 
@@ -67,7 +68,7 @@ fn editor(ui: &mut egui::Ui, plugin: &str, field: &Field, value: &mut String) {
                         ("daozai.live-pay", "pinned_show", "alternate") => "輪換",
                         ("daozai.world-clock", "pinned_city", "first") => "列表第一城",
                         ("daozai.world-clock", "pinned_city", "selected") => "頁面選中",
-                        _ => choice.label.as_str(),
+                        _ => crate::s2t::shown(&choice.label, false),
                     };
                     (choice.value.as_str(), label)
                 })
@@ -98,7 +99,7 @@ fn editor(ui: &mut egui::Ui, plugin: &str, field: &Field, value: &mut String) {
                 ("daozai.gold", "alert_usd") => " 美元/盎司",
                 ("daozai.gold", "alert_cny") => " 元/克",
                 ("daozai.live-pay", "salary") => " 元",
-                _ => field.unit.as_deref().unwrap_or_default(),
+                _ => crate::s2t::shown(field.unit.as_deref().unwrap_or_default(), false),
             };
             let mut control = egui::DragValue::new(&mut number)
                 .range(min..=f64::from(field.max.unwrap()))
@@ -364,7 +365,7 @@ fn list_field(ui: &mut egui::Ui, plugin: &str, field: &Field, value: &mut String
     let mut submit = false;
     let max_items = field.max_items.unwrap();
     ui.horizontal_wrapped(|ui| {
-        if add_label.is_none() { ui.label(&field.label); }
+        if add_label.is_none() { ui.label(crate::s2t::shown(&field.label, false)); }
         if ui
             .add_enabled(rows.len() < max_items, egui::Button::new(add_label.unwrap_or("新增一行")))
             .clicked()

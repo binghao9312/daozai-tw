@@ -213,7 +213,5 @@ pub(super) fn split_output(raw: &str) -> Result<(Value, Value)> {
     if serde_json::to_vec(&output)?.len() > limit {
         return Err(fail(if canvas { "外掛畫面有誤：外掛輸出超過 64 KiB" } else { "外掛輸出超過 16 KiB" }));
     }
-    // 臺灣版：外掛輸出只用於顯示，轉為繁體；私有儲存已在上面分出，原樣交回外掛。
-    crate::s2t::display_json(&mut output);
     Ok((output, storage))
 }

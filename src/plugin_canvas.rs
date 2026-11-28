@@ -113,6 +113,28 @@ impl Canvas {
         }
         check(&self.nodes, &exists)
     }
+
+    /// 臺灣版：畫布通過全部檢查後，只把畫面文字、懸停提示與圖表提示轉為繁體；
+    /// 圖片、字型、ID、繫結名稱（含文字裡的 `{名稱}` 佔位符）與點擊動作保留原文。
+    pub(crate) fn localize(&mut self, simplified_source: bool) {
+        fn nodes(list: &mut [Node], simplified: bool) {
+            for node in list {
+                match &mut node.kind {
+                    Kind::Text { text, .. } => *text = crate::s2t::localize_template(text, simplified),
+                    Kind::Group { group, .. } => nodes(group, simplified),
+                    _ => {}
+                }
+                if let Some(hint) = node.hover.as_mut().and_then(|hover| hover.hint.as_mut()) {
+                    *hint = crate::s2t::localize(hint, simplified);
+                }
+                for tip in &mut node.tips {
+                    tip.label = crate::s2t::localize(&tip.label, simplified);
+                    tip.value = crate::s2t::localize(&tip.value, simplified);
+                }
+            }
+        }
+        nodes(&mut self.nodes, simplified_source);
+    }
 }
 
 pub(crate) fn valid_image_path(path: &str) -> bool {

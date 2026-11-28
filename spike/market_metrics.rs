@@ -429,7 +429,7 @@ pub(super) mod tests {
             MarketMetrics::with_endpoint(&dir.0, Some(endpoint.clone()), "preview", "preview");
         let local = BTreeMap::from([
             (ID.into(), "發薪倒計時".into()),
-            ("dev.local".into(), "本地插件".into()),
+            ("dev.local".into(), "本地外掛".into()),
         ]);
         metrics.sync_favorites(&local, [ID].into_iter());
         drop(metrics);

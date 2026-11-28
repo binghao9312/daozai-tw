@@ -81,6 +81,14 @@ pub(super) struct ScriptNotice {
 }
 
 impl ScriptNotice {
+    /// 臺灣版：標題與內文轉繁體；去重用的 id 保留原文，升級後既有提醒紀錄仍對得上。
+    pub(super) fn localize(&mut self, simplified_source: bool) {
+        self.title = crate::s2t::localize(&self.title, simplified_source);
+        if let Some(body) = self.body.as_mut() {
+            *body = crate::s2t::localize(body, simplified_source);
+        }
+    }
+
     pub(super) fn valid(&self) -> bool {
         valid_text(&self.id, 128)
             && valid_text(&self.title, 40)
@@ -489,7 +497,7 @@ impl LocalPlugins {
                 if !record.notice_history.accept(&notice.id, now_ms) {
                     return None;
                 }
-                let name = record.package.as_ref()?.manifest.name.clone();
+                let name = record.package.as_ref()?.manifest.shown_name().to_owned();
                 let data = serde_json::to_vec(&record).ok()?;
                 // 提醒回执和私有数据共用可重启读取的原子快照。
                 if data.len() > 2 * 1024 * 1024

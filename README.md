@@ -110,7 +110,7 @@ Windows 桌面資訊島，抬眼就能看訊息、音樂歌詞、日程、天氣
 
 ## AI 還剩多少額度，抬眼就知道
 
-![AI Usage面板：Codex 額度、WorkBuddy 積分與 DeepSeek 餘額](docs/images/readme/ai-quota.webp)
+![AI Usage 面板：Codex 額度、WorkBuddy 積分與 DeepSeek 餘額](docs/images/readme/ai-quota.webp)
 
 支援 **Codex、Claude、Antigravity、Gemini、Kimi、Grok Bot、GLM Coding Plan、WorkBuddy、DeepSeek、Kiro、OpenCode Go、MiniMax Coding Plan 與自訂中轉站**。
 
@@ -120,7 +120,7 @@ Windows 桌面資訊島，抬眼就能看訊息、音樂歌詞、日程、天氣
 - **Claude**：只讀取桌面版本機用量歷史與快取，或接收 Claude Code 官方狀態列輸出；島仔不使用 Claude 登入權杖，也不請求 Claude 額度介面。資料隨官方用戶端使用更新，桌面版快取有效時自動顯示重置時間，讀取不到時顯示未知。
 - **Gemini**：支援 Chrome 144+ 原生授權連線，讀取官網的 5 小時與每週額度，無需擴充功能。先在 Chrome 登入 Gemini，首次在 `chrome://inspect/#remote-debugging` 開啟連線，回島仔點選連線並在 Chrome 允許授權；工作階段加密儲存在本機，之後獨立重新整理。進階設定保留手動 Cookie 連線。
 - **Kiro**：只讀識別 Kiro 登入快取並驗證使用者，顯示方案、有效試用與贈送及加購點數與明細，超額上限單獨顯示；支援美國東部和歐洲中部區域。不自動續期，登入過期時請在 Kiro 中重新登入。
-- **GLM Coding Plan / ZCode**：填寫 Coding Plan 方案 Key 查詢額度；本機 ZCode 舊連線可在 AI Usage設定中重新連線。
+- **GLM Coding Plan / ZCode**：填寫 Coding Plan 方案 Key 查詢額度；本機 ZCode 舊連線可在 AI Usage 設定中重新連線。
 - **WorkBuddy**：檢視剩餘積分；優先識別本機用戶端登入，也可在預設瀏覽器完成授權。
 - **DeepSeek / OpenCode Go / MiniMax Coding Plan**：使用方案或 API 金鑰連線檢視帳戶餘額與額度。
 - **中轉站**：自動識別通用餘額、New API 和 Sub2API，保留 One API 相容計費介面；New API 可用使用者 Token 查詢帳戶餘額。進階設定支援貼上 CC Switch 的 `request` / `extractor` 自訂查詢腳本，腳本與憑據加密儲存在本機，支援選擇彩色圖示及連線本機 HTTP 服務（`localhost`、`127.0.0.1` 或 `[::1]`）。

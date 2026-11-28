@@ -121,7 +121,7 @@ fn script_settings_controls_save_values_in_the_owner_page() -> Result<()> {
     let mut draw = |ui: &mut egui::Ui| host.settings(ui, "tasks", true);
     let first = frame(&ctx, vec![], &mut draw);
     assert!(has_text(&first, "設定控制元件測試"));
-    assert!(has_text(&first, "插件"));
+    assert!(has_text(&first, "外掛"));
     let switch = ctx
         .read_response(egui::Id::new(("settings-plugin-switch", format!("{ID}:switch"))))
         .expect("指令碼外掛設定開關")
@@ -626,24 +626,24 @@ fn market_buttons_install_and_update_an_existing_sample() -> Result<()> {
             frame(&ctx, vec![], |ui| draw(host, ui));
             std::thread::sleep(Duration::from_millis(2));
         }
-        assert!(!host.market_busy(), "測試集市操作未完成");
+        assert!(!host.market_busy(), "測試市集操作未完成");
     };
     let official = frame(&ctx, vec![], |ui| draw(&mut host, ui));
     assert!(ctx
         .read_response(egui::Id::new("plugin-market-refresh"))
         .is_some());
     assert!(!has_text(&official, "發薪倒計時"));
-    assert!(!has_text(&official, "匯入測試集市目錄…"));
+    assert!(!has_text(&official, "匯入測試市集目錄…"));
     click_button(&mut host, "已安裝");
     click_button(&mut host, "開發者工具");
     let developers = frame(&ctx, vec![], |ui| draw(&mut host, ui));
-    assert!(has_text(&developers, "匯入測試集市目錄…"));
+    assert!(has_text(&developers, "匯入測試市集目錄…"));
     click_button(&mut host, "关闭");
-    click_button(&mut host, "集市");
+    click_button(&mut host, "市集");
     click_button(&mut host, "本地測試");
     assert!(has_text(
         &frame(&ctx, vec![], |ui| draw(&mut host, ui)),
-        "本地測試集市"
+        "本地測試市集"
     ));
     click_button(&mut host, "安裝");
     finish(&mut host);
@@ -661,7 +661,7 @@ fn market_buttons_install_and_update_an_existing_sample() -> Result<()> {
     let second = files.join("second.zip");
     market::pack(&updated, &second)?;
     market::submit(&second, &catalog)?;
-    click_button(&mut host, "集市");
+    click_button(&mut host, "市集");
     click_button(&mut host, "本地測試");
     click_button(&mut host, "重新整理目錄");
     let available = frame(&ctx, vec![], |ui| draw(&mut host, ui));
@@ -838,12 +838,12 @@ fn official_market_only_requests_uncached_data_or_explicit_refresh() -> Result<(
     assert_requests("首次開啟", &["目錄 GET", "統計 GET", "ZIP GET"]);
     assert!(
         host.market_stats_repaint_delay().is_none(),
-        "空閒集市無需定時重新整理"
+        "空閒市集無需定時重新整理"
     );
     click_button(&mut host, "收藏 0");
     click_button(&mut host, "全部");
     click_button(&mut host, "已安裝");
-    click_button(&mut host, "去插件集市");
+    click_button(&mut host, "去外掛市集");
     click_button(&mut host, "本地測試");
     click_button(&mut host, "官方");
     click_button(&mut host, "發薪倒計時");
@@ -990,7 +990,7 @@ fn material_management_waits_for_permission_and_offers_to_enable_compatibility()
     let settings = frame(&ctx, vec![], |ui| {
         host.material_settings(ui, None, false);
     });
-    for expected in ["0.50px", "0.500", "插件"] {
+    for expected in ["0.50px", "0.500", "外掛"] {
         assert!(
             settings.shapes.iter().any(|shape| {
                 matches!(&shape.shape, egui::Shape::Text(text) if text.galley.text() == expected)
@@ -1013,7 +1013,7 @@ fn header_tabs_keep_market_on_the_left_in_a_right_aligned_title_row() {
     crate::theme::load_fonts(&ctx);
     let out = frame(&ctx, vec![], |ui| {
         ui.horizontal(|ui| {
-            ui.label("插件");
+            ui.label("外掛");
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 host.header_tabs(ui)
             });
@@ -1028,7 +1028,7 @@ fn header_tabs_keep_market_on_the_left_in_a_right_aligned_title_row() {
             })
             .unwrap_or_else(|| panic!("找不到 {label}"))
     };
-    assert!(x("集市") < x("已安裝"));
+    assert!(x("市集") < x("已安裝"));
     let _ = fs::remove_dir_all(dir);
 }
 
@@ -1084,7 +1084,7 @@ fn market_channel_toolbar_keeps_categories_clickable_at_narrow_width() -> Result
             _ => None,
         }).unwrap_or_else(|| panic!("找不到 {label}"))
     };
-    let online = if option_env!("DAOZAI_TEST_BUILD").is_some() { "預覽集市" } else { "官方" };
+    let online = if option_env!("DAOZAI_TEST_BUILD").is_some() { "預覽市集" } else { "官方" };
     let channel_bottom = bounds(online).bottom().max(bounds("本地測試").bottom());
     for label in ["全部", "外觀", "頁面管理", "獨立功能", "日程", "待辦與置物", "AI Usage", "無線裝置"] {
         assert!(bounds(label).top() > channel_bottom, "{label} 與頻道工具行重疊");

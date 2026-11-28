@@ -35,6 +35,13 @@ pub(crate) struct StatusCounter {
 }
 
 impl StatusCounter {
+    /// 臺灣版：前後綴只用於顯示，通過檢查後轉繁體。
+    pub(crate) fn localize(&mut self, text: &dyn Fn(&str) -> String) {
+        for part in [&mut self.prefix, &mut self.suffix].into_iter().flatten() {
+            *part = text(part);
+        }
+    }
+
     pub(crate) fn valid(&self) -> bool {
         self.start_value.is_finite()
             && self.per_second.is_finite()
@@ -107,6 +114,10 @@ enum ClockFormat {
 }
 
 impl StatusClock {
+    pub(crate) fn localize(&mut self, text: &dyn Fn(&str) -> String) {
+        self.label = text(&self.label);
+    }
+
     pub(super) fn valid(&self) -> bool {
         valid_text(&self.label, 28) && (-840..=840).contains(&self.utc_offset_minutes)
     }
@@ -147,6 +158,13 @@ pub(crate) enum CountdownFormat {
 }
 
 impl StatusCountdown {
+    pub(crate) fn localize(&mut self, text: &dyn Fn(&str) -> String) {
+        self.label = text(&self.label);
+        if let Some(done) = self.done_label.as_mut() {
+            *done = text(done);
+        }
+    }
+
     pub(crate) fn valid(&self) -> bool {
         valid_text(&self.label, 28)
             && valid_timestamp(self.target_at)

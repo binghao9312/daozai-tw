@@ -323,7 +323,7 @@ fn draw_plugin_quota(c:&Card,name:&str,quota:&crate::quota_plugin::PluginQuota){
     }else{
         c.centered_text(103.0,105.0,"用量",12.0,W::Semibold,theme::GRAY,H::Center);
     }
-    c.text(157.0,64.0,&c.fit(&format!("{name} · 插件"),12.0,W::Semibold,197.0),12.0,W::Semibold,theme::WHITE,H::Left);
+    c.text(157.0,64.0,&c.fit(&format!("{name} · 外掛"),12.0,W::Semibold,197.0),12.0,W::Semibold,theme::WHITE,H::Left);
     let now=chrono::Local::now();
     for (i,window) in quota.windows.iter().enumerate(){
         let y=83.0+i as f32*23.0;
@@ -633,7 +633,7 @@ impl App {
                 #[cfg(feature = "sdk-js")]
                 Source::Plugin(index)=>{
                     let (id,name,_)=plugin_sources[index];
-                    (name,format!("quota-plugin-{id}"),format!("{name} · 插件"),plugin_quota_colors())
+                    (name,format!("quota-plugin-{id}"),format!("{name} · 外掛"),plugin_quota_colors())
                 },
             };
             let x=59.0+column as f32*99.0;let on=start+column==pos;let color=colors[0];
@@ -714,7 +714,7 @@ impl App {
             if let Some(q)=snapshot.and_then(|s|s.relay.as_ref()){
                 if let Some(amount)=q.primary(){
                     let exhausted=amount.remaining.is_some_and(|n|n<=0.0)&&!amount.unlimited;
-                    let title=if matches!(amount.scope,quota::relay::Scope::Account){if amount.label=="賬戶餘額"{"賬戶餘額".into()}else{"賬戶剩餘額度".into()}}else if amount.label=="剩餘額度"{"剩餘額度".into()}else{format!("{}剩餘",amount.label)};
+                    let title=if matches!(amount.scope,quota::relay::Scope::Account){if amount.label=="帳戶餘額"{"帳戶餘額".into()}else{"帳戶剩餘額度".into()}}else if amount.label=="剩餘額度"{"剩餘額度".into()}else{format!("{}剩餘",amount.label)};
                     c.text(125.0,78.0,&c.fit(&title,11.0,W::Semibold,176.0),11.0,W::Semibold,theme::GRAY,H::Left);
                     let value=amount.remaining_text();let size=23.0*(225.0/c.text_w(&value,23.0,W::Semibold).max(225.0));
                     c.text(125.0,109.0,&value,size,W::Semibold,if exhausted{Color32::from_rgb(255,166,77)}else{theme::WHITE},H::Left);
@@ -724,9 +724,9 @@ impl App {
                     }else{format!("{} · 以站點返回單位為準",q.source)};
                     c.text(125.0,132.0,&c.fit(&detail,10.5,W::Regular,225.0),10.5,W::Regular,if exhausted{Color32::from_rgb(255,166,77)}else{theme::GRAY},H::Left);
                 }else{
-                    c.text(125.0,78.0,"賬戶餘額與套餐用量",11.0,W::Semibold,theme::GRAY,H::Left);
+                    c.text(125.0,78.0,"帳戶餘額與套餐用量",11.0,W::Semibold,theme::GRAY,H::Left);
                     c.text(125.0,109.0,q.unavailable_text(),18.0,W::Semibold,theme::WHITE,H::Left);
-                    c.text(125.0,132.0,if a.provider==Provider::NewApi{"請檢查查詢模板或賬戶查詢權限"}else{"請到站點檢視賬戶餘額或套餐"},10.5,W::Regular,theme::GRAY,H::Left);
+                    c.text(125.0,132.0,if a.provider==Provider::NewApi{"請檢查查詢模板或帳戶查詢權限"}else{"請到站點檢視帳戶餘額或套餐"},10.5,W::Regular,theme::GRAY,H::Left);
                 }
                 if c.hit(310.0,60.0,47.0,22.0,("relay-details",&a.id)).on_hover_text("檢視全部週期與用量").clicked(){
                     self.quota.detail_account=Some(a.id.clone());self.settings_tab=11;self.open_settings();
@@ -1026,7 +1026,7 @@ impl App {
             if self.quota.provider==Provider::NewApi{
                 ui.add_enabled_ui(self.quota.api_connecting.is_none(),|ui|{
                     let previous=self.quota.relay_user_token;
-                    ui.horizontal_wrapped(|ui|{ui.label("連線方式");ui.selectable_value(&mut self.quota.relay_user_token,false,"API Key");ui.selectable_value(&mut self.quota.relay_user_token,true,"使用者 Token（賬戶餘額）");});
+                    ui.horizontal_wrapped(|ui|{ui.label("連線方式");ui.selectable_value(&mut self.quota.relay_user_token,false,"API Key");ui.selectable_value(&mut self.quota.relay_user_token,true,"使用者 Token（帳戶餘額）");});
                     if previous!=self.quota.relay_user_token{self.quota.api_key.clear();self.quota.relay_user_id.clear();self.quota.note.clear();}
                 });
             }
@@ -1040,14 +1040,14 @@ impl App {
                     if provider.relay(){
                         if self.quota.connect_target.is_some(){ui.label(format!("使用已儲存的 {} 介面",provider.name()));}
                         else if !self.quota.relay_manual&&!user_token{ui.label("自動識別站點型別");}
-                        ui.label(if custom{"支援貼上 CC Switch 的 request / extractor 查詢指令碼。"}else if user_token{"填寫 New API 站點個人設定中的 Access Token 和使用者 ID，查詢賬戶餘額。"}else{"填寫站點網站地址和 API Key，讀取站點提供的用量。"});
+                        ui.label(if custom{"支援貼上 CC Switch 的 request / extractor 查詢指令碼。"}else if user_token{"填寫 New API 站點個人設定中的 Access Token 和使用者 ID，查詢帳戶餘額。"}else{"填寫站點網站地址和 API Key，讀取站點提供的用量。"});
                         ui.add_sized([ui.available_width(),27.0],egui::TextEdit::singleline(&mut self.quota.source).hint_text(if custom{"HTTPS 站點或本機 HTTP 位址（可含子目錄）"}else{"https://你的站點地址（可含子目錄）"}));
                         if user_token{settings_control_row(ui,"使用者 ID",64.0,|ui|{ui.add_sized([ui.available_width(),27.0],egui::TextEdit::singleline(&mut self.quota.relay_user_id).hint_text("站點個人資料中的數字 ID"))});}
                     }else if matches!(provider,Provider::MiniMax|Provider::Glm){
                         if !matches!(self.quota.source.as_str(),"cn"|"global"){self.quota.source="cn".into();}
                         ui.horizontal(|ui|{
                             ui.label("帳號地區");ui.selectable_value(&mut self.quota.source,"cn".into(),"中國區");ui.selectable_value(&mut self.quota.source,"global".into(),"國際區");
-                            if provider==Provider::Glm&&ui.small_button("取得金鑰").on_hover_text(if self.quota.source=="global"{"開啟國際區控制檯，選擇 Personal Coding Plan"}else{"開啟中國區個人程式設計套餐頁，取得套餐 Key"}).clicked(){
+                            if provider==Provider::Glm&&ui.small_button("取得金鑰").on_hover_text(if self.quota.source=="global"{"開啟國際區控制台，選擇 Personal Coding Plan"}else{"開啟中國區個人程式設計套餐頁，取得套餐 Key"}).clicked(){
                                 let url=if self.quota.source=="global"{"https://z.ai/manage-apikey/apikey-list"}else{"https://bigmodel.cn/coding-plan/personal/overview"};
                                 self.pending.push(Cmd::OpenUrl(url.into()));
                             }
@@ -1080,7 +1080,7 @@ impl App {
                 ui.label(egui::RichText::new("自動識別本機登入；需要授權時開啟預設瀏覽器。登入狀態加密儲存在本機。").size(12.0).color(ui.visuals().weak_text_color()));
                 if self.quota.workbuddy_connecting.is_some(){ui.horizontal(|ui|{ui.spinner();ui.label("請在預設瀏覽器完成官網登入…");if ui.button("取消").clicked(){self.quota.workbuddy_connecting=None;self.quota.note="已取消 WorkBuddy 連線".into();}});ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));}
             }else if self.quota.provider==Provider::DeepSeek{
-                ui.label("查詢 API 賬戶餘額，金鑰僅儲存在本機。");
+                ui.label("查詢 API 帳戶餘額，金鑰僅儲存在本機。");
                 ui.add_sized([ui.available_width(),27.0],egui::TextEdit::singleline(&mut self.quota.deepseek_key).password(true).hint_text("貼上 API Key"));
                 if ui.add_enabled(self.quota.deepseek_connecting.is_none()&&!self.quota.deepseek_key.trim().is_empty(),egui::Button::new("驗證並連線")).clicked(){self.quota.note.clear();self.quota.deepseek_connecting=Some(quota::deepseek::Connect::start(self.quota.alias.clone(),std::mem::take(&mut self.quota.deepseek_key)));}
                 if self.quota.deepseek_connecting.is_some(){ui.spinner();ui.label("正在連線 DeepSeek…");ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));}

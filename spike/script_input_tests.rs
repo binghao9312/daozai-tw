@@ -131,8 +131,7 @@ fn schedule_selects_early_refresh_and_clamps_near_past_or_distant_dates() {
 fn output_and_storage_have_independent_limits() -> Result<()> {
     let raw = json!({"card":"测试", "storage":"a".repeat(256 * 1024 - 2)}).to_string();
     let (output, storage) = script_settings::split_output(&raw)?;
-    assert_eq!(output["card"], "測試", "臺灣版顯示外掛輸出時轉為繁體");
-    assert_eq!(storage.as_str().unwrap().len(), 256 * 1024 - 2, "私有儲存原樣交回");
+    assert_eq!(output["card"], "测试", "拆分階段保留外掛原文，通過驗證後才轉繁體顯示");
     assert_eq!(storage.as_str().unwrap().len(), 256 * 1024 - 2);
     let raw = json!({"card":"测试", "storage":"a".repeat(256 * 1024)}).to_string();
     assert!(script_settings::split_output(&raw)
@@ -257,5 +256,66 @@ fn records_restore_maximum_package_data_and_storage_after_json_escaping() -> Res
     drop(host);
     fs::remove_file(path)?;
     fs::remove_dir(dir)?;
+    Ok(())
+}
+
+#[test]
+fn taiwan_display_conversion_runs_after_validation_and_keeps_machine_values() -> Result<()> {
+    let raw = json!({
+        "card": "距离发薪还有 3 天",
+        "status": {
+            "state": "idle",
+            "label": "设备信息",
+            "tags": ["实时刷新"],
+            "actions": [{"id": "refresh", "label": "自动刷新中", "copy": "复制的简体原文"}],
+            "fields": [{"key": "note", "label": "备注", "value": "用户输入的原文", "max": 20}],
+            "items": [{"label": "条目", "detail": "详细说明", "copy": "简体复制内容"}]
+        }
+    })
+    .to_string();
+    let (output, _) = script_settings::split_output(&raw)?;
+    assert_eq!(output["status"]["actions"][0]["label"], "自动刷新中", "驗證前不能改外掛原文");
+    let mut output: Output = serde_json::from_value(output)?;
+    assert!(output.status.as_ref().unwrap().valid(), "原文 5 字按鈕必須通過驗證");
+    output.localize(crate::s2t::is_simplified("设备信息"));
+    let status = output.status.unwrap();
+    assert_eq!(output.card, "距離發薪還有 3 天");
+    assert_eq!(status.label, "裝置資訊");
+    assert_eq!(status.tags, ["即時重新整理"]);
+    assert_eq!(status.actions[0].label, "自動重新整理中", "加長的字只影響顯示");
+    assert_eq!(status.actions[0].id, "refresh");
+    assert_eq!(status.actions[0].copy.as_deref(), Some("复制的简体原文"));
+    assert_eq!(status.fields[0].label, "備註");
+    assert_eq!(status.fields[0].value.as_deref(), Some("用户输入的原文"), "表單值原樣回傳給外掛");
+    assert_eq!(status.items[0].detail.as_deref(), Some("詳細說明"));
+    assert_eq!(status.items[0].copy.as_deref(), Some("简体复制内容"));
+    Ok(())
+}
+
+#[test]
+fn manifest_stays_raw_and_title_accent_follows_the_shown_name() -> Result<()> {
+    let manifest = |name: &str, accent: &str| {
+        json!({
+            "api": API_VERSION, "id": "example.taiwan", "name": name, "author": "小明",
+            "version": "1.0.0", "runtime": "js", "entry": "main.js", "owner": "status",
+            "capabilities": ["status.page"], "refreshSeconds": 300, "dataVersion": 1,
+            "cover": "cover.png", "titleAccent": accent,
+            "permissions": {}, "settings": []
+        })
+        .to_string()
+    };
+    for (name, accent, shown, shown_accent) in [
+        ("设备信息", "信息", "裝置資訊", "資訊"),
+        ("实时性能", "性能", "即時效能", "效能"),
+        ("我的头发", "发", "我的頭髮", "髮"),
+        ("天氣小幫手", "小幫手", "天氣小幫手", "小幫手"),
+    ] {
+        let decoded = Manifest::decode(&manifest(name, accent))?;
+        assert_eq!(decoded.name, name, "清單原文不變（快照、打包與市集比對都用原文）");
+        assert_eq!(decoded.title_accent.as_deref(), Some(accent));
+        assert_eq!(decoded.shown_name(), shown);
+        assert_eq!(decoded.shown_title_accent(), Some(shown_accent), "{name}");
+        assert!(shown.ends_with(shown_accent));
+    }
     Ok(())
 }

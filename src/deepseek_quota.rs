@@ -27,7 +27,7 @@ impl Balance {
 pub struct Wallet {pub available:bool,pub balances:Vec<Balance>}
 impl Wallet {pub fn primary(&self)->&Balance{self.balances.iter().find(|b|b.currency=="CNY").unwrap_or(&self.balances[0])}}
 pub fn parse(v:&Value)->Result<Snapshot,String>{
-    let available=v["is_available"].as_bool().ok_or("餘額響應缺少賬戶狀態")?;
+    let available=v["is_available"].as_bool().ok_or("餘額響應缺少帳戶狀態")?;
     let rows=v["balance_infos"].as_array().filter(|rows|!rows.is_empty()).ok_or("服務未返回餘額")?;
     let mut balances=Vec::new();
     for row in rows{

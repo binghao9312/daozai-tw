@@ -68,7 +68,7 @@ Outlook、Hotmail、Live 和 Microsoft 365 雲信箱需要 OAuth 授權，目前
 
 ## AI Usage
 
-先登入相應工具，再在島仔 AI Usage設定中識別本機帳號。多個帳號可分別命名、選擇配色並決定是否常駐。
+先登入相應工具，再在島仔 AI Usage 設定中識別本機帳號。多個帳號可分別命名、選擇配色並決定是否常駐。
 
 - **Antigravity**：請先在官方 CLI 完成登入，再於島仔新增來源讀取帳號額度。
 - **Codex、Claude、Kimi**：登入由各自用戶端管理。Claude 桌面版僅讀取本機歷史和用量快取，切換帳號後需等待新記錄；啟用 Claude Code 本機採集時會寫入採集指令碼並保留既有狀態列設定。

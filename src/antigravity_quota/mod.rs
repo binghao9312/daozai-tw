@@ -99,7 +99,9 @@ fn stamp(agy: &Path) -> Option<String> {
 #[cfg(any(windows, test))]
 fn guarded(guard: &Path, agy: &Path) -> Option<String> {
     let v: serde_json::Value = serde_json::from_slice(&std::fs::read(guard).ok()?).ok()?;
-    if v["agy"].as_str() == agy.to_str() && v["stamp"].as_str() == stamp(agy).as_deref() {
+    // 讀不到執行檔時間就無法確認是同一版 agy，不當作仍受保護（避免兩邊都是空值時誤判相同）。
+    let current = stamp(agy)?;
+    if v["agy"].as_str() == agy.to_str() && v["stamp"].as_str() == Some(current.as_str()) {
         return Some(TRIPPED.into());
     }
     clear_guard_at(guard);
@@ -111,9 +113,9 @@ fn trip_guard(guard: &Path, agy: &Path) {
     if let Some(parent) = guard.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
-    let _ = std::fs::write(
+    let _ = crate::model::atomic_write(
         guard,
-        serde_json::json!({"agy": agy.to_str(), "stamp": stamp(agy)}).to_string(),
+        serde_json::json!({"agy": agy.to_str(), "stamp": stamp(agy)}).to_string().as_bytes(),
     );
 }
 
@@ -137,6 +139,10 @@ pub(super) fn discover() -> Option<PathBuf> {
 #[cfg(windows)]
 const TIMEOUT_RETRY: u64 = 1800;
 
+/// `/credits` 逾時後，到這個時間（Unix 秒）之前只查 `/usage`，不再每次輪詢都重跑 `/credits`。
+#[cfg(windows)]
+static CREDITS_RETRY_AT: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
+
 pub(super) fn fetch(source: &Path) -> Result<super::Snapshot, (String, u64)> {
     #[cfg(windows)]
     {
@@ -155,23 +161,35 @@ pub(super) fn fetch(source: &Path) -> Result<super::Snapshot, (String, u64)> {
             plan: "當前 CLI 帳號".into(),
             ..Default::default()
         };
-        let usage_report = cli::report(&exe, false);
+        // 版本與斜線指令設定每次輪詢只核對一次，/usage 和 /credits 共用。
+        let usage_report = cli::preflight(&exe).and_then(|()| cli::report(&exe, false));
         snapshot.at = chrono::Utc::now().timestamp();
         let details = match usage_report {
             Ok(json) => {
                 let usage = parse::usage(&json).map_err(|error| (error, 60))?;
                 snapshot.windows = usage.windows;
                 // 兩個報告都不含帳號 ID，單獨記錄積分的查詢時間，不將其視為同一時刻的讀數。
-                let credits = match cli::report(&exe, true) {
-                    Ok(json) => parse::credits(&json),
-                    Err(Failure::Consumed) => {
-                        trip_guard(&guard, &exe);
-                        return Err((TRIPPED.into(), 0));
+                use std::sync::atomic::Ordering;
+                let now = chrono::Utc::now().timestamp();
+                let credits = if CREDITS_RETRY_AT.load(Ordering::Relaxed) > now {
+                    None
+                } else {
+                    match cli::report(&exe, true) {
+                        Ok(json) => parse::credits(&json),
+                        Err(Failure::Consumed) => {
+                            trip_guard(&guard, &exe);
+                            return Err((TRIPPED.into(), 0));
+                        }
+                        Err(Failure::Login | Failure::UnsupportedMode(_)) => {
+                            return Err(("CLI 登入狀態已變化，請確認當前帳號後重新整理".into(), 0))
+                        }
+                        // 與 /usage 相同：逾時可能是指令被當成對話還在跑，30 分鐘內不再查積分。
+                        Err(Failure::Temporary(error)) if error == cli::TIMEOUT => {
+                            CREDITS_RETRY_AT.store(now + TIMEOUT_RETRY as i64, Ordering::Relaxed);
+                            None
+                        }
+                        Err(_) => None,
                     }
-                    Err(Failure::Login | Failure::UnsupportedMode(_)) => {
-                        return Err(("CLI 登入狀態已變化，請確認當前帳號後重新整理".into(), 0))
-                    }
-                    Err(_) => None,
                 };
                 Details {
                     credits,

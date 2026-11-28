@@ -257,7 +257,7 @@ mod tests {
             ("id", json!("example.receiver")),
             ("api_version", json!(3)),
             ("version", json!(" ")),
-            ("cover_png", json!("封面由插件包提供")),
+            ("cover_png", json!("封面由外掛包提供")),
             (
                 "receivers",
                 json!([{"vid": "0000", "pid": "0001", "name": "接收器"}]),

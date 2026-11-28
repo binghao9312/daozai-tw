@@ -24,6 +24,16 @@ pub(crate) struct PluginQuotaWindow {
 }
 
 impl PluginQuota {
+    /// 臺灣版：額度窗口的名稱與單位只用於顯示，通過檢查後轉繁體。
+    pub(crate) fn localize(&mut self, text: &dyn Fn(&str) -> String) {
+        for window in &mut self.windows {
+            window.label = text(&window.label);
+            if let Some(unit) = window.unit.as_mut() {
+                *unit = text(unit);
+            }
+        }
+    }
+
     pub(crate) fn valid(&self) -> bool {
         (1..=3).contains(&self.windows.len())
             && self.expires_at.is_none_or(valid_timestamp)

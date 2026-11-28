@@ -170,7 +170,7 @@ impl Position {
 }
 
 fn json(response: ureq::Response) -> Result<Value, String> {
-    serde_json::from_reader(response.into_reader().take(1024 * 1024)).map_err(|_| "响应格式无效".to_string())
+    serde_json::from_reader(response.into_reader().take(1024 * 1024)).map_err(|_| "回應格式無效".to_string())
 }
 
 fn get(agent: &ureq::Agent, url: &url::Url, service: &str) -> Result<Value, String> {
@@ -183,7 +183,7 @@ fn get_with_proxy(agent: &ureq::Agent, url: &url::Url, service: &str, proxy: Opt
         Err((error,retryable))=>{
             if retryable {if let Some(proxy)=proxy {
                 return request(&http_agent_for(Some(proxy)),url,service,"proxy")
-                    .map_err(|(last,_)|format!("{service}：直连{error}；代理{last}"));
+                    .map_err(|(last,_)|format!("{service}：直連{error}；代理{last}"));
             }}
             Err(format!("{service}：{error}"))
         }
@@ -195,16 +195,16 @@ fn request(agent: &ureq::Agent, url: &url::Url, service: &str, route: &str) -> R
     let mut detail="ok".to_string();
     let result=agent.get(url.as_str()).set("Accept", "application/json").set("User-Agent",concat!("Daozai/",env!("CARGO_PKG_VERSION"))).call()
         .map_err(|error| match error {
-            ureq::Error::Status(code, _) => {detail=format!("http_{code}");(format!("服务返回 {code}"),code>=500 || code==403 || code==408)},
+            ureq::Error::Status(code, _) => {detail=format!("http_{code}");(format!("服務回傳 {code}"),code>=500 || code==403 || code==408)},
             ureq::Error::Transport(error) => {
                 let io_kind=std::error::Error::source(&error).and_then(|cause|cause.downcast_ref::<std::io::Error>()).map(|error|error.kind());
                 detail=format!("{:?}/{io_kind:?}",error.kind());
                 let message=match error.kind() {
-                    ureq::ErrorKind::Dns => "域名解析失败",
-                    ureq::ErrorKind::ProxyConnect => "代理连接失败",
-                    ureq::ErrorKind::ProxyUnauthorized => "代理认证失败",
-                    _ if io_kind==Some(std::io::ErrorKind::TimedOut) || io_kind==Some(std::io::ErrorKind::WouldBlock) => "请求超时",
-                    _ => "网络连接失败，请检查网络或代理",
+                    ureq::ErrorKind::Dns => "域名解析失敗",
+                    ureq::ErrorKind::ProxyConnect => "代理連線失敗",
+                    ureq::ErrorKind::ProxyUnauthorized => "代理認證失敗",
+                    _ if io_kind==Some(std::io::ErrorKind::TimedOut) || io_kind==Some(std::io::ErrorKind::WouldBlock) => "請求逾時",
+                    _ => "網路連線失敗，請檢查網路或代理",
                 };
                 (message.to_string(),true)
             }
@@ -238,7 +238,7 @@ pub fn locate(agent: &ureq::Agent) -> Result<Position, String> {
 
 fn locate_with_sources(agent: &ureq::Agent, sources: &[(&str,bool)], proxy: Option<&str>) -> Result<Position,String> {
     let mut retry=vec![true;sources.len()];
-    let mut last_error="自动定位暂不可用，请手动选择城市".to_string();
+    let mut last_error="自動定位暫不可用，請手動選擇城市".to_string();
     // 先嚐試兩個直連服務，再回退到已配置的代理，避免主服務故障時過早採用代理出口的位置。
     for through_proxy in [false,true] {
         if through_proxy && (proxy.is_none() || !retry.iter().any(|retry|*retry)) {break;}
@@ -246,13 +246,13 @@ fn locate_with_sources(agent: &ureq::Agent, sources: &[(&str,bool)], proxy: Opti
         let client=if through_proxy {configured=http_agent_for(proxy);&configured}else{agent};
         for (index,&(address,backup)) in sources.iter().enumerate() {
             if !retry[index] {continue;}
-            let url=url::Url::parse(address).map_err(|_|"定位服务地址无效")?;
-            match request(client,&url,"自动定位",if through_proxy{"proxy"}else{"direct"}) {
+            let url=url::Url::parse(address).map_err(|_|"定位服務地址無效")?;
+            match request(client,&url,"自動定位",if through_proxy{"proxy"}else{"direct"}) {
                 Ok(value)=>{
                     retry[index]=false;
                     match parse_location(&value,backup) {Ok(position)=>return Ok(position),Err(error)=>last_error=error}
                 }
-                Err((error,retryable))=>{retry[index]=retryable;last_error=format!("自动定位：{error}");}
+                Err((error,retryable))=>{retry[index]=retryable;last_error=format!("自動定位：{error}");}
             }
         }
     }
@@ -260,16 +260,16 @@ fn locate_with_sources(agent: &ureq::Agent, sources: &[(&str,bool)], proxy: Opti
 }
 
 fn parse_location(value: &Value, backup: bool) -> Result<Position,String> {
-    if !backup && !value["success"].as_bool().unwrap_or(false) { return Err("自动定位失败，请在设置里填写城市".into()); }
-    let lat = value["latitude"].as_f64().ok_or("定位结果缺少坐标")?;
-    let lon = value["longitude"].as_f64().ok_or("定位结果缺少坐标")?;
+    if !backup && !value["success"].as_bool().unwrap_or(false) { return Err("自動定位失敗，請在設定裡填寫城市".into()); }
+    let lat = value["latitude"].as_f64().ok_or("定位結果缺少座標")?;
+    let lon = value["longitude"].as_f64().ok_or("定位結果缺少座標")?;
     let fields=if backup {["cityName","regionName","countryName"]}else{["city","region","country"]};
     let label = fields.iter().find_map(|key|value[*key].as_str().filter(|s| !s.trim().is_empty()));
-    if backup && label.is_none() {return Err("定位结果缺少地区".into());}
-    let label=label.unwrap_or("当地").trim().to_string();
+    if backup && label.is_none() {return Err("定位結果缺少地區".into());}
+    let label=label.unwrap_or("當地").trim().to_string();
     let region=value[fields[1]].as_str().unwrap_or_default().to_string();
     let position=Position { lat, lon, label, region };
-    if !position.valid() {return Err("定位结果坐标无效".into());}
+    if !position.valid() {return Err("定位結果座標無效".into());}
     Ok(position)
 }
 
@@ -362,7 +362,7 @@ pub fn search_cities(agent: &ureq::Agent, name: &str) -> Result<Vec<Position>, S
     let mut found=Vec::new();
     let mut error=None;
     for query in city_queries(name) {
-        let mut url=url::Url::parse("https://geocoding-api.open-meteo.com/v1/search").map_err(|_|"定位服务地址无效")?;
+        let mut url=url::Url::parse("https://geocoding-api.open-meteo.com/v1/search").map_err(|_|"定位服務地址無效")?;
         url.query_pairs_mut().append_pair("name",&query).append_pair("count","10").append_pair("language","zh").append_pair("format","json");
         match get(agent,&url,"城市搜尋") {
             Ok(value)=>found.extend(city_candidates(&value)),
@@ -375,9 +375,9 @@ pub fn search_cities(agent: &ureq::Agent, name: &str) -> Result<Vec<Position>, S
 
 fn unique_city(mut candidates: Vec<Position>, name: &str) -> Result<Position, String> {
     match candidates.len() {
-        0=>Err(format!("没找到「{name}」，请试试完整市名或英文名")),
+        0=>Err(format!("沒找到「{name}」，請試試完整市名或英文名")),
         1=>Ok(candidates.remove(0)),
-        _=>Err(format!("「{name}」有多个同名地点，请在设置的下拉列表中选择具体地区")),
+        _=>Err(format!("「{name}」有多個同名地點，請在設定的下拉選單中選擇具體地區")),
     }
 }
 
@@ -400,7 +400,7 @@ fn fetch_at(agent: &ureq::Agent, city: &str, selected: Option<&Position>) -> Res
 
 /// 已知座標時只請求一次預報介面。
 fn fetch_forecast(agent: &ureq::Agent, position: Position) -> Result<Snapshot, String> {
-    let mut url = url::Url::parse("https://api.open-meteo.com/v1/forecast").map_err(|_| "天气服务地址无效")?;
+    let mut url = url::Url::parse("https://api.open-meteo.com/v1/forecast").map_err(|_| "天氣服務地址無效")?;
     {
         let mut query = url.query_pairs_mut();
         query.append_pair("latitude", &format!("{:.4}", position.lat));
@@ -410,7 +410,7 @@ fn fetch_forecast(agent: &ureq::Agent, position: Position) -> Result<Snapshot, S
         query.append_pair("timezone", "auto");
         query.append_pair("forecast_days", &FORECAST_DAYS.to_string());
     }
-    let mut snapshot=parse(&position.label, &get(agent, &url, "天气预报")?)?;
+    let mut snapshot=parse(&position.label, &get(agent, &url, "天氣預報")?)?;
     snapshot.position=Some(position);
     Ok(snapshot)
 }
@@ -428,7 +428,7 @@ fn day_label(index: usize, date: &str) -> String {
 
 pub fn parse(place: &str, value: &Value) -> Result<Snapshot, String> {
     let current = &value["current"];
-    let temp = current["temperature_2m"].as_f64().ok_or("天气数据缺少温度")? as f32;
+    let temp = current["temperature_2m"].as_f64().ok_or("天氣資料缺少溫度")? as f32;
     let daily = &value["daily"];
     let dates: Vec<&Value> = daily["time"].as_array().map(|items| items.iter().collect()).unwrap_or_default();
     let codes = daily["weather_code"].as_array();
@@ -448,7 +448,7 @@ pub fn parse(place: &str, value: &Value) -> Result<Snapshot, String> {
             rain: rains.and_then(|items| items.get(index)).and_then(Value::as_u64).unwrap_or(0) as u32,
         });
     }
-    if days.is_empty() { return Err("天气数据不完整".into()); }
+    if days.is_empty() { return Err("天氣資料不完整".into()); }
     // timezone=auto 時 daily.sunrise/sunset 就是當地時間，直接截 HH:MM。
     let hhmm = |list: Option<&Vec<Value>>| list.and_then(|items| items.get(0)).and_then(Value::as_str)
         .and_then(|s| s.get(11..16)).map(str::to_string);
@@ -510,7 +510,7 @@ impl CitySearch {
                     self.rx=None;
                     if query==self.query {self.requested=Some(query);match result {Ok(results)=>{self.results=results;self.error=None;},Err(error)=>self.error=Some(error)}}
                 }
-                Err(TryRecvError::Disconnected)=>{self.rx=None;if self.requested.as_deref()==Some(self.query.as_str()){self.error=Some("城市搜索没有响应，请重试".into());}}
+                Err(TryRecvError::Disconnected)=>{self.rx=None;if self.requested.as_deref()==Some(self.query.as_str()){self.error=Some("城市搜尋沒有回應，請重試".into());}}
                 Err(TryRecvError::Empty)=>{}
             }
         }
@@ -724,7 +724,7 @@ impl State {
             Err(TryRecvError::Disconnected) => {
                 self.rx = None;
                 self.loading = false;
-                if enabled && !self.city_changed(city) {self.error=Some("天气服务没有响应".into());self.failures=self.failures.saturating_add(1);}
+                if enabled && !self.city_changed(city) {self.error=Some("天氣服務沒有回應".into());self.failures=self.failures.saturating_add(1);}
                 true
             }
         }

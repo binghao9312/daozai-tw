@@ -625,7 +625,7 @@ fn market_revocation_disables_installed_version_and_offers_newer_package() -> Re
 fn wait_for_catalog_action(host: &mut LocalPlugins) {
     let deadline = std::time::Instant::now() + Duration::from_secs(6);
     while host.market_busy() {
-        assert!(std::time::Instant::now() < deadline, "等待集市操作超時");
+        assert!(std::time::Instant::now() < deadline, "等待市集操作超時");
         host.poll_market();
         std::thread::sleep(Duration::from_millis(2));
     }

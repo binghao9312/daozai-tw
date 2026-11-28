@@ -133,7 +133,7 @@ pub fn parse_new_api(v:&Value)->Result<Snapshot,String> {
     if d["user_quota"].is_object() {
         let u=&d["user_quota"];
         if !u["unit"].is_null()&&u["unit"]!="quota"{return Err("站點帳戶額度單位與權杖額度不一致".into());}
-        amounts.push(amount("賬戶額度","站點配額",Some(required(u,"total_available")?),None,Some(nonnegative(u,"total_used")?),false,Scope::Account));
+        amounts.push(amount("帳戶額度","站點配額",Some(required(u,"total_available")?),None,Some(nonnegative(u,"total_used")?),false,Scope::Account));
     }
     Ok(snapshot(Kind::NewApi,amounts,expiry(&d["expires_at"]),windows))
 }
@@ -156,7 +156,7 @@ pub fn parse_new_api_user(v:&Value,status:&Value)->Result<Snapshot,String>{
         (rate>0.0&&factor.is_finite()&&factor>0.0&&(remaining*factor).is_finite()&&(used*factor).is_finite()).then_some((factor,unit))
     })();
     let (factor,unit)=conversion.unwrap_or((1.0,"站點配額"));
-    Ok(snapshot(Kind::NewApi,vec![amount(if conversion.is_some(){"賬戶餘額"}else{"賬戶額度"},unit,Some(remaining*factor),None,Some(used*factor),false,Scope::Account)],None,vec![]))
+    Ok(snapshot(Kind::NewApi,vec![amount(if conversion.is_some(){"帳戶餘額"}else{"帳戶額度"},unit,Some(remaining*factor),None,Some(used*factor),false,Scope::Account)],None,vec![]))
 }
 
 pub fn parse_one_api(subscription:&Value,usage:&Value)->Result<Snapshot,String> {
@@ -229,7 +229,7 @@ pub fn parse_sub2api(v:&Value)->Result<Snapshot,String> {
                     } else { return Err("站點未返回可用的訂閱限額明細".into()); }
                 }
             } else if !v["balance"].is_null() {
-                amounts.push(amount("賬戶餘額","USD",Some(required(v,"balance")?),None,None,false,Scope::Account));
+                amounts.push(amount("帳戶餘額","USD",Some(required(v,"balance")?),None,None,false,Scope::Account));
             } else {
                 return Err("站點未返回訂閱限額或錢包餘額，請檢查站點版本與權限".into());
             }
@@ -248,7 +248,7 @@ pub fn parse_general(v:&Value)->Result<Snapshot,String>{
     if v["is_active"]==false||v["success"]==false||v["isValid"]==false||!v["error"].is_null(){return Err("站點未返回可用餘額，請核對帳號與權限".into());}
     let remaining=required(v,"balance")?;
     let unit=v["unit"].as_str().unwrap_or("USD");script::validate_unit(unit)?;
-    Ok(snapshot(Kind::General,vec![amount("賬戶餘額",unit,Some(remaining),None,None,false,Scope::Account)],None,vec![]))
+    Ok(snapshot(Kind::General,vec![amount("帳戶餘額",unit,Some(remaining),None,None,false,Scope::Account)],None,vec![]))
 }
 fn endpoint(base:&str,path:&str)->String{
     let base=if path=="/v1/usage"{base.strip_suffix("/v1").unwrap_or(base)}else{base};format!("{base}{path}")
@@ -495,14 +495,14 @@ mod tests {
         let (kind,snapshot)=detect_with(|path,timeout|{assert!(timeout<=PROBE_TIMEOUT);paths.push(path.to_owned());Ok(value.clone())},||false,AUTO_TIMEOUT).unwrap();
         assert_eq!(kind,Kind::NewApi);assert_eq!(paths,["/user/balance","/api/usage/token/"]);
         let q=snapshot.relay.unwrap();assert_eq!(q.amounts[0].label,"權杖額度");assert_eq!(q.amounts[0].remaining,Some(250000.0));
-        assert_eq!(q.amounts[1].label,"賬戶額度");assert_eq!(q.amounts[1].remaining,Some(12.0));assert!(q.amounts.iter().all(|a|a.unit=="站點配額"));
+        assert_eq!(q.amounts[1].label,"帳戶額度");assert_eq!(q.amounts[1].remaining,Some(12.0));assert!(q.amounts.iter().all(|a|a.unit=="站點配額"));
     }
     #[test]
     fn auto_falls_back_to_sub2api_before_compatible_billing(){
         let mut paths=vec![];
         let (kind,snapshot)=detect_with(|path,_|{paths.push(path.to_owned());if path=="/v1/usage"{Ok(json!({"isValid":true,"mode":"unrestricted","unit":"USD","balance":7}))}else{Err(unsupported())}},||false,AUTO_TIMEOUT).unwrap();
         assert_eq!(kind,Kind::Sub2Api);assert_eq!(paths,["/user/balance","/api/usage/token/","/v1/usage"]);
-        let q=snapshot.relay.unwrap();assert_eq!(q.amounts[0].label,"賬戶餘額");assert_eq!(q.compact(),"7 USD");assert!(snapshot.windows.is_empty());
+        let q=snapshot.relay.unwrap();assert_eq!(q.amounts[0].label,"帳戶餘額");assert_eq!(q.compact(),"7 USD");assert!(snapshot.windows.is_empty());
     }
     #[test]
     fn auto_billing_uses_at_most_five_requests_and_does_not_invent_scope_or_currency(){
@@ -643,7 +643,7 @@ mod tests {
             let mut v=new_fixture();v["data"]["total_available"]=json!(1);v["data"]["user_quota"]=json!({"total_available":remaining,"total_used":8});
             let q=parse_new_api(&v).unwrap().relay.unwrap();
             assert_eq!(q.compact(),format!("{remaining} 站點配額"));
-            assert!(q.full().contains("賬戶額度"));assert!(!q.full().contains("權杖額度"));
+            assert!(q.full().contains("帳戶額度"));assert!(!q.full().contains("權杖額度"));
         }
     }
     #[test] fn balance_display_subscription_uses_remaining_percentages(){

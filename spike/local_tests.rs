@@ -1331,3 +1331,36 @@ fn mail_view_is_code_free_scoped_and_follows_activation() -> Result<()> {
     fs::remove_dir_all(root)?;
     Ok(())
 }
+
+#[test]
+fn kept_data_can_be_cleared_and_the_id_reinstalled_from_another_folder() -> Result<()> {
+    let root = std::env::temp_dir().join(format!(
+        "daozai-kept-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_nanos()
+    ));
+    let sample = Path::new(env!("CARGO_MANIFEST_DIR")).join("spike/examples/payday");
+    let moved = root.join("moved");
+    fs::create_dir_all(&moved)?;
+    for file in ["plugin.json", "main.js", "cover.png"] {
+        fs::copy(sample.join(file), moved.join(file))?;
+    }
+    let id = "example.payday";
+    let mut host = LocalPlugins::open(root.join("installed"));
+    host.install(&sample.join("plugin.json"))?;
+    host.take_removed();
+    host.uninstall(id, true)?;
+    assert!(host.take_removed().iter().any(|removed| removed.id == id), "App 要能清掉它的島上提醒");
+    assert_eq!(host.kept_ids(), [id]);
+    assert!(host.install(&moved.join("plugin.json")).is_err(), "保留的資料屬於原位置");
+    host.remove_kept(id)?;
+    assert!(host.kept_ids().is_empty());
+    assert!(!host.path(id).exists());
+    assert!(host.take_removed().iter().any(|removed| removed.id == id && !removed.wireless_reset));
+    host.install(&moved.join("plugin.json"))?;
+    assert_eq!(host.records[id].origin, moved.join("plugin.json").canonicalize()?);
+    assert!(host.remove_kept(id).is_err(), "已安裝的外掛不能從這裡清除");
+    drop(host);
+    fs::remove_dir_all(root)?;
+    Ok(())
+}

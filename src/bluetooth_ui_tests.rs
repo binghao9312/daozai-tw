@@ -442,7 +442,7 @@ fn wireless_settings_controls_are_in_their_own_page() {
     let mut raster=crate::preview_raster::Raster::new(690,560);
     for (tab,name,visible,hidden) in [
         (10,"wireless-page-management",vec!["無線裝置電量"],vec!["常駐樣式","常駐裝置","電量提醒","安裝相容包…"]),
-        (crate::extras::SETTINGS_TAB_WIRELESS,"wireless-settings",vec!["島上常駐","常駐樣式","常駐裝置","電量提醒"],vec!["藍芽裝置連線","裝置相容","反饋裝置適配","本地插件"]),
+        (crate::extras::SETTINGS_TAB_WIRELESS,"wireless-settings",vec!["島上常駐","常駐樣式","常駐裝置","電量提醒"],vec!["藍芽裝置連線","裝置相容","反饋裝置適配","本地外掛"]),
         (6,"wireless-notifications",vec!["藍芽裝置連線"],vec!["無線裝置電量","電量提醒"]),
     ] {
         h.app.settings_tab=tab;
@@ -519,13 +519,13 @@ fn wireless_compat_settings_follow_install_and_switch() {
         assert_eq!(labels.iter().find(|s|s.starts_with("無線裝置相容包 v")).map(String::as_str),
             version,"設定頁 {tab} 顯示的相容包版本");
         assert_eq!(labels.iter().any(|s|s.starts_with("相容接收器")),expected,"設定頁 {tab} 的名單入口");
-        assert!(!labels.iter().any(|s|matches!(s.as_str(),"本地插件"|"安裝相容包…"|"解除安裝")));
+        assert!(!labels.iter().any(|s|matches!(s.as_str(),"本地外掛"|"安裝相容包…"|"解除安裝")));
         let title=h.shapes.iter().find_map(|shape|match &shape.shape {
             egui::Shape::Text(text) if text.galley.text()=="啟用相容包"=>Some(text.visual_bounding_rect()),
             _=>None,
         });
         let has_plugin_tag=title.is_some_and(|title|h.shapes.iter().any(|shape| {
-            matches!(&shape.shape,egui::Shape::Text(text) if text.galley.text()=="插件"
+            matches!(&shape.shape,egui::Shape::Text(text) if text.galley.text()=="外掛"
                 && text.visual_bounding_rect().left()>=title.right()
                 && (text.visual_bounding_rect().center().y-title.center().y).abs()<8.0)
         }));

@@ -81,7 +81,7 @@ fn detects_two_saves_after_debounce_preserves_state_and_skips_market() -> Result
     plugins.put(ID, market)?;
     fs::write(
         &script,
-        "function refresh() { return {card: '集市不過載'}; }",
+        "function refresh() { return {card: '市集不過載'}; }",
     )?;
     plugins.poll_local_reloads(initial + POLL * 4);
     plugins.poll_local_reloads(initial + POLL * 5);

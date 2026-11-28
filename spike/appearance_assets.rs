@@ -413,7 +413,7 @@ impl LocalPlugins {
     pub(crate) fn appearance_choices(&self, kind: Kind) -> impl Iterator<Item = (&str, &str)> {
         self.records.keys().filter_map(move |id| {
             self.appearance_package(id, kind)
-                .map(|package| (id.as_str(), package.manifest.name.as_str()))
+                .map(|package| (id.as_str(), package.manifest.shown_name()))
         })
     }
 
@@ -488,7 +488,7 @@ impl LocalPlugins {
             .and_then(|id| self.appearance_package(id, kind))
             .map_or_else(
                 || built_in.map_or("內建", Skin::label),
-                |pkg| pkg.manifest.name.as_str(),
+                |pkg| pkg.manifest.shown_name(),
             );
         let initial = current.map_or(Choice::BuiltIn(built_in), |id| Choice::Plugin(id.into()));
         let mut selection = initial.clone();

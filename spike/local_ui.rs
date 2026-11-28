@@ -217,7 +217,7 @@ fn ok_color(ui: &egui::Ui) -> Color32 {
 /// 插件提供的设置项，不论落在哪个设置页（待办、日程、外观材质……），标题旁都用它标出来源。
 /// 新增插件设置入口时也调用这里，不单独画。
 pub(crate) fn plugin_tag(ui: &mut egui::Ui) {
-    small_tag(ui, "插件");
+    small_tag(ui, "外掛");
 }
 
 /// 名称旁的小标签，例如「官方」「验收样例」「插件」。高度贴着文字，不撑高标题行。
@@ -801,7 +801,7 @@ impl LocalPlugins {
             return;
         };
         let enabled = record.enabled;
-        let version = format!("{} v{}", package.manifest.name, package.manifest.version);
+        let version = format!("{} v{}", package.manifest.shown_name(), package.manifest.version);
         let error_id = ui.id().with("wireless-compat-enable-error");
         let mut toggle = false;
         let mut enhancement_toggle = false;
@@ -900,7 +900,7 @@ impl LocalPlugins {
         c.text(
             52.,
             145.,
-            &c.fit(&manifest.name, 11., W::Regular, 220.),
+            &c.fit(manifest.shown_name(), 11., W::Regular, 220.),
             11.,
             W::Regular,
             theme::CYAN,
@@ -998,7 +998,7 @@ impl LocalPlugins {
             let key = egui::Id::new("settings-plugins-market");
             let previous = self.current_page(ui, ids.is_empty());
             let updates = ids.iter().filter(|id| self.market_update(id).is_some()).count();
-            let options = ["集市".to_owned(), "已安裝".to_owned()];
+            let options = ["市集".to_owned(), "已安裝".to_owned()];
             let counts = [None, Some(ids.len() + self.invalid.len())];
             let selected = usize::from(previous == PluginPage::Mine);
             if let Some(index) = segmented_counts(
@@ -1090,7 +1090,7 @@ impl LocalPlugins {
                 ui.strong("還沒有安裝外掛");
                 settings_hint(ui, "裝好後可以在這裡管理。");
                 #[cfg(windows)]
-                if ui.add(market_button(ui, "去插件集市")).clicked() {
+                if ui.add(market_button(ui, "去外掛市集")).clicked() {
                     ui.data_mut(|data| data.insert_temp(page_id, PluginPage::Market));
                 }
             });
@@ -1151,6 +1151,19 @@ impl LocalPlugins {
                         row_separator(ui);
                     }
                     ui.push_id(("invalid", id), |ui| self.invalid_row(ui, id));
+                }
+            });
+            ui.add_space(14.0);
+        }
+        let kept = self.kept_ids();
+        if !kept.is_empty() {
+            group_header(ui, "已保留資料", "");
+            plugin_list(ui, |ui| {
+                for (index, id) in kept.iter().enumerate() {
+                    if index > 0 {
+                        row_separator(ui);
+                    }
+                    ui.push_id(("kept", id), |ui| self.kept_row(ui, id));
                 }
             });
             ui.add_space(14.0);
@@ -1233,8 +1246,8 @@ impl LocalPlugins {
         let cover = package.cover.clone();
         let runtime_error = self.errors.get(id).cloned();
         let (name, author, version) = (
-            manifest.name.clone(),
-            manifest.author.clone(),
+            manifest.shown_name().to_owned(),
+            manifest.shown(&manifest.author).to_owned(),
             manifest.version.clone(),
         );
         #[cfg(all(windows, feature = "sdk-material"))]
@@ -1443,7 +1456,7 @@ impl LocalPlugins {
                 if ui.add(egui::Button::new("解除安裝…").frame(false)).clicked() {
                     self.pending = Some(id.to_owned());
                 }
-                if !revoked && plugin_switch(ui, id, on, if on { "停用插件" } else { "啟用外掛" }) {
+                if !revoked && plugin_switch(ui, id, on, if on { "停用外掛" } else { "啟用外掛" }) {
                     if material {
                         #[cfg(all(windows, feature = "sdk-material"))]
                         if self.request_material(ui, (!selected).then_some(id)) && !selected {
@@ -1504,7 +1517,7 @@ impl LocalPlugins {
             ui.data_mut(|data| data.remove::<SourceDialog>(key));
             return;
         };
-        let name = &self.records[id].package.as_ref().unwrap().manifest.name;
+        let name = self.records[id].package.as_ref().unwrap().manifest.shown_name();
         let grant = self.source_grant(id);
         let network = self.records[id].network().cloned();
         let ctx = ui.ctx().clone();
@@ -1613,6 +1626,32 @@ impl LocalPlugins {
         }
     }
 
+    /// 解除安裝時保留資料的外掛：重新安裝就會沿用；不需要了可以在這裡清除。
+    fn kept_row(&mut self, ui: &mut egui::Ui, id: &str) {
+        #[cfg(windows)]
+        let name = self.market_catalog(true)
+            .and_then(|catalog| catalog.entries.iter().find(|entry| entry.id == id).map(|entry| entry.shown(&entry.name).to_owned()))
+            .or_else(|| self.favorites().get(id).map(|name| crate::s2t::display(name)));
+        #[cfg(not(windows))]
+        let name: Option<String> = None;
+        ui.horizontal(|ui| {
+            ui.set_min_height(36.0);
+            ui.vertical(|ui| {
+                ui.spacing_mut().item_spacing.y = 3.0;
+                ui.add(egui::Label::new(egui::RichText::new(name.as_deref().unwrap_or(id)).size(13.5).strong()).truncate());
+                settings_hint(ui, "已解除安裝，設定和資料仍保留；重新安裝會沿用");
+            });
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.add(egui::Button::new("清除資料").frame(false))
+                    .on_hover_text("刪除保留的設定和資料，不能恢復")
+                    .clicked()
+                {
+                    self.notice = self.remove_kept(id).err().map(|e| e.to_string()).unwrap_or_default();
+                }
+            });
+        });
+    }
+
     /// 重启检查没通过的记录：插件已暂停运行，可以从集市重装或移除记录。
     fn invalid_row(&mut self, ui: &mut egui::Ui, id: &str) {
         let row_w = ui.available_width();
@@ -1658,7 +1697,7 @@ impl LocalPlugins {
                     if listed
                         && ui
                             .add_enabled(!self.market_busy(), market_button(ui, "重新安裝"))
-                            .on_hover_text("從外掛集市重新安裝，原來的設定不會保留")
+                            .on_hover_text("從外掛市集重新安裝，原來的設定不會保留")
                             .clicked()
                     {
                         self.notice = self
@@ -1683,7 +1722,7 @@ impl LocalPlugins {
             .records
             .get(&id)
             .and_then(|record| record.package.as_ref())
-            .map(|package| package.manifest.name.clone())
+            .map(|package| package.manifest.shown_name().to_owned())
         else {
             self.pending = None;
             return;
@@ -1699,6 +1738,10 @@ impl LocalPlugins {
                 settings_apply_style(ui);
                 close = settings_modal_title(ui, &format!("解除安裝「{name}」"));
                 settings_hint(ui, "停止執行並移除外掛檔案。你的設定和資料怎麼處理？");
+                #[cfg(feature = "sdk-material")]
+                if self.selected_material.as_deref() == Some(id.as_str()) {
+                    settings_hint(ui, "此材質正在使用中，解除安裝後島仔會自動重啟以恢復普通繪製。");
+                }
                 ui.add_space(4.0);
                 if option_card(ui, "保留資料", "以後重新安裝，設定和資料都還在", false) {
                     choice = Some(true);
@@ -1759,7 +1802,7 @@ impl LocalPlugins {
                     return;
                 }
                 close = settings_modal_title(ui, "開發者工具");
-                settings_hint(ui, "給外掛作者自測用。本地安裝的外掛不經過集市稽核。");
+                settings_hint(ui, "給外掛作者自測用。本地安裝的外掛不經過市集稽核。");
                 ui.add_space(4.0);
                 author_action = author.menu(ui, &mut watching, &logs);
                 ui.add_space(4.0);
@@ -1771,8 +1814,8 @@ impl LocalPlugins {
                 );
                 market = option_card(
                     ui,
-                    "匯入測試集市目錄…",
-                    "選擇 catalog.json，匯入後集市右上角可以切到「本地測試」",
+                    "匯入測試市集目錄…",
+                    "選擇 catalog.json，匯入後市集右上角可以切到「本地測試」",
                     false,
                 );
                 ui.add_space(4.0);
@@ -1810,7 +1853,7 @@ impl LocalPlugins {
             }
         }
         if market {
-            match crate::system::pick_files_for("選擇測試集市的 catalog.json", false) {
+            match crate::system::pick_files_for("選擇測試市集的 catalog.json", false) {
                 Ok(paths) => {
                     if let Some(path) = paths.first() {
                         match self.set_market_catalog(path) {
@@ -1869,7 +1912,7 @@ impl LocalPlugins {
                 settings_apply_style(ui);
                 close = settings_modal_title(ui, "允許材質讀取螢幕畫面？");
                 ui.add(
-                    egui::Label::new(egui::RichText::new(&package.manifest.name).strong()).wrap(),
+                    egui::Label::new(egui::RichText::new(package.manifest.shown_name()).strong()).wrap(),
                 );
                 settings_hint(ui, CAPTURE_PERMISSION);
                 ui.add_space(8.0);
@@ -1903,7 +1946,7 @@ impl LocalPlugins {
             |id| {
                 material_name(
                     ui,
-                    &self.records[id].package.as_ref().unwrap().manifest.name,
+                    self.records[id].package.as_ref().unwrap().manifest.shown_name(),
                     true,
                     active == Some(id),
                 )
@@ -1921,7 +1964,7 @@ impl LocalPlugins {
                             ui.selectable_value(
                                 &mut choice,
                                 Some(id.clone()),
-                                &package.manifest.name,
+                                package.manifest.shown_name(),
                             );
                         }
                     }
@@ -1950,7 +1993,8 @@ impl LocalPlugins {
             restart = ui.button("開啟並重啟").clicked();
         }
         let record = &self.records[&id];
-        let fields = &record.material_package().unwrap().manifest.settings;
+        let manifest = &record.material_package().unwrap().manifest;
+        let fields = &manifest.settings;
         let mut changes = Vec::new();
         for field in fields {
             let (Some(min), Some(max), Some(step)) = (field.min, field.max, field.step) else {
@@ -1977,16 +2021,16 @@ impl LocalPlugins {
                         let label_width = (ui.available_width() - 180.0).max(56.0);
                         ui.add_sized(
                             [label_width, 24.0],
-                            egui::Label::new(&field.label).truncate(),
+                            egui::Label::new(manifest.shown(&field.label)).truncate(),
                         )
-                        .on_hover_text(&field.label);
+                        .on_hover_text(manifest.shown(&field.label));
                         ui.spacing_mut().slider_width =
                             (ui.available_width() - 65.0).clamp(54.0, 135.0);
                         ui.add(
                             egui::Slider::new(&mut value, min..=max)
                                 .clamping(egui::SliderClamping::Edits)
                                 .step_by(f64::from(step))
-                                .suffix(field.unit.as_deref().unwrap_or_default())
+                                .suffix(manifest.shown(field.unit.as_deref().unwrap_or_default()))
                                 .custom_formatter(move |number, _| format!("{number:.precision$}"))
                                 .custom_parser(move |input| {
                                     if input == format!("{original:.precision$}") {
@@ -2021,7 +2065,7 @@ impl LocalPlugins {
         self.records.iter().filter_map(|(id, record)| {
             let manifest = &record.package.as_ref()?.manifest;
             (record.enabled && standalone_settings_page(manifest))
-                .then_some((id.as_str(), manifest.name.as_str()))
+                .then_some((id.as_str(), manifest.shown_name()))
         })
     }
 
@@ -2048,7 +2092,7 @@ impl LocalPlugins {
         if standalone_settings_page(manifest) {
             let on = !record.status_page_disabled;
             let switch_id = format!("{id}:status-page");
-            let title = format!("啟用{}", manifest.name);
+            let title = format!("啟用{}", manifest.shown_name());
             let mut switched = false;
             settings_card(ui, |ui| {
                 switched = plugin_setting_switch_row(
@@ -2184,7 +2228,7 @@ impl LocalPlugins {
                 let card = ui.scope(|ui| {
                     ui.add_space(6.0);
                     let header = ui.horizontal(|ui| {
-                        ui.strong(&self.records[&id].package.as_ref().unwrap().manifest.name);
+                        ui.strong(self.records[&id].package.as_ref().unwrap().manifest.shown_name());
                         plugin_tag(ui);
                     }).response;
                     if self.focus.as_deref() == Some(&id) {
@@ -2260,7 +2304,7 @@ impl LocalPlugins {
         if record.source_kind().is_some() {
             settings_label(ui, "資料來源");
             settings_card(ui, |ui| {
-                let label = manifest.attribution.as_ref().map_or("只讀資料來源", |source| source.label.as_str());
+                let label = manifest.attribution.as_ref().map_or("只讀資料來源", |source| manifest.shown(&source.label));
                 ui.horizontal(|ui| {
                     if let Some(url) = manifest.attribution.as_ref().and_then(|source| source.url.as_deref()) {
                         ui.hyperlink_to(label, url);

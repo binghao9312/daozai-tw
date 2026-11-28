@@ -5000,7 +5000,7 @@ fn preview_wechat_call_ringing(){
     let dest=std::env::var_os("DAOZAI_CALL_PREVIEW_DIR").map(std::path::PathBuf::from)
         .unwrap_or_else(||std::env::temp_dir().join(format!("daozai-call-preview-{}",std::process::id())));
     std::fs::create_dir_all(&dest).unwrap();
-    // 單條提醒 / 響鈴期間反覆提醒 / 來電視窗在另一個程式裡（被當成第二個賬號）。
+    // 單條提醒 / 響鈴期間反覆提醒 / 來電視窗在另一個程式裡（被當成第二個帳號）。
     for (scenario,minimal) in [("single",false),("single",true),("ringing",false),("ringing",true),("twoproc",false),("twoproc",true)] {
         let mode=format!("{scenario}-{}",if minimal{"minimal"}else{"normal"});
         let mut h=H::new();h.app.settings.wechat_notifications=true;h.app.settings.minimal=minimal;
@@ -7690,7 +7690,7 @@ fn page_management_page_shortcuts_use_plugin_controls() {
     let arrows_title=find_title(&h,arrow_label).expect("頁面管理應顯示已啟用外掛的箭頭設定");
     for title in [shortcut_title,arrows_title] {
         assert!(h.shapes.iter().any(|shape|matches!(&shape.shape,egui::Shape::Text(text)
-            if text.galley.text()=="插件" && text.visual_bounding_rect().left()>=title.right()
+            if text.galley.text()=="外掛" && text.visual_bounding_rect().left()>=title.right()
                 && (text.visual_bounding_rect().center().y-title.center().y).abs()<8.0)),
             "快捷切換設定標題旁應有外掛小標");
     }
@@ -8108,7 +8108,7 @@ fn settings_theme_follows_system_and_preserves_island_style() {
         });
         for tab in (0..12).chain([crate::extras::SETTINGS_TAB_APPEARANCE,crate::extras::SETTINGS_TAB_POSITION]) {
             h.app.settings_tab=tab;
-            // AI 額度的新增賬號表單預設收起，點「＋ 新增賬號」才展開；展開後再檢查表單行對齊。
+            // AI 額度的新增帳號表單預設收起，點「＋ 新增帳號」才展開；展開後再檢查表單行對齊。
             h.app.quota.connect_open=tab==11;
             // 添加邮箱、添加日历的表单在弹窗里，打开后再检查表单行对齐。
             h.app.mail.form.open=tab==7;
@@ -8618,13 +8618,13 @@ fn avoidance_picker_add_remove_and_save() {
     h.app.settings.avoid_apps.push(("D:/one.exe".into(),"已登記".into()));
     for (path,name,browser) in [("d:/ONE.exe","已登記",false),("D:/two.exe","工具二",false),
         ("D:/three.exe","工具三",false),("D:/browser.exe","瀏覽器",true)] {
-        h.app.avoidance.entries.push(crate::avoidance::Candidate{path:path.into(),name:name.into(),title:"插件面板".into(),browser});
+        h.app.avoidance.entries.push(crate::avoidance::Candidate{path:path.into(),name:name.into(),title:"外掛面板".into(),browser});
     }
     h.app.avoidance.open=true;
     draw(&mut h,vec![]);
     let out=draw(&mut h,vec![]);
     click(&mut h,point(&out,"搜尋應用或視窗標題"));
-    draw(&mut h,vec![egui::Event::Text("插件面板".into())]);
+    draw(&mut h,vec![egui::Event::Text("外掛面板".into())]);
     let out=draw(&mut h,vec![]);
     click(&mut h,point(&out,"全部新增"));
     // 全部添加需要二次确认：第一次只出现确认条，不添加。
@@ -9502,7 +9502,7 @@ fn side_dock_gallery(){
 }
 fn feature_raster_sized(w:f32,h:f32)->crate::preview_raster::Raster{crate::preview_raster::Raster::new((w*2.0) as usize,(h*2.0) as usize)}
 
-/// 三個環形額度賬號，隨後顯示 WorkBuddy 與 DeepSeek 餘額。
+/// 三個環形額度帳號，隨後顯示 WorkBuddy 與 DeepSeek 餘額。
 fn side_quota_fixture(h:&mut H)->(String,String){
     use crate::quota::{Provider,Event};
     h.quota_accounts(3);
@@ -9529,7 +9529,7 @@ fn side_dock_stacks_ai_quota_and_opens_the_account(){
     let out=side_frame(&mut h,away);
     assert!(out.hit.height()>32.0+38.0*2.0,"{:?} {order:?}",out.hit);
     assert!(out.hit.top()>0.0 && out.hit.bottom()<hgt);
-    // 點選 WorkBuddy 那一項（按豎排順序算出它的中心）：選中該賬號並開啟 AI 額度頁。
+    // 點選 WorkBuddy 那一項（按豎排順序算出它的中心）：選中該帳號並開啟 AI 額度頁。
     let top=h.app.island_rect(Rect::from_min_size(Pos2::ZERO,Vec2::new(w,hgt)),h.app.w.pos,h.app.h.pos).top();
     let total=h.app.side_bar_len()-14.0;
     let mut y=top+(h.app.h.pos-total)/2.0;
@@ -10373,7 +10373,7 @@ fn unread_gallery(){
             if n!=3 {shoot_unread(&mut h,&mut r,&dest,&format!("unread-{key}-{n}-collapsed"),60,away);}
             shoot_unread(&mut h,&mut r,&dest,&format!("unread-{key}-{n}-open"),80,Some(near));
         }
-        // 微信多開：兩個微信賬號；兩個微信賬號 + QQ。
+        // 微信多開：兩個微信帳號；兩個微信帳號 + QQ。
         for (tag,qq) in [("multi2",false),("multi3",true)]{
             let mut h=H::new();h.app.settings.dock=dock;fill(&mut h,0);
             h.app.receive_wechat_reminder_from(101,0);h.app.receive_wechat_reminder_from(202,0);
@@ -11087,7 +11087,7 @@ fn quota_new_api_user_connection_switches_without_reusing_api_key(){
         h.app.settings_open=true;h.app.quota.provider=crate::quota::Provider::NewApi;h.app.quota.connect_open=true;h.app.quota.source="https://relay.example/tenant".into();h.app.quota.api_key="synthetic-api-key".into();
         let mut raster=crate::preview_raster::Raster::new(780,850);
         let _=draw(&mut h,&mut raster,vec![]);let _=draw(&mut h,&mut raster,vec![]);let output=draw(&mut h,&mut raster,vec![]);
-        let pos=output.shapes.iter().find_map(|s|match &s.shape{egui::Shape::Text(t)if t.galley.text()=="使用者 Token（賬戶餘額）"=>Some(t.visual_bounding_rect().center()),_=>None}).expect("應提供使用者 Token 連線入口");
+        let pos=output.shapes.iter().find_map(|s|match &s.shape{egui::Shape::Text(t)if t.galley.text()=="使用者 Token（帳戶餘額）"=>Some(t.visual_bounding_rect().center()),_=>None}).expect("應提供使用者 Token 連線入口");
         let _=draw(&mut h,&mut raster,vec![egui::Event::PointerMoved(pos),egui::Event::PointerButton{pos,button:egui::PointerButton::Primary,pressed:true,modifiers:Default::default()}]);
         let _=draw(&mut h,&mut raster,vec![egui::Event::PointerButton{pos,button:egui::PointerButton::Primary,pressed:false,modifiers:Default::default()}]);
         assert!(h.app.quota.relay_user_token);assert!(h.app.quota.api_key.is_empty());assert_eq!(h.app.quota.source,"https://relay.example/tenant");
@@ -12038,6 +12038,9 @@ fn local_plugin_island_card_shares_todo_page_and_obeys_module_switch(){
     let mut h=H::new();h.app.settings.pet=false;
     let sample=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spike/examples/payday/plugin.json");
     h.app.plugins.install(&sample).unwrap();h.app.plugins.enable("example.payday",true).unwrap();
+    // 卡片由背景執行緒算好並寫入快照後才出現，先等它就緒再展開（等待期間的影格會用掉展開的時間）。
+    let until=std::time::Instant::now()+std::time::Duration::from_secs(3);
+    while !h.app.plugins.has_card(){assert!(std::time::Instant::now()<until,"外掛卡片沒有在 3 秒內就緒");h.frame(vec![]);std::thread::yield_now();}
     h.app.show_page(crate::app::TODO_PAGE);h.hover(H::local(250.,65.),1.);
     let has_text=|h:&H,word:&str|h.shapes.iter().any(|s| matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().contains(word)));
     assert!(has_text(&h,"距離發薪"));assert!(has_text(&h,"加一個"));

@@ -631,9 +631,10 @@ pub fn parse_paste(text: &str) -> Option<(String, String)> {
         .replace('：', ":")
         .replace('＝', "=");
     let lower = flat.to_ascii_lowercase();
-    let user_labels = ["使用者名稱", "帳號", "帳號", "信箱", "賬戶", "username", "user name", "account", "email", "login"];
-    let pass_labels = ["密碼", "口令", "password", "pass word", "pwd", "pass"];
-    let skip_labels = ["伺服器地址", "伺服器", "地址", "server", "url"];
+    // 貼上的文字可能來自簡體或繁體說明，兩種寫法都要認得。
+    let user_labels = ["使用者名稱", "用戶名", "用户名", "帳號", "賬號", "帐号", "账号", "信箱", "邮箱", "帳戶", "賬戶", "账户", "username", "user name", "account", "email", "login"];
+    let pass_labels = ["密碼", "密码", "口令", "password", "pass word", "pwd", "pass"];
+    let skip_labels = ["伺服器地址", "伺服器", "服务器地址", "服务器", "地址", "server", "url"];
 
     let mut marks: Vec<(usize, usize, u8)> = Vec::new(); // (start, end, 0=user 1=pass 2=skip)
     for (kind, labels) in [(0u8, &user_labels[..]), (1u8, &pass_labels[..]), (2u8, &skip_labels[..])] {

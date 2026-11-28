@@ -115,34 +115,67 @@ fn taiwan_terms(text:&str)->String {
     out
 }
 
+fn shared()->&'static Converter {
+    static CONVERTER:std::sync::OnceLock<Converter>=std::sync::OnceLock::new();
+    CONVERTER.get_or_init(Converter::new)
+}
+
+/// 文字裡有簡體特有字。ID、網址、純英數與已是繁體的文字都不算。
+pub fn is_simplified(text:&str)->bool {
+    !text.is_ascii() && text.chars().any(|ch|shared().simplified.contains(&ch))
+}
+
 /// 顯示用的簡轉繁：外掛市集目錄、外掛清單與外掛輸出多由簡體作者撰寫，臺灣版在畫面上統一顯示繁體與臺灣用語。
 ///
-/// 只轉含簡體特有字的字串（ID、網址、顏色、已是繁體的文字原樣返回），結果冪等；詞庫第一次用到才建立並常駐，
-/// 轉過的字串放進快取，外掛每次刷新不必重算。只影響顯示：外掛收到的設定值、私有儲存與資料都不經過這裡。
-pub fn display(text:&str)->String {
+/// 只在畫面上用：外掛清單、市集目錄、快照與外掛輸出都保留原文，驗證、比對、打包與回傳給外掛的值不經過這裡。
+/// `simplified_source` 表示整個外掛已判定為簡體來源（見 [`is_simplified`]），此時連「刷新」「信息」這類
+/// 不含簡體特有字的詞也換成臺灣用語；否則只轉含簡體特有字的字串，已是繁體的作者文字原樣返回。
+/// 結果冪等；詞庫第一次用到才建立並常駐，轉過的字串放進快取，外掛每次刷新不必重算。
+pub fn localize(text:&str,simplified_source:bool)->String {
     use std::sync::{Mutex,OnceLock};
-    static CONVERTER:OnceLock<Converter>=OnceLock::new();
-    static CACHE:OnceLock<Mutex<HashMap<String,String>>>=OnceLock::new();
+    static CACHE:OnceLock<Mutex<HashMap<(bool,String),String>>>=OnceLock::new();
     if text.is_ascii() {return text.to_owned();}
+    let key=(simplified_source,text.to_owned());
     let cache=CACHE.get_or_init(Default::default);
-    if let Some(hit)=cache.lock().ok().and_then(|map|map.get(text).cloned()) {return hit;}
-    let converter=CONVERTER.get_or_init(Converter::new);
-    let converted=if text.chars().any(|ch|converter.simplified.contains(&ch)) {taiwan_terms(&converter.to_traditional(text))} else {text.to_owned()};
+    if let Some(hit)=cache.lock().ok().and_then(|map|map.get(&key).cloned()) {return hit;}
+    let converted=if simplified_source||is_simplified(text) {taiwan_terms(&shared().to_traditional(text))} else {text.to_owned()};
     if let Ok(mut map)=cache.lock() {
         if map.len()>4096 {map.clear();}
-        map.insert(text.to_owned(),converted.clone());
+        map.insert(key,converted.clone());
     }
     converted
 }
 
-/// 把 JSON 裡所有字串值（不含鍵名與網址）換成顯示用的繁體。
-pub fn display_json(value:&mut serde_json::Value) {
-    match value {
-        serde_json::Value::String(text)=>{if !text.is_ascii()&&!text.contains("://") {*text=display(text);}}
-        serde_json::Value::Array(items)=>items.iter_mut().for_each(display_json),
-        serde_json::Value::Object(map)=>map.values_mut().for_each(display_json),
-        _=>{}
+/// 單獨一段文字的顯示轉換，以這段文字本身判斷是否為簡體來源。
+pub fn display(text:&str)->String {localize(text,false)}
+
+/// [`localize`] 的借用版本，給外掛名稱、作者、設定標籤、市集目錄這類數量有限的文字：
+/// 轉換結果常駐不釋放，讓既有回傳 `&str` 的介面不必改型別。外掛每次刷新的輸出不要用這個。
+pub fn shown(text:&str,simplified_source:bool)->&str {
+    use std::sync::{Mutex,OnceLock};
+    static KEPT:OnceLock<Mutex<HashMap<(bool,String),&'static str>>>=OnceLock::new();
+    if text.is_ascii()||!simplified_source&&!is_simplified(text) {return text;}
+    let Ok(mut map)=KEPT.get_or_init(Default::default).lock() else {return text;};
+    let key=(simplified_source,text.to_owned());
+    if let Some(&hit)=map.get(&key) {return hit;}
+    let converted=localize(text,simplified_source);
+    if converted==text {return text;}
+    let kept:&'static str=Box::leak(converted.into_boxed_str());
+    map.insert(key,kept);
+    kept
+}
+
+/// 含 `{綁定名}` 佔位符的畫布文字：只轉佔位符以外的部分，佔位符原樣保留（切法與畫布求值相同）。
+pub fn localize_template(text:&str,simplified_source:bool)->String {
+    if !text.contains('{') {return localize(text,simplified_source);}
+    let mut out=String::with_capacity(text.len());
+    for segment in text.split_inclusive('}') {
+        match segment.strip_suffix('}').and_then(|body|body.rsplit_once('{')) {
+            Some((prefix,name))=>{out.push_str(&localize(prefix,simplified_source));out.push('{');out.push_str(name);out.push('}');}
+            None=>out.push_str(&localize(segment,simplified_source)),
+        }
     }
+    out
 }
 
 #[cfg(test)]
@@ -159,9 +192,21 @@ mod tests {
         assert_eq!(display("頭髮 皇后 公里"),"頭髮 皇后 公里","已是繁體的文字不能被改");
         assert_eq!(display("example.payday"),"example.payday");
         assert_eq!(display(&display("在状态页查看比特币现货价格")),display("在状态页查看比特币现货价格"));
-        let mut output=serde_json::json!({"card":"距离发薪还有 3 天","rows":[{"label":"涨跌","url":"https://example.com/行情/涨跌","value":12}],"id":"a.b"});
-        display_json(&mut output);
-        assert_eq!(output["card"],"距離發薪還有 3 天");assert_eq!(output["rows"][0]["label"],"漲跌");assert_eq!(output["id"],"a.b");assert_eq!(output["rows"][0]["url"],"https://example.com/行情/涨跌","網址不能被改");
+        assert_eq!(display("刷新"),"刷新","單看兩個字分不出簡繁，不換");
+    }
+
+    #[test]
+    fn simplified_source_converts_shared_words_and_keeps_placeholders() {
+        assert!(is_simplified("设备信息") && !is_simplified("信息") && !is_simplified("example.id"));
+        assert_eq!(localize("信息",true),"資訊");
+        assert_eq!(localize("自动刷新中",false),"自動重新整理中");
+        assert_eq!(localize("保存",true),"儲存");
+        assert_eq!(shown("设备",true),"裝置");
+        assert_eq!(shown("信息",false),"信息");
+        let id="example.id";
+        assert!(std::ptr::eq(shown(id,true),id),"不需轉換時直接借用原文");
+        assert_eq!(localize_template("进度 {进度} / {总数}个",true),"進度 {进度} / {总数}個");
+        assert_eq!(localize_template("剩余 {a",true),"剩餘 {a");
     }
 
     #[test]

@@ -47,8 +47,9 @@ impl Provider {
     fn parse(s: &str) -> Option<Self> {
         if s.eq_ignore_ascii_case("grokbot"){return Some(Self::GrokBot);}
         if s.eq_ignore_ascii_case("doubao"){return Some(Self::Doubao);}
-        if s=="通用餘額"{return Some(Self::RelayGeneral);}
-        if s=="自定義查詢"{return Some(Self::RelayCustom);}
+        // 上游與舊版設定檔存的是簡體名稱，臺灣版存繁體，兩種都要認得。
+        if s=="通用余额"{return Some(Self::RelayGeneral);}
+        if s=="自定义查询"{return Some(Self::RelayCustom);}
         Self::ALL.into_iter().find(|p|p.name().eq_ignore_ascii_case(s))
     }
 }
@@ -575,6 +576,13 @@ fn fetch_subscription_at(agent:&ureq::Agent,account:&Account,url:&str)->Result<S
 }
 
 #[cfg(test)] mod tests {
+    #[test]
+    fn provider_parse_accepts_simplified_and_traditional_relay_names() {
+        use super::Provider;
+        for (name,provider) in [("通用余额",Provider::RelayGeneral),("通用餘額",Provider::RelayGeneral),("自定义查询",Provider::RelayCustom),("自定義查詢",Provider::RelayCustom),("grokbot",Provider::GrokBot)] {
+            assert_eq!(Provider::parse(name),Some(provider),"{name}");
+        }
+    }
     use super::*;
     #[test] fn antigravity_runs_in_its_own_service_group(){
         let group=service_group(Provider::Antigravity);

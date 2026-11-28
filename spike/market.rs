@@ -88,6 +88,13 @@ impl Entry {
             && self.owner.as_deref().is_none_or(|owner| owner == manifest.owner)
     }
 
+    /// 臺灣版：目錄保留原文（與外掛清單比對、作者工具寫回都用原文），畫面上才轉繁體。
+    /// 名稱或作者含簡體特有字就視為簡體來源，介紹裡的共用詞也一併換成臺灣用語。
+    pub(super) fn shown<'a>(&self, text: &'a str) -> &'a str {
+        let simplified = crate::s2t::is_simplified(&self.name) || crate::s2t::is_simplified(&self.author);
+        crate::s2t::shown(text, simplified)
+    }
+
     /// 目录写明的设置归属。早期条目没有这一项，界面不猜测。
     pub(super) fn owner(&self) -> Option<&str> {
         self.owner.as_deref()
@@ -204,18 +211,10 @@ impl Catalog {
     }
 
     fn parse(path: PathBuf, official_index: Option<Url>, bytes: &[u8]) -> Result<Self> {
-        let mut file: CatalogFile = serde_json::from_slice(bytes)
-            .map_err(|error| fail(&format!("集市目錄格式無效：{error}")))?;
-        // 臺灣版：目錄的名稱、作者與介紹轉為繁體顯示；外掛清單解碼時同樣轉換，兩邊比對仍一致。
-        for entry in &mut file.plugins {
-            entry.name = crate::s2t::display(&entry.name);
-            entry.author = crate::s2t::display(&entry.author);
-            if let Some(description) = entry.presentation.as_mut().and_then(|details| details.description.as_mut()) {
-                *description = crate::s2t::display(description);
-            }
-        }
+        let file: CatalogFile = serde_json::from_slice(bytes)
+            .map_err(|error| fail(&format!("市集目錄格式無效：{error}")))?;
         if file.format != CATALOG_FORMAT {
-            return Err(fail("當前島仔不支援此集市目錄版本"));
+            return Err(fail("當前島仔不支援此市集目錄版本"));
         }
         let mut seen = BTreeSet::new();
         for entry in &file.plugins {
@@ -238,7 +237,7 @@ impl Catalog {
                     .is_some_and(|presentation| !presentation.valid())
                 || !seen.insert(&entry.id)
             {
-                return Err(fail("集市目錄包含無效或重複的外掛條目"));
+                return Err(fail("市集目錄包含無效或重複的外掛條目"));
             }
         }
         Ok(Self {
@@ -250,18 +249,18 @@ impl Catalog {
 
     pub(super) fn load(&self, entry: &Entry) -> Result<Package> {
         if entry.revokes(&entry.version) {
-            return Err(fail("此插件版本已撤回"));
+            return Err(fail("此外掛版本已撤回"));
         }
         let raw = match &self.official_index {
             Some(index) => download_catalog_asset(index, &entry.zip_name(), entry.size)?,
             None => read_catalog_zip(&entry.path_in(&self.path))?,
         };
         if raw.len() as u64 != entry.size || sha256(&raw) != entry.sha256 {
-            return Err(fail("外掛包大小或 SHA-256 與集市目錄不一致"));
+            return Err(fail("外掛包大小或 SHA-256 與市集目錄不一致"));
         }
         let package = decode_zip(&raw, self.allows_material())?;
         if !entry.matches(&package.manifest) {
-            return Err(fail("外掛清單與集市目錄不一致"));
+            return Err(fail("外掛清單與市集目錄不一致"));
         }
         Ok(package)
     }
@@ -269,7 +268,7 @@ impl Catalog {
     pub(super) fn cover_png(&self, entry: &Entry) -> Result<Vec<u8>> {
         self.load(entry)?
             .cover_png()
-            .ok_or_else(|| fail("插件 ZIP 缺少封面"))
+            .ok_or_else(|| fail("外掛 ZIP 缺少封面"))
     }
 
     pub(super) fn avatar_png(&self, name: &str) -> Option<CoverPng> {
@@ -327,7 +326,7 @@ fn read_limited(reader: impl Read, limit: u64) -> Result<Vec<u8>> {
     let mut bytes = Vec::new();
     reader.take(limit + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > limit {
-        return Err(fail("集市檔案超過大小限制"));
+        return Err(fail("市集檔案超過大小限制"));
     }
     Ok(bytes)
 }
@@ -336,7 +335,7 @@ fn download(url: &Url, limit: u64) -> Result<Vec<u8>> {
     let (_, path) = url
         .path()
         .split_once("/contents/")
-        .ok_or_else(|| fail("集市下載地址無效"))?;
+        .ok_or_else(|| fail("市集下載地址無效"))?;
     let agent = ureq::AgentBuilder::new()
         .try_proxy_from_env(url.scheme() == "https")
         .redirects(0)
@@ -351,12 +350,12 @@ fn download(url: &Url, limit: u64) -> Result<Vec<u8>> {
                     return download_gitee_raw(&agent, &raw, limit);
                 }
             }
-            return Err(fail(&format!("集市服務返回 HTTP {status}")));
+            return Err(fail(&format!("市集服務返回 HTTP {status}")));
         }
-        Err(_) => return Err(fail("無法連線集市，請檢查網路後重試")),
+        Err(_) => return Err(fail("無法連線市集，請檢查網路後重試")),
     };
     if response.status() != 200 {
-        return Err(fail("集市下載地址發生非預期跳轉"));
+        return Err(fail("市集下載地址發生非預期跳轉"));
     }
     let encoded_limit = limit.div_ceil(3) * 4;
     // 为 JSON 元数据和 Base64 换行留出空间，读取前仍有固定上限。
@@ -393,7 +392,7 @@ fn is_https_host(url: &Url, host: &str) -> bool {
 }
 
 fn read_local_avatar(path: &Path) -> Result<Vec<u8>> {
-    let file = open_plain_file(path, "外掛頭像必須是測試集市同目錄中的普通檔案")?;
+    let file = open_plain_file(path, "外掛頭像必須是測試市集同目錄中的普通檔案")?;
     read_limited(file, AVATAR_LIMIT)
 }
 
@@ -501,8 +500,8 @@ fn download_gitee_raw(agent: &ureq::Agent, raw: &Url, limit: u64) -> Result<Vec<
         market_request(agent, url, "*/*")
             .call()
             .map_err(|error| match error {
-                ureq::Error::Status(status, _) => fail(&format!("集市映象返回 HTTP {status}")),
-                _ => fail("無法連線集市，請檢查網路後重試"),
+                ureq::Error::Status(status, _) => fail(&format!("市集映象返回 HTTP {status}")),
+                _ => fail("無法連線市集，請檢查網路後重試"),
             })
     };
     let response = request(raw)?;
@@ -510,13 +509,13 @@ fn download_gitee_raw(agent: &ureq::Agent, raw: &Url, limit: u64) -> Result<Vec<
         let target = response
             .header("Location")
             .and_then(|location| gitee_signed_location(raw, location))
-            .ok_or_else(|| fail("集市下載地址發生非預期跳轉"))?;
+            .ok_or_else(|| fail("市集下載地址發生非預期跳轉"))?;
         request(&target)?
     } else {
         response
     };
     if response.status() != 200 {
-        return Err(fail("集市下載地址發生非預期跳轉"));
+        return Err(fail("市集下載地址發生非預期跳轉"));
     }
     read_limited(response.into_reader(), limit)
 }
@@ -531,12 +530,12 @@ fn decode_gitee_file(body: &[u8], expected_path: &str, limit: u64) -> Result<Vec
         size: u64,
         content: String,
     }
-    let file: Content = serde_json::from_slice(body).map_err(|_| fail("集市接口未返回有效文件"))?;
+    let file: Content = serde_json::from_slice(body).map_err(|_| fail("市集接口未返回有效文件"))?;
     if file.kind != "file" || file.encoding != "base64" || file.path != expected_path {
-        return Err(fail("集市返回的檔案資訊與請求不一致"));
+        return Err(fail("市集返回的檔案資訊與請求不一致"));
     }
     if file.size > limit {
-        return Err(fail("集市檔案超過大小限制"));
+        return Err(fail("市集檔案超過大小限制"));
     }
     let expected_encoded = (file.size.div_ceil(3) * 4) as usize;
     let encoded: Vec<_> = file
@@ -546,20 +545,20 @@ fn decode_gitee_file(body: &[u8], expected_path: &str, limit: u64) -> Result<Vec
         .take(expected_encoded + 1)
         .collect();
     if encoded.len() != expected_encoded {
-        return Err(fail("集市返回的文件大小不一致"));
+        return Err(fail("市集返回的文件大小不一致"));
     }
     let bytes = STANDARD
         .decode(encoded)
-        .map_err(|_| fail("集市返回的檔案編碼無效"))?;
+        .map_err(|_| fail("市集返回的檔案編碼無效"))?;
     if bytes.len() as u64 != file.size {
-        return Err(fail("集市返回的文件大小不一致"));
+        return Err(fail("市集返回的文件大小不一致"));
     }
     Ok(bytes)
 }
 
 fn read_catalog_zip(path: &Path) -> Result<Vec<u8>> {
     if !fs::symlink_metadata(path)?.is_file() || path.canonicalize()?.parent() != path.parent() {
-        return Err(fail("測試集市外掛包必須是同目錄的普通檔案"));
+        return Err(fail("測試市集外掛包必須是同目錄的普通檔案"));
     }
     read_limited(File::open(path)?, FONT_ZIP_LIMIT)
 }
@@ -570,7 +569,7 @@ fn supported(manifest: &Manifest, allow_material: bool) -> Result<()> {
         && manifest.appearance_kind().is_none() && !material)
         || manifest.entry.contains('/')
     {
-        return Err(fail("集市支援入口在包根目錄的指令碼外掛、外觀資源包、快捷切換外掛、郵箱檢視和無線裝置相容包"));
+        return Err(fail("市集支援入口在包根目錄的指令碼外掛、外觀資源包、快捷切換外掛、郵箱檢視和無線裝置相容包"));
     }
     Ok(())
 }
@@ -653,7 +652,7 @@ fn zip_text(zip: &mut ZipArchive<Cursor<&[u8]>>, name: &str, limit: u64) -> Resu
 fn zip_bytes(zip: &mut ZipArchive<Cursor<&[u8]>>, name: &str, limit: u64) -> Result<Vec<u8>> {
     let file = zip
         .by_name(name)
-        .map_err(|_| fail(&format!("插件 ZIP 缺少 {name}")))?;
+        .map_err(|_| fail(&format!("外掛 ZIP 缺少 {name}")))?;
     if file.name_raw() != name.as_bytes()
         || !file.is_file()
         || file
@@ -908,13 +907,13 @@ fn set_author_avatar(path: &Path, id: &str, raw: &[u8]) -> Result<()> {
     CoverPng::decode(raw.to_vec()).map_err(|_| fail("作者頭像必須是完整的 PNG 圖片"))?;
     let path = target_path(path)?;
     let _lock = lock_catalog(&path)?;
-    let file = open_plain_file(&path, "測試集市目錄必須是普通檔案")?;
+    let file = open_plain_file(&path, "測試市集目錄必須是普通檔案")?;
     let mut catalog = Catalog::parse(path.clone(), None, &read_limited(file, CATALOG_LIMIT)?)?;
     let entry = catalog
         .entries
         .iter_mut()
         .find(|entry| entry.id == id)
-        .ok_or_else(|| fail("測試集市沒有這個外掛"))?;
+        .ok_or_else(|| fail("測試市集沒有這個外掛"))?;
     let name = format!("avatar-{}.png", sha256(raw));
     let avatar_path = path.with_file_name(&name);
     entry.presentation.get_or_insert_with(Presentation::default).author_avatar = Some(name);
@@ -923,7 +922,7 @@ fn set_author_avatar(path: &Path, id: &str, raw: &[u8]) -> Result<()> {
         plugins: catalog.entries,
     })?;
     if updated.len() as u64 > CATALOG_LIMIT {
-        return Err(fail("測試集市目錄超過大小限制"));
+        return Err(fail("測試市集目錄超過大小限制"));
     }
     let created = match write_new(&avatar_path, raw) {
         Ok(()) => true,
@@ -939,7 +938,7 @@ fn set_author_avatar(path: &Path, id: &str, raw: &[u8]) -> Result<()> {
         if created {
             let _ = fs::remove_file(&avatar_path);
         }
-        return Err(fail(&format!("測試集市目錄更新失敗：{error}")));
+        return Err(fail(&format!("測試市集目錄更新失敗：{error}")));
     }
     Ok(())
 }
@@ -953,7 +952,7 @@ pub(super) fn pack(manifest_path: &Path, output: &Path) -> Result<()> {
     zip.start_file(&package.manifest.entry, options)?;
     zip.write_all(package.source.as_bytes())?;
     zip.start_file(COVER_FILE, options)?;
-    let cover = package.cover.as_ref().ok_or_else(|| fail("缺少插件封面"))?;
+    let cover = package.cover.as_ref().ok_or_else(|| fail("缺少外掛封面"))?;
     zip.write_all(cover.bytes())?;
     for (name, text) in &package.data {
         zip.start_file(name, options)?;
@@ -1001,17 +1000,17 @@ pub(super) fn submit(input: &Path, path: &Path) -> Result<()> {
     let _lock = lock_catalog(&path)?;
     let mut plugins = match fs::symlink_metadata(&path) {
         Ok(metadata) if metadata.is_file() => Catalog::open(&path)?.entries,
-        Ok(_) => return Err(fail("測試集市目錄必須是普通檔案")),
+        Ok(_) => return Err(fail("測試市集目錄必須是普通檔案")),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Vec::new(),
         Err(error) => return Err(error.into()),
     };
     let zip_path = entry.path_in(&path);
     if let Some(old) = plugins.iter_mut().find(|old| old.id == entry.id) {
         if compare_versions(&entry.version, &old.version) != Some(Ordering::Greater) {
-            return Err(fail("提交版本必須高於測試集市已有版本"));
+            return Err(fail("提交版本必須高於測試市集已有版本"));
         }
         if old.revokes(&entry.version) {
-            return Err(fail("此插件版本已撤回"));
+            return Err(fail("此外掛版本已撤回"));
         }
         if let Some(mut presentation) = old.presentation.take() {
             presentation.updated_on = Some(updated_on);
@@ -1028,7 +1027,7 @@ pub(super) fn submit(input: &Path, path: &Path) -> Result<()> {
         plugins,
     })?;
     if catalog.len() as u64 > CATALOG_LIMIT {
-        return Err(fail("測試集市目錄超過大小限制"));
+        return Err(fail("測試市集目錄超過大小限制"));
     }
     let created = match write_new(&zip_path, &raw) {
         Ok(()) => true,
@@ -1045,7 +1044,7 @@ pub(super) fn submit(input: &Path, path: &Path) -> Result<()> {
         if created {
             let _ = fs::remove_file(&zip_path);
         }
-        return Err(fail(&format!("測試集市目錄提交失敗：{error}")));
+        return Err(fail(&format!("測試市集目錄提交失敗：{error}")));
     }
     Ok(())
 }
@@ -1071,20 +1070,20 @@ pub(in crate::sdk_spike) fn author_command(args: &[OsString]) -> Option<ExitCode
             test_project(Path::new(manifest), Some(Path::new(mock)))
         }
         ("--plugin-pack", [manifest, output]) => pack(Path::new(manifest), Path::new(output))
-            .map(|_| format!("已生成插件包 {}", Path::new(output).display())),
+            .map(|_| format!("已生成外掛包 {}", Path::new(output).display())),
         ("--plugin-submit", [zip, catalog]) => submit(Path::new(zip), Path::new(catalog))
-            .map(|_| format!("已提交到測試集市 {}", Path::new(catalog).display())),
+            .map(|_| format!("已提交到測試市集 {}", Path::new(catalog).display())),
         ("--plugin-avatar", [catalog, id, username]) => sync_author_avatar(
             Path::new(catalog),
             id.to_str().unwrap_or_default(),
             username.to_str().unwrap_or_default(),
         )
-        .map(|_| "已更新測試集市作者頭像".into()),
+        .map(|_| "已更新測試市集作者頭像".into()),
         _ => Err(fail(match operation {
             "--plugin-test" => "用法：--plugin-test <plugin.json> [--input <mock.json>]",
             "--plugin-pack" => "用法：--plugin-pack <plugin.json> <輸出 ZIP>",
             "--plugin-avatar" => "用法：--plugin-avatar <catalog.json> <外掛 ID> <GitHub 使用者名稱>",
-            _ => "用法：--plugin-submit <插件 ZIP> <catalog.json>",
+            _ => "用法：--plugin-submit <外掛 ZIP> <catalog.json>",
         })),
     };
     Some(match result {

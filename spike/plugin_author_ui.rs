@@ -121,7 +121,7 @@ impl AuthorTools {
                 )
             });
         };
-        input(ui, "插件 ID", &mut draft.id, "例如 xiaoming.payday", 64);
+        input(ui, "外掛 ID", &mut draft.id, "例如 xiaoming.payday", 64);
         settings_hint(
             ui,
             "用英文句點分隔，每段以小寫英文字母開頭，只能用小寫字母、數字和連字元，最多 64 個字元。",

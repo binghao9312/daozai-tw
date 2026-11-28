@@ -98,6 +98,28 @@ fn valid_text(text: &str, max: usize) -> bool {
 }
 
 impl Pinned {
+    /// 臺灣版：常駐位通過檢查後，只把顯示文字與常駐畫布的文字轉繁體。
+    pub(super) fn localize(&mut self, simplified_source: bool) {
+        let text = |value: &str| crate::s2t::localize(value, simplified_source);
+        if let Some(value) = self.text.as_mut() {
+            *value = text(value);
+        }
+        match self.value.as_mut() {
+            Some(PinnedValue::Text(value)) => *value = text(value),
+            Some(PinnedValue::Live(LiveValue::Counter(counter))) => counter.localize(&text),
+            Some(PinnedValue::Live(LiveValue::Countdown(countdown))) => countdown.localize(&text),
+            _ => {}
+        }
+        let slides = match self.canvas.as_mut() {
+            Some(Slides::Single(slide)) => std::slice::from_mut(slide),
+            Some(Slides::Rotation(slides)) => slides.as_mut_slice(),
+            None => &mut [],
+        };
+        for slide in slides {
+            Arc::make_mut(&mut slide.canvas).localize(simplified_source);
+        }
+    }
+
     pub(super) fn valid(&self) -> bool {
         if let Some(slides) = &self.canvas {
             return !slides.all().is_empty() && self.text.is_none()
@@ -517,7 +539,7 @@ impl LocalPlugins {
         package
             .manifest
             .has_surface(Surface::IslandPinned)
-            .then_some(package.manifest.name.as_str())
+            .then_some(package.manifest.shown_name())
     }
 
     pub(super) fn set_pinned(&mut self, id: &str, enabled: bool) -> Result<()> {

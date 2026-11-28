@@ -36,9 +36,9 @@ Windows 下的工作日曆連線使用系統 TLS 和憑證信任庫，保留憑�
 
 中轉站的自訂查詢指令碼與其中的憑據由目前 Windows 使用者的 DPAPI 加密儲存。指令碼只能請求與所填站點協定、主機和連接埠相同的介面。站點使用 HTTPS，本機的 `localhost`、`127.0.0.1` 和 `[::1]` 也支援 HTTP 直連。本機 HTTP 查詢會繞過代理，所有指令碼查詢均停用重新導向。一般 API Key 與 New API 使用者 Token 仍儲存在 Windows 憑據管理器中。
 
-新安裝時，AI Usage從空帳號列表開始。可以在設定中選擇「識別本機帳號」或連線指定用戶端（包含 Antigravity CLI、Codex、Claude 等）。已有帳號按額度功能的設定重新整理。本機登入檔案唯讀使用，不修改原用戶端設定或替它重新整理登入。獨立連線的憑據由島仔自己的安全儲存管理。不要把 Cookie、授權碼、登入 JSON、憑據檔案、真實郵件或私人日程提交到 GitHub。
+新安裝時，AI Usage 從空帳號列表開始。可以在設定中選擇「識別本機帳號」或連線指定用戶端（包含 Antigravity CLI、Codex、Claude 等）。已有帳號按額度功能的設定重新整理。本機登入檔案唯讀使用，不修改原用戶端設定或替它重新整理登入。獨立連線的憑據由島仔自己的安全儲存管理。不要把 Cookie、授權碼、登入 JSON、憑據檔案、真實郵件或私人日程提交到 GitHub。
 
-GLM Coding Plan 使用你在島仔裡填寫的方案 API Key，儲存在 Windows 憑據管理器。舊的 ZCode 本機登入連線需在 AI Usage設定中重新連線。
+GLM Coding Plan 使用你在島仔裡填寫的方案 API Key，儲存在 Windows 憑據管理器。舊的 ZCode 本機登入連線需在 AI Usage 設定中重新連線。
 
 ## 回報安全問題
 

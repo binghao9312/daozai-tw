@@ -157,7 +157,7 @@ pub(super) fn launch_feishu(path: &Path, pid: u32) -> Result<(), &'static str> {
         let mut child = PROCESS_INFORMATION::default();
         CreateProcessWithTokenW(*primary, CREATE_PROCESS_LOGON_FLAGS(0), PCWSTR(wide_path.as_ptr()),
             PWSTR::null(), PROCESS_CREATION_FLAGS(0), None, PCWSTR(wide_dir.as_ptr()), &startup, &mut child)
-            .map_err(|_| "無法以普通許可權開啟客戶端，請從托盤手動開啟")?;
+            .map_err(|_| "無法以普通權限開啟用戶端，請從系統匣手動開啟")?;
         let _process = Owned::new(child.hProcess);
         let _thread = Owned::new(child.hThread);
         Ok(())

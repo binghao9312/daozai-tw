@@ -84,29 +84,29 @@ fn wechat_wake_settings_switch_modes_and_validate_the_shortcut() {
         click_at(h, pos);
     };
     let toggle_tray = |h: &mut H| {
-        let title = text_position(h, "托盤一鍵喚起").expect("原托盤開關應當保留");
+        let title = text_position(h, "系統匣一鍵喚起").expect("原系統匣開關應當保留");
         let pos = h.shapes.iter().find_map(|shape| match &shape.shape {
             egui::Shape::Rect(rect) if rect.rect.size() == egui::vec2(34.0, 20.0)
                 && (rect.rect.center().y - title.y).abs() < 15.0 => Some(rect.rect.center()),
             _ => None,
-        }).expect("托盤開關應與標題在同一行");
+        }).expect("系統匣開關應與標題在同一行");
         click_at(h, pos);
     };
 
     for _ in 0..3 { draw(&mut h, vec![]); }
     assert!(!h.app.settings.wechat_tray_open);
     assert_eq!(h.app.settings.wechat_wake_method, WechatWakeMethod::Tray);
-    assert!(text_position(&h, "系統托盤").is_none());
-    assert!(text_position(&h, "快捷鍵優先").is_none());
+    assert!(text_position(&h, "系統匣").is_none());
+    assert!(text_position(&h, "快速鍵優先").is_none());
     toggle_tray(&mut h);
     assert!(h.app.settings.wechat_tray_open);
-    assert!(text_position(&h, "系統托盤").is_some());
+    assert!(text_position(&h, "系統匣").is_some());
     assert!(text_position(&h, "例如 Ctrl+Alt+W").is_none());
-    click(&mut h, "快捷鍵優先");
+    click(&mut h, "快速鍵優先");
     assert_eq!(h.app.settings.wechat_wake_method, WechatWakeMethod::Shortcut);
-    assert!(text_position(&h, "適合微信單開且縮排托盤。點選提醒時模擬一次按鍵，未能喚起時改用系統托盤。").is_some());
+    assert!(text_position(&h, "適合微信單開且縮進系統匣。點選提醒時模擬一次按鍵，未能喚起時改用系統匣。").is_some());
     click(&mut h, "例如 Ctrl+Alt+W");
-    let invalid_hint = "當前使用系統托盤。組合鍵需用 Ctrl、Alt 或 Shift 搭配字母、數字或 F1–F12。";
+    let invalid_hint = "當前使用系統匣。組合鍵需用 Ctrl、Alt 或 Shift 搭配字母、數字或 F1–F12。";
     draw(&mut h, vec![egui::Event::Text("Ctrl+".into())]);
     assert!(text_position(&h, invalid_hint).is_some());
     draw(&mut h, vec![egui::Event::Text("Alt+W".into())]);
@@ -115,14 +115,14 @@ fn wechat_wake_settings_switch_modes_and_validate_the_shortcut() {
     assert!(saved.wechat_tray_open);
     assert_eq!(saved.wechat_wake_method, WechatWakeMethod::Shortcut);
     assert_eq!(saved.wechat_wake_shortcut, "Ctrl+Alt+W");
-    click(&mut h, "系統托盤");
+    click(&mut h, "系統匣");
     assert_eq!(h.app.settings.wechat_wake_method, WechatWakeMethod::Tray);
-    click(&mut h, "快捷鍵優先");
+    click(&mut h, "快速鍵優先");
     assert!(text_position(&h, "Ctrl+Alt+W").is_some());
 
     toggle_tray(&mut h);
     assert!(!h.app.settings.wechat_tray_open);
-    assert!(text_position(&h, "快捷鍵優先").is_none());
+    assert!(text_position(&h, "快速鍵優先").is_none());
     assert!(text_position(&h, "Ctrl+Alt+W").is_none());
     toggle_tray(&mut h);
     assert!(text_position(&h, "Ctrl+Alt+W").is_some());

@@ -311,6 +311,35 @@ pub(crate) enum StatusIcon {
 }
 
 impl PluginStatus {
+    /// 臺灣版：狀態頁通過全部檢查後，只把顯示文字轉繁體。按鈕與欄位 ID、表單目前的值、
+    /// 開啟網址與複製內容保留原文，按下按鈕時回傳給外掛的仍是外掛自己給的值。
+    pub(crate) fn localize(&mut self, text: &dyn Fn(&str) -> String) {
+        let optional = |value: &mut Option<String>| {
+            if let Some(value) = value.as_mut() {
+                *value = text(value);
+            }
+        };
+        self.label = text(&self.label);
+        optional(&mut self.summary);
+        optional(&mut self.series_label);
+        optional(&mut self.note);
+        optional(&mut self.alert);
+        self.tags.iter_mut().for_each(|tag| *tag = text(tag));
+        for metric in &mut self.metrics {
+            metric.label = text(&metric.label);
+            metric.value = text(&metric.value);
+        }
+        for item in &mut self.items {
+            item.label = text(&item.label);
+            optional(&mut item.detail);
+        }
+        self.actions.iter_mut().for_each(|action| action.label = text(&action.label));
+        self.fields.iter_mut().for_each(|field| field.label = text(&field.label));
+        self.counter.iter_mut().for_each(|counter| counter.localize(text));
+        self.clock.iter_mut().for_each(|clock| clock.localize(text));
+        self.countdown.iter_mut().for_each(|countdown| countdown.localize(text));
+    }
+
     pub(crate) fn valid(&self) -> bool {
         valid_text(&self.label, 40)
             && self

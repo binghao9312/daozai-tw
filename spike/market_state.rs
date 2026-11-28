@@ -164,7 +164,7 @@ impl LocalPlugins {
 
     pub(super) fn set_market_catalog(&mut self, path: &Path) -> Result<()> {
         if self.market_busy() {
-            return Err(fail("請等待當前集市操作完成"));
+            return Err(fail("請等待當前市集操作完成"));
         }
         let catalog = market::Catalog::open(path)?;
         crate::model::atomic_write(
@@ -178,14 +178,14 @@ impl LocalPlugins {
 
     pub(super) fn refresh_market_catalog(&mut self) -> Result<()> {
         if self.market_busy() {
-            return Err(fail("請等待當前集市操作完成"));
+            return Err(fail("請等待當前市集操作完成"));
         }
         let path = self
             .market_catalog
             .as_ref()
             .map(|catalog| catalog.path.clone())
             .or_else(|| self.saved_market_path())
-            .ok_or_else(|| fail("請先選擇測試集市目錄"))?;
+            .ok_or_else(|| fail("請先選擇測試市集目錄"))?;
         let catalog = market::Catalog::open(&path)?;
         self.apply_market_revocations(&catalog);
         self.market_catalog = Some(Arc::new(catalog));
@@ -363,24 +363,24 @@ impl LocalPlugins {
 
     pub(super) fn market_action(&mut self, official: bool, id: &str) -> Result<()> {
         if self.market_busy() {
-            return Err(fail("請等待當前集市操作完成"));
+            return Err(fail("請等待當前市集操作完成"));
         }
         let catalog = self
             .market_catalog(official)
-            .ok_or_else(|| fail("集市目錄尚未載入"))?;
+            .ok_or_else(|| fail("市集目錄尚未載入"))?;
         let entry = catalog
             .entries
             .iter()
             .find(|entry| entry.id == id)
-            .ok_or_else(|| fail("集市沒有這個外掛"))?;
+            .ok_or_else(|| fail("市集沒有這個外掛"))?;
         let update = match self.market_status(&catalog, entry) {
             MarketStatus::Install => false,
             MarketStatus::Update => true,
             MarketStatus::Installed | MarketStatus::Unavailable => {
-                return Err(fail("集市沒有更高版本"));
+                return Err(fail("市集沒有更高版本"));
             }
             MarketStatus::OtherSource => return Err(fail("請從原來源管理這個外掛")),
-            MarketStatus::Revoked => return Err(fail("此插件版本已撤回")),
+            MarketStatus::Revoked => return Err(fail("此外掛版本已撤回")),
         };
         let record = if let Some(record) = self.records.get(id) {
             record.clone()
@@ -442,7 +442,7 @@ impl LocalPlugins {
         let (verified_version, result) = job
             .result
             .join()
-            .unwrap_or_else(|_| (None, Err("集市校驗執行緒退出".into())));
+            .unwrap_or_else(|_| (None, Err("市集校驗執行緒退出".into())));
         if let Some(version) = verified_version {
             self.market_metrics.record_download(&job.id, version);
         }
@@ -457,7 +457,7 @@ impl LocalPlugins {
                     entry.id == job.id && entry.revokes(version)
                 })
             }) {
-                return Err("此插件版本已撤回".into());
+                return Err("此外掛版本已撤回".into());
             }
             // 撤回后更新时，等待用户重新启用材质。
             #[cfg(feature = "sdk-material")]
@@ -518,7 +518,7 @@ impl LocalPlugins {
             let job = official.sync_job.take().unwrap();
             match job
                 .join()
-                .unwrap_or_else(|_| Err("同步集市時出現錯誤".into()))
+                .unwrap_or_else(|_| Err("同步市集時出現錯誤".into()))
             {
                 Ok(catalog) => {
                     official.images.retain(|key, _| catalog.has_image(key));

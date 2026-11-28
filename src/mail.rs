@@ -108,8 +108,8 @@ impl Provider {
             Provider::Qq => "1. 登入 QQ 信箱網頁版，點右上角「設定」→ 左側「帳號與安全」。\n2. 在新頁面選「安全設定」，向下找到「POP3/IMAP/SMTP/Exchange/CardDAV 服務」；未開啟時先按提示開啟。\n3. 點「生成授權碼」，完成驗證後複製到下方。這裡填寫授權碼，不是 QQ 密碼或信箱獨立密碼。",
             Provider::Mail163 | Provider::Mail126 => "1. 登入對應的網易信箱網頁版，點頂部「設定」→「POP3/SMTP/IMAP」。\n2. 確認「IMAP/SMTP 服務」已開啟；首次開啟時按提示完成驗證。\n3. 在「授權密碼管理」中點「新增授權密碼」，完成驗證後複製到下方。填寫客戶端授權碼，不是信箱登入密碼。",
             Provider::Exmail => "1. 登入騰訊企業郵網頁版，在「設定」→「收發信設定」檢查 IMAP/SMTP 服務。\n2. 常見網頁版在「設定」→「信箱繫結」→「客戶端專用密碼」→「生成新密碼」取得密碼；啟用安全登入後須使用專用密碼。\n3. 企業版本和管理員策略可能不同。找不到入口或服務被禁用時，請讓企業管理員確認客戶端接入方式，不要照搬 QQ 信箱的路徑。",
-            Provider::ICloud => "1. 登入 Apple 賬戶頁面，進入「登入和安全」→「App 專用密碼」。\n2. 選擇「生成 App 專用密碼」，按提示填寫名稱並完成驗證；賬戶需已開啟雙重認證。\n3. 信箱欄填寫完整的 iCloud 信箱地址，下方填寫剛生成的 App 專用密碼，不是 Apple 賬戶密碼。",
-            Provider::Gmail => "1. 登入 Google 賬戶，進入「安全性與登入」→「您的 Google 帳號登入選項」→「開啟兩步驗證」，按提示完成設定。\n2. 開啟下方「應用專用密碼」頁面，輸入應用名稱（例如：島仔）並建立，複製生成的 16 位應用專用密碼。\n3. 信箱欄填完整 Gmail 地址，下方填應用專用密碼，不是 Google 登入密碼。若沒有建立入口，請檢查組織帳號限制、高階保護或僅使用安全金鑰的驗證設定。",
+            Provider::ICloud => "1. 登入 Apple 帳戶頁面，進入「登入和安全」→「App 專用密碼」。\n2. 選擇「生成 App 專用密碼」，按提示填寫名稱並完成驗證；帳戶需已開啟雙重認證。\n3. 信箱欄填寫完整的 iCloud 信箱地址，下方填寫剛生成的 App 專用密碼，不是 Apple 帳戶密碼。",
+            Provider::Gmail => "1. 登入 Google 帳戶，進入「安全性與登入」→「您的 Google 帳號登入選項」→「開啟兩步驗證」，按提示完成設定。\n2. 開啟下方「應用專用密碼」頁面，輸入應用名稱（例如：島仔）並建立，複製生成的 16 位應用專用密碼。\n3. 信箱欄填完整 Gmail 地址，下方填應用專用密碼，不是 Google 登入密碼。若沒有建立入口，請檢查組織帳號限制、高階保護或僅使用安全金鑰的驗證設定。",
             Provider::GoogleWorkspace => "透過本機 Google Workspace CLI（gws）OAuth 登入，無需應用程式密碼。",
         }
     }
@@ -120,7 +120,7 @@ impl Provider {
             Provider::Mail163 => ("開啟 163 信箱網頁版", "https://mail.163.com/"),
             Provider::Mail126 => ("開啟 126 信箱網頁版", "https://mail.126.com/"),
             Provider::Exmail => ("開啟騰訊企業郵網頁版", "https://exmail.qq.com/"),
-            Provider::ICloud => ("開啟 Apple 賬戶", "https://account.apple.com/"),
+            Provider::ICloud => ("開啟 Apple 帳戶", "https://account.apple.com/"),
             Provider::Gmail => ("開啟應用專用密碼", "https://myaccount.google.com/apppasswords"),
             Provider::GoogleWorkspace => ("", ""),
             Provider::Microsoft => ("開啟 Outlook 網頁版", "https://outlook.live.com/mail/"),

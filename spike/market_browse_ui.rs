@@ -95,14 +95,14 @@ pub(super) fn display_author(author: &str, official: bool) -> &str {
 }
 
 fn entry_author<'a>(catalog: &market::Catalog, entry: &'a market::Entry) -> &'a str {
-    display_author(
+    entry.shown(display_author(
         &entry.author,
         catalog.is_official()
             && entry
                 .presentation
                 .as_ref()
                 .is_some_and(|details| details.official),
-    )
+    ))
 }
 
 fn entry_badge(ui: &mut egui::Ui, catalog: &market::Catalog, entry: &market::Entry) {
@@ -120,6 +120,7 @@ fn entry_description<'a>(entry: &'a market::Entry) -> &'a str {
         .presentation
         .as_ref()
         .and_then(|details| details.description.as_deref())
+        .map(|description| entry.shown(description))
         .unwrap_or(match entry.owner() {
             Some("wireless") => "擴充 2.4G USB 接收器型號。",
             _ => "在島上顯示資訊。",
@@ -279,7 +280,7 @@ fn refresh_button(ui: &mut egui::Ui, enabled: bool, spinning: bool, failure: Opt
         egui::Stroke::NONE,
     ));
     match failure {
-        Some(error) if !spinning => response.on_hover_text(format!("同步失敗，正在顯示上次的集市目錄。點一下重試\n{error}")),
+        Some(error) if !spinning => response.on_hover_text(format!("同步失敗，正在顯示上次的市集目錄。點一下重試\n{error}")),
         _ => response.on_hover_text("重新整理目錄"),
     }
 }
@@ -342,7 +343,7 @@ impl LocalPlugins {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
             let preview_build = market::IS_PREVIEW_BUILD;
-            let online = if preview_build { "預覽集市" } else { "官方" };
+            let online = if preview_build { "預覽市集" } else { "官方" };
             if has_test {
                 let options = [online.to_owned(), "本地測試".to_owned()];
                 if let Some(index) = segmented(ui, "plugin-market-source", &options, usize::from(!official), &[false, false], 12.0) {
@@ -376,7 +377,7 @@ impl LocalPlugins {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
             if !official {
-                ui.label(egui::RichText::new("本地測試集市").strong());
+                ui.label(egui::RichText::new("本地測試市集").strong());
             }
             if chip(ui, "全部", filter == "all").clicked() {
                 filter = "all".to_owned();
@@ -408,10 +409,10 @@ impl LocalPlugins {
                 if syncing {
                     ui.horizontal(|ui| {
                         ui.spinner();
-                        settings_hint(ui, "正在同步插件集市…");
+                        settings_hint(ui, "正在同步外掛市集…");
                     });
                 } else {
-                    ui.strong("暫時無法載入集市，請重新整理重試");
+                    ui.strong("暫時無法載入市集，請重新整理重試");
                 }
             });
         }
@@ -476,7 +477,7 @@ impl LocalPlugins {
                 ui.push_id(&id, |ui| {
                     settings_card(ui, |ui| {
                         ui.horizontal_wrapped(|ui| {
-                            ui.strong(name);
+                            ui.strong(crate::s2t::display(&name));
                             settings_hint(
                                 ui,
                                 if catalog.is_some() {
@@ -674,7 +675,7 @@ impl LocalPlugins {
                         ui.spacing_mut().item_spacing.y = 5.0;
                         ui.horizontal(|ui| {
                             ui.spacing_mut().button_padding.x = 0.0;
-                            let title = egui::RichText::new(&entry.name).size(14.5).strong();
+                            let title = egui::RichText::new(entry.shown(&entry.name)).size(14.5).strong();
                             let badge_w = if entry.presentation.as_ref().is_some_and(|p| p.official || p.sample) { 64.0 } else { 0.0 };
                             ui.set_max_width(ui.available_width());
                             let name_w = (ui.available_width() - badge_w).max(40.0);
@@ -682,7 +683,7 @@ impl LocalPlugins {
                                 ui.set_max_width(name_w);
                                 if ui
                                     .add(egui::Button::new(title).frame(false).truncate())
-                                    .on_hover_text(&entry.name)
+                                    .on_hover_text(entry.shown(&entry.name))
                                     .clicked()
                                 {
                                     select_detail(ui, &entry.id);
@@ -790,14 +791,15 @@ impl LocalPlugins {
                             if let Some(package) =
                                 self.records.get(id).and_then(|record| record.package.as_ref())
                             {
-                                ui.heading(&package.manifest.name);
+                                let manifest = &package.manifest;
+                                ui.heading(manifest.shown_name());
                                 ui.label(format!(
                                     "{} · v{}",
-                                    package.manifest.author, package.manifest.version
+                                    manifest.shown(&manifest.author), manifest.version
                                 ));
                             } else {
                                 ui.strong(if self.market_catalog(true).is_some() {
-                                    "此插件已下架"
+                                    "此外掛已下架"
                                 } else {
                                     "暫時無法檢視詳情"
                                 });
@@ -841,7 +843,7 @@ impl LocalPlugins {
             }))
         };
         ui.horizontal_wrapped(|ui| {
-            ui.label(egui::RichText::new(&entry.name).size(19.0).strong());
+            ui.label(egui::RichText::new(entry.shown(&entry.name)).size(19.0).strong());
             entry_badge(ui, catalog, entry);
         });
         ui.horizontal_wrapped(|ui| {
