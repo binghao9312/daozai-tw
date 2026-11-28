@@ -204,8 +204,16 @@ impl Catalog {
     }
 
     fn parse(path: PathBuf, official_index: Option<Url>, bytes: &[u8]) -> Result<Self> {
-        let file: CatalogFile = serde_json::from_slice(bytes)
+        let mut file: CatalogFile = serde_json::from_slice(bytes)
             .map_err(|error| fail(&format!("集市目錄格式無效：{error}")))?;
+        // 臺灣版：目錄的名稱、作者與介紹轉為繁體顯示；外掛清單解碼時同樣轉換，兩邊比對仍一致。
+        for entry in &mut file.plugins {
+            entry.name = crate::s2t::display(&entry.name);
+            entry.author = crate::s2t::display(&entry.author);
+            if let Some(description) = entry.presentation.as_mut().and_then(|details| details.description.as_mut()) {
+                *description = crate::s2t::display(description);
+            }
+        }
         if file.format != CATALOG_FORMAT {
             return Err(fail("當前島仔不支援此集市目錄版本"));
         }

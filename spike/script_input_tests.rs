@@ -131,7 +131,8 @@ fn schedule_selects_early_refresh_and_clamps_near_past_or_distant_dates() {
 fn output_and_storage_have_independent_limits() -> Result<()> {
     let raw = json!({"card":"测试", "storage":"a".repeat(256 * 1024 - 2)}).to_string();
     let (output, storage) = script_settings::split_output(&raw)?;
-    assert_eq!(output["card"], "测试");
+    assert_eq!(output["card"], "測試", "臺灣版顯示外掛輸出時轉為繁體");
+    assert_eq!(storage.as_str().unwrap().len(), 256 * 1024 - 2, "私有儲存原樣交回");
     assert_eq!(storage.as_str().unwrap().len(), 256 * 1024 - 2);
     let raw = json!({"card":"测试", "storage":"a".repeat(256 * 1024)}).to_string();
     assert!(script_settings::split_output(&raw)

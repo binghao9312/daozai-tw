@@ -87,9 +87,50 @@ impl Converter {
     }
 }
 
+/// 顯示用的簡轉繁：外掛市集目錄、外掛清單與外掛輸出多由簡體作者撰寫，臺灣版在畫面上統一顯示繁體。
+///
+/// 只轉含簡體特有字的字串（ID、網址、顏色、已是繁體的文字原樣返回），結果冪等；詞庫第一次用到才建立並常駐，
+/// 轉過的字串放進快取，外掛每次刷新不必重算。只影響顯示：外掛收到的設定值、私有儲存與資料都不經過這裡。
+pub fn display(text:&str)->String {
+    use std::sync::{Mutex,OnceLock};
+    static CONVERTER:OnceLock<Converter>=OnceLock::new();
+    static CACHE:OnceLock<Mutex<HashMap<String,String>>>=OnceLock::new();
+    if text.is_ascii() {return text.to_owned();}
+    let cache=CACHE.get_or_init(Default::default);
+    if let Some(hit)=cache.lock().ok().and_then(|map|map.get(text).cloned()) {return hit;}
+    let converter=CONVERTER.get_or_init(Converter::new);
+    let converted=if text.chars().any(|ch|converter.simplified.contains(&ch)) {converter.to_traditional(text)} else {text.to_owned()};
+    if let Ok(mut map)=cache.lock() {
+        if map.len()>4096 {map.clear();}
+        map.insert(text.to_owned(),converted.clone());
+    }
+    converted
+}
+
+/// 把 JSON 裡所有字串值（不含鍵名與網址）換成顯示用的繁體。
+pub fn display_json(value:&mut serde_json::Value) {
+    match value {
+        serde_json::Value::String(text)=>{if !text.is_ascii()&&!text.contains("://") {*text=display(text);}}
+        serde_json::Value::Array(items)=>items.iter_mut().for_each(display_json),
+        serde_json::Value::Object(map)=>map.values_mut().for_each(display_json),
+        _=>{}
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn display_converts_only_simplified_text_and_is_idempotent() {
+        assert_eq!(display("现货金价"),"現貨金價");
+        assert_eq!(display("頭髮 皇后 公里"),"頭髮 皇后 公里","已是繁體的文字不能被改");
+        assert_eq!(display("example.payday"),"example.payday");
+        assert_eq!(display(&display("在状态页查看比特币现货价格")),display("在状态页查看比特币现货价格"));
+        let mut output=serde_json::json!({"card":"距离发薪还有 3 天","rows":[{"label":"涨跌","url":"https://example.com/行情/涨跌","value":12}],"id":"a.b"});
+        display_json(&mut output);
+        assert_eq!(output["card"],"距離發薪還有 3 天");assert_eq!(output["rows"][0]["label"],"漲跌");assert_eq!(output["id"],"a.b");assert_eq!(output["rows"][0]["url"],"https://example.com/行情/涨跌","網址不能被改");
+    }
 
     #[test]
     fn converts_common_lyric_characters_and_keeps_ambiguous_ones_right() {

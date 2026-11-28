@@ -444,6 +444,30 @@ impl Manifest {
         false
     }
 
+    /// 臺灣版：外掛名稱、作者、標題強調字與設定項目的顯示文字轉為繁體；設定的鍵名、預設值與選項值不變。
+    fn localize(&mut self) {
+        fn fields(list: &mut [Field]) {
+            for field in list {
+                field.label = crate::s2t::display(&field.label);
+                if let Some(unit) = field.unit.as_mut() {
+                    *unit = crate::s2t::display(unit);
+                }
+                for choice in field.choices.iter_mut().flatten() {
+                    choice.label = crate::s2t::display(&choice.label);
+                }
+                if let Some(item) = field.item.as_mut() {
+                    fields(item);
+                }
+            }
+        }
+        self.name = crate::s2t::display(&self.name);
+        self.author = crate::s2t::display(&self.author);
+        if let Some(accent) = self.title_accent.as_mut() {
+            *accent = crate::s2t::display(accent);
+        }
+        fields(&mut self.settings);
+    }
+
     fn decode(contents: &str) -> Result<Self> {
         #[derive(Deserialize)]
         struct ApiHeader {
@@ -456,7 +480,8 @@ impl Manifest {
                 "需要更新島仔。此外掛需要 API v{api}，當前支援 v{API_VERSION}"
             )));
         }
-        let manifest: Self = serde_json::from_str(contents)?;
+        let mut manifest: Self = serde_json::from_str(contents)?;
+        manifest.localize();
         manifest.validate()?;
         if manifest.cover.is_none() {
             return Err(fail("請在外掛清單中宣告 cover: \"cover.png\""));
@@ -1237,7 +1262,11 @@ impl LocalPlugins {
                 let parsed = bounded(&p, font_assets::SNAPSHOT_LIMIT)
                     .ok()
                     .and_then(|v| {
-                        let record = serde_json::from_str::<Record>(&v).ok()?;
+                        let mut record = serde_json::from_str::<Record>(&v).ok()?;
+                        // 舊版存下的快照仍是外掛原文，載入時同樣轉成繁體顯示。
+                        if let Some(package) = record.package.as_mut() {
+                            package.manifest.localize();
+                        }
                         (v.len() <= 4 * 1024 * 1024 || record.package.as_ref().is_some_and(|package| {
                             package.manifest.has_capability("appearance.font")
                         })).then_some(record)
