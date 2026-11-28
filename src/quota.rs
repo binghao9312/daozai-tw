@@ -14,8 +14,6 @@ mod claude;
 pub(crate) mod workbuddy;
 #[path="deepseek_quota.rs"]
 pub(crate) mod deepseek;
-#[path="zcode_quota.rs"]
-pub(crate) mod zcode;
 #[path="plan_quota.rs"]
 pub(crate) mod plans;
 #[path="relay_quota.rs"]
@@ -24,12 +22,13 @@ pub(crate) mod relay;
 pub(crate) mod api;
 #[path="kiro_quota.rs"]
 pub(crate) mod kiro;
-#[path="antigravity_quota.rs"]
+#[path="antigravity_quota/mod.rs"]
 pub(crate) mod antigravity;
 #[path="native_auth.rs"]
 mod native_auth;
 
 pub struct Discovery {pub added:usize,pub notes:Vec<String>}
+pub(crate) const ZCODE_RECONNECT:&str="請用 GLM Coding Plan 套餐 Key 重新連線。ZCode 體驗額度可在官方客戶端檢視。";
 impl Discovery {
     pub fn message(&self)->String{
         let mut text=if self.added>0{format!("新增 {} 個帳號",self.added)}else{"未發現新的本機帳號".into()};
@@ -45,7 +44,13 @@ impl Provider {
     pub fn api_key(self)->bool{matches!(self,Self::OpenCodeGo|Self::MiniMax|Self::Glm)||self.relay()}
     pub fn relay(self)->bool{matches!(self,Self::NewApi|Self::OneApi|Self::Sub2Api|Self::RelayGeneral|Self::RelayCustom)}
     pub fn balance(self)->bool{matches!(self,Self::WorkBuddy|Self::DeepSeek)||self.relay()}
-    fn parse(s: &str) -> Option<Self> {if s.eq_ignore_ascii_case("grokbot"){return Some(Self::GrokBot);}if s.eq_ignore_ascii_case("doubao"){return Some(Self::Doubao);}Self::ALL.into_iter().find(|p|p.name().eq_ignore_ascii_case(s))}
+    fn parse(s: &str) -> Option<Self> {
+        if s.eq_ignore_ascii_case("grokbot"){return Some(Self::GrokBot);}
+        if s.eq_ignore_ascii_case("doubao"){return Some(Self::Doubao);}
+        if s=="通用余额"{return Some(Self::RelayGeneral);}
+        if s=="自定义查询"{return Some(Self::RelayCustom);}
+        Self::ALL.into_iter().find(|p|p.name().eq_ignore_ascii_case(s))
+    }
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Accent { #[default] Brand, Violet, Orange, Blue, Cyan, Pink, Gold, Green }
@@ -57,9 +62,51 @@ impl Accent {
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Account {pub id:String, pub provider:Provider, pub alias:String, pub source:PathBuf, pub slot:Option<String>, pub enabled:bool, pub pinned:bool}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum RelayIcon {
+    #[default]
+    Key,
+    Layers,
+    Plane,
+    Bolt,
+    Link,
+    Arrows,
+    Box,
+}
+impl RelayIcon {
+    pub(crate) const ALL: [Self; 7] = [
+        Self::Key, Self::Layers, Self::Plane, Self::Bolt, Self::Link, Self::Arrows, Self::Box,
+    ];
+
+    pub(crate) fn key(self) -> &'static str {
+        match self {
+            Self::Key => "key",
+            Self::Layers => "layers",
+            Self::Plane => "plane",
+            Self::Bolt => "bolt",
+            Self::Link => "link",
+            Self::Arrows => "arrows",
+            Self::Box => "box",
+        }
+    }
+
+    pub(crate) fn label(self) -> &'static str {
+        match self {
+            Self::Key => "預設鑰匙",
+            Self::Layers => "疊層",
+            Self::Plane => "紙飛機",
+            Self::Bolt => "閃電",
+            Self::Link => "連線",
+            Self::Arrows => "雙向箭頭",
+            Self::Box => "方盒",
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Config {pub enabled:bool, pub compact:bool, pub selected:String, pub accounts:Vec<Account>, pub colors:HashMap<String,Accent>}
-impl Default for Config {fn default()->Self {Self{enabled:true,compact:true,selected:String::new(),accounts:vec![],colors:HashMap::new()}}}
+pub struct Config {pub enabled:bool, pub compact:bool, pub selected:String, pub accounts:Vec<Account>, pub colors:HashMap<String,Accent>, pub(crate) relay_icons:HashMap<String,RelayIcon>}
+impl Default for Config {fn default()->Self {Self{enabled:true,compact:true,selected:String::new(),accounts:vec![],colors:HashMap::new(),relay_icons:HashMap::new()}}}
 impl Config {
     pub fn load()->Self {
         let path=crate::model::config_dir().join("ai-quota.json");
@@ -67,13 +114,31 @@ impl Config {
         serde_json::from_slice(&raw).ok().map(|v|Self::from_json(&v)).unwrap_or_default()
     }
     fn from_json(v:&Value)->Self {
-        let accounts=v["accounts"].as_array().into_iter().flatten().filter_map(|a|Some(Account{
+        let accounts:Vec<_>=v["accounts"].as_array().into_iter().flatten().filter_map(|a|Some(Account{
             id:a["id"].as_str()?.into(),provider:Provider::parse(a["provider"].as_str()?)?,alias:a["alias"].as_str()?.into(),source:PathBuf::from(a["source"].as_str()?),slot:a["slot"].as_str().map(str::to_owned),enabled:a["enabled"].as_bool().unwrap_or(true),pinned:a["pinned"].as_bool().unwrap_or(false)
         })).collect();
         let colors=v["colors"].as_object().into_iter().flatten().filter_map(|(id,value)|{let color=Accent::parse(value.as_str()?);(color!=Accent::Brand).then(||(id.clone(),color))}).collect();
-        Self{enabled:v["enabled"].as_bool().unwrap_or(true),compact:v["compact"].as_bool().unwrap_or(true),selected:v["selected"].as_str().unwrap_or_default().into(),accounts,colors}
+        let relay_icons=accounts.iter().filter(|a|a.provider.relay()).filter_map(|a|{
+            let key=v["relay_icons"][a.id.as_str()].as_str()?;
+            let icon=RelayIcon::ALL.into_iter().find(|icon|icon.key()==key && *icon!=RelayIcon::Key)?;
+            Some((a.id.clone(),icon))
+        }).collect();
+        Self{enabled:v["enabled"].as_bool().unwrap_or(true),compact:v["compact"].as_bool().unwrap_or(true),selected:v["selected"].as_str().unwrap_or_default().into(),accounts,colors,relay_icons}
     }
-    fn json(&self)->Value {let colors:serde_json::Map<String,Value>=self.colors.iter().map(|(id,color)|(id.clone(),json!(color.key()))).collect();json!({"enabled":self.enabled,"compact":self.compact,"selected":self.selected,"colors":colors,"accounts":self.accounts.iter().map(|a|json!({"id":a.id,"provider":a.provider.name(),"alias":a.alias,"source":a.source,"slot":a.slot,"enabled":a.enabled,"pinned":a.pinned})).collect::<Vec<_>>()})}
+    fn json(&self)->Value {
+        let colors:serde_json::Map<String,Value>=self.colors.iter().map(|(id,color)|(id.clone(),json!(color.key()))).collect();
+        let relay_icons:serde_json::Map<String,Value>=self.relay_icons.iter().map(|(id,icon)|(id.clone(),json!(icon.key()))).collect();
+        json!({"enabled":self.enabled,"compact":self.compact,"selected":self.selected,"colors":colors,"relay_icons":relay_icons,"accounts":self.accounts.iter().map(|a|json!({"id":a.id,"provider":a.provider.name(),"alias":a.alias,"source":a.source,"slot":a.slot,"enabled":a.enabled,"pinned":a.pinned})).collect::<Vec<_>>()})
+    }
+    pub(crate) fn relay_icon(&self, account:&Account)->RelayIcon {
+        if account.provider.relay() {self.relay_icons.get(&account.id).copied().unwrap_or_default()}
+        else {RelayIcon::Key}
+    }
+    pub(crate) fn set_relay_icon(&mut self, account:&Account, icon:RelayIcon) {
+        if !account.provider.relay() {return;}
+        if icon==RelayIcon::Key {self.relay_icons.remove(&account.id);}
+        else {self.relay_icons.insert(account.id.clone(),icon);}
+    }
     pub fn save(&self) {let _=self.save_checked();}
     pub(crate) fn save_checked(&self)->Result<(),String>{
         let dir=crate::model::config_dir();fs::create_dir_all(&dir).map_err(|_|"無法建立用量配置目錄")?;
@@ -82,9 +147,9 @@ impl Config {
     }
     pub fn add(&mut self,provider:Provider,alias:String,source:PathBuf)->Result<(),String>{
         if provider.api_key(){return Err("請使用 API Key 連線，無需登入 JSON".into());}
-        if provider==Provider::ZCode{return zcode::add(self,&source,&alias);}
+        if provider==Provider::ZCode{return Err(ZCODE_RECONNECT.into());}
+        if provider==Provider::Antigravity{return Err("請從當前 Antigravity CLI 登入連線".into());}
         if provider==Provider::Kiro{return kiro::add(self,&source,&alias);}
-        if provider==Provider::Antigravity{return antigravity::add(self,&source,&alias);}
         if provider==Provider::WorkBuddy{return Err("請使用瀏覽器連線 WorkBuddy".into());}
         if provider==Provider::DeepSeek{return Err("請使用 API Key 連線 DeepSeek".into());}
         if provider==Provider::Gemini{return Err("請使用瀏覽器或 Cookie 連線 Gemini 網頁帳號".into());}
@@ -116,6 +181,33 @@ impl Config {
         }
         let id=format!("WorkBuddy-{slot}");let pinned=true;
         self.selected=id.clone();self.accounts.push(Account{id:id.clone(),provider:Provider::WorkBuddy,alias,source:PathBuf::new(),slot:Some(slot),enabled:true,pinned});id
+    }
+    pub(crate) fn connect_antigravity(&mut self, alias: &str) -> Result<String, String> {
+        let source = antigravity::discover().ok_or(antigravity::CLI_MISSING)?;
+        Ok(self.bind_antigravity(alias, source))
+    }
+    fn bind_antigravity(&mut self, alias: &str, source: PathBuf) -> String {
+        antigravity::clear_guard();
+        let slot = Some(format!(
+            "cli-{}",
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos()
+        ));
+        if let Some(account) = self.accounts.iter_mut().find(|a| a.provider == Provider::Antigravity) {
+            account.source = source;
+            account.slot = slot;
+            if !alias.trim().is_empty() {
+                account.alias = alias.trim().into();
+            }
+            self.selected = account.id.clone();
+            return account.id.clone();
+        }
+        let id = "Antigravity-CLI".to_owned();
+        let alias = if alias.trim().is_empty() { "Antigravity".into() } else { alias.trim().into() };
+        self.selected = id.clone();
+        self.accounts.push(Account {
+            id: id.clone(), provider: Provider::Antigravity, alias, source, slot, enabled: true, pinned: false,
+        });
+        id
     }
     pub(crate) fn connect_gemini(&mut self,slot:String,alias:String)->String{
         if let Some(a)=self.accounts.iter_mut().find(|a|a.provider==Provider::Gemini && a.slot.as_deref()==Some(&slot)){
@@ -163,13 +255,11 @@ impl Config {
         candidates.extend(self.accounts.iter().filter(|a|matches!(a.provider,Provider::Codex|Provider::Kimi)||(a.provider==Provider::Claude&&a.slot.is_none())).map(|a|(a.provider,a.source.clone())));
         let before=self.accounts.len();
         let mut notes=self.discover_files(&candidates);
-        if let Some(path)=zcode::path().filter(|p|p.is_file()){if let Err(e)=zcode::add(self,&path,""){notes.push(e);}}
         if let (Some(roaming),Some(local))=(std::env::var_os("APPDATA"),std::env::var_os("LOCALAPPDATA")){
             for path in claude::paths(Path::new(&roaming),Path::new(&local)){
                 if claude::is_desktop(&path){if let Err(error)=self.import_claude(&path,""){notes.push(error);}}
             }
         }
-        if let Some(path)=antigravity::path(){if !self.accounts.iter().any(|a|a.provider==Provider::Antigravity){if let Err(error)=antigravity::add(self,&path,""){notes.push(error);}}}
         if let Some(path)=grok::native_path(){if let Err(error)=self.import_grok(&path,""){notes.push(error);}}
         notes.sort();notes.dedup();Discovery{added:self.accounts.len()-before,notes}
     }
@@ -228,19 +318,24 @@ impl Amount {
 }
 fn number_text(v:f64)->String{let digits=if v<1.0{2}else{1};let factor=10f64.powi(digits);let rounded=(v*factor).round()/factor;if rounded>=1000.0||rounded.fract()==0.0{format!("{rounded:.0}")}else{format!("{rounded:.digits$}",digits=digits as usize)}}
 impl Window {
-    /// 剩餘量的書面寫法：數值型額度給出“剩餘 / 總額”，其餘給出百分比。
-    pub fn value_text(&self)->String{self.amount.as_ref().map(Amount::full).unwrap_or_else(||format!("{:.0}%",self.remaining))}
-    /// 一句話額度摘要，用於小島提示與設定頁。
+    /// 剩餘量的書面寫法：數值型額度給出「剩餘 / 總額」，其餘給出百分比。
+    pub fn value_text(&self)->String{self.amount.as_ref().map(Amount::full).unwrap_or_else(||{
+        if self.remaining>0.0 && self.remaining<1.0{"<1%".into()}else{format!("{:.0}%",self.remaining)}
+    })}
+    /// 一句話用量摘要，用於小島提示與設定頁。
     pub fn summary(&self)->String{format!("{}剩餘 {}",self.label,self.value_text())}
 }
 #[derive(Clone, Debug, Default)]
 #[derive(serde::Serialize,serde::Deserialize)]
-pub struct Snapshot {#[serde(default)]pub kiro:Option<kiro::Details>,pub plan:String,pub windows:Vec<Window>,pub extra:Vec<Window>,pub at:i64,pub wallet:Option<deepseek::Wallet>,pub credits:Option<workbuddy::Credits>,#[serde(default)] pub relay:Option<relay::Quota>}
+pub struct Snapshot {#[serde(default)]pub kiro:Option<kiro::Details>,pub plan:String,pub windows:Vec<Window>,pub extra:Vec<Window>,pub at:i64,pub wallet:Option<deepseek::Wallet>,pub credits:Option<workbuddy::Credits>,#[serde(default)] pub relay:Option<relay::Quota>,#[serde(default,skip_serializing_if="Option::is_none")] pub antigravity:Option<antigravity::Details>}
 impl Account {
+    pub(crate) fn can_refresh(&self)->bool{self.enabled&&self.provider!=Provider::ZCode}
+
     pub(crate) fn cache_identity_marker(&self)->Value {
         if claude::is_desktop(&self.source){json!(2)}else{json!(true)}
     }
     pub(crate) fn cached_snapshot(&self,cache:&Value)->Option<Snapshot>{
+        if matches!(self.provider,Provider::ZCode|Provider::Antigravity){return None;}
         let entry=&cache[&self.id];
         if entry["provider"].as_str()!=Some(self.provider.name()) || entry["slot"].as_str()!=self.slot.as_deref(){return None;}
         if self.provider.api_key() && entry["source"].as_str()!=self.source.to_str(){return None;}
@@ -251,7 +346,16 @@ impl Account {
     }
 }
 impl Snapshot {
-    pub fn rings(&self)->Vec<&Window>{let mut all:Vec<_>=self.windows.iter().collect();all.sort_by_key(|w|w.seconds.unwrap_or(i64::MAX));all.truncate(2);all}
+    pub(crate) fn antigravity_windows(&self) -> Vec<&Window> {
+        let mut all: Vec<_> = self.windows.iter().chain(&self.extra).collect();
+        all.sort_by(|a,b| a.remaining.total_cmp(&b.remaining)
+            .then_with(|| a.seconds.unwrap_or(i64::MAX).cmp(&b.seconds.unwrap_or(i64::MAX))));
+        all
+    }
+    pub fn rings(&self)->Vec<&Window>{
+        if self.antigravity.is_some(){return self.antigravity_windows().into_iter().take(2).collect();}
+        let mut all:Vec<_>=self.windows.iter().collect();all.sort_by_key(|w|w.seconds.unwrap_or(i64::MAX));all.truncate(2);all
+    }
     /// 沒有重置時間的視窗：記錄時間加上視窗長度已過，代表它早就重置過，舊數字不再成立。
     /// 拿掉這些視窗並返回拿掉的個數；有明確重置時間的視窗不動。
     pub fn drop_expired_windows(&mut self,now:i64)->usize{
@@ -278,7 +382,6 @@ pub fn parse(provider:Provider,v:&Value)->Result<Snapshot,String>{
     if provider==Provider::GrokBot{return grok::parse(v);}
     if provider==Provider::Gemini{return gemini::parse(v);}
     if provider==Provider::Kiro{return kiro::parse(v);}
-    if provider==Provider::Antigravity{return antigravity::parse(v);}
     if provider==Provider::Doubao{return doubao::parse(v);}
     let mut s=Snapshot{plan:v["plan_type"].as_str().unwrap_or_default().into(),at:chrono::Utc::now().timestamp(),..Default::default()};
     match provider {
@@ -312,7 +415,8 @@ pub fn parse(provider:Provider,v:&Value)->Result<Snapshot,String>{
     s.windows.sort_by_key(|w|w.seconds.unwrap_or(i64::MAX));Ok(s)
 }
 
-struct Credential {token:String,account_id:Option<String>,identity:Option<String>,stamp:Option<std::time::SystemTime>}
+pub const KIMI_RELOGIN:&str="登入已失效，請在 Kimi Code 重新登入";
+struct Credential {token:String,account_id:Option<String>,identity:Option<String>,expires_at:Option<f64>,stamp:Option<std::time::SystemTime>}
 fn same_login(a:&Credential,b:&Credential)->bool{a.token==b.token||a.identity.as_ref().zip(b.identity.as_ref()).is_some_and(|(a,b)|a==b)}
 fn login_json(path:&Path)->Result<Value,String>{
     let raw=fs::read(path).map_err(|_|"無法讀取登入檔案".to_string())?;
@@ -335,7 +439,10 @@ fn credentials(provider:Provider,path:&Path)->Result<Credential,String>{
         Provider::Kiro=>v.get("profileArn").and_then(Value::as_str).filter(|s|!s.is_empty()).map(str::to_owned),
         _=>None,
     };
-    Ok(Credential{token,account_id,identity,stamp:fs::metadata(path).and_then(|m|m.modified()).ok()})
+    let expires_at=if provider==Provider::Kimi {
+        number(&v["expires_at"]).filter(|at|*at!=0.0).or_else(||number(&claims["exp"]))
+    }else{None};
+    Ok(Credential{token,account_id,identity,expires_at,stamp:fs::metadata(path).and_then(|m|m.modified()).ok()})
 }
 pub struct Event {pub id:String,pub result:Result<Snapshot,String>}
 #[derive(Default)]
@@ -353,7 +460,7 @@ impl Service {
     pub fn refresh(&mut self,accounts:Vec<Account>)->bool{self.refresh_with(accounts,fetch)}
     fn refresh_with(&mut self,accounts:Vec<Account>,run:impl Fn(&ureq::Agent,&Account)->Result<Snapshot,(String,u64)>+Clone+Send+'static)->bool{
         let mut groups:Vec<Vec<Account>>=(0..11).map(|_|Vec::new()).collect();
-        for account in accounts.into_iter().filter(|account|account.enabled){groups[service_group(account.provider)].push(account);}
+        for account in accounts.into_iter().filter(Account::can_refresh){groups[service_group(account.provider)].push(account);}
         for (group,accounts) in groups.into_iter().enumerate(){
             if let Some(worker)=self.workers.get(&group){
                 let Ok(mut pending)=worker.pending.lock()else{return false;};
@@ -411,7 +518,7 @@ impl Service {
         None
     }
 }
-fn http_agent()->ureq::Agent{
+pub(crate) fn http_agent()->ureq::Agent{
     http_agent_with_connect_timeout(Duration::from_secs(30))
 }
 fn http_agent_with_connect_timeout(timeout:Duration)->ureq::Agent{
@@ -434,19 +541,33 @@ fn http_agent_with_connect_timeout(timeout:Duration)->ureq::Agent{
 fn fetch(agent:&ureq::Agent,account:&Account)->Result<Snapshot,(String,u64)>{
     if account.provider.api_key(){return api::fetch(agent,account);}
     if account.provider==Provider::Claude{return claude::fetch(account).map_err(|e|(e,0));}
-    if account.provider==Provider::ZCode{return zcode::fetch(agent,account).map_err(|e|(e,60));}
+    if account.provider==Provider::ZCode{return Err((ZCODE_RECONNECT.into(),0));}
     if account.provider==Provider::WorkBuddy{return workbuddy::fetch(agent,account);}
     if account.provider==Provider::DeepSeek{return deepseek::fetch(agent,account);}
     if account.provider==Provider::GrokBot{return grok::fetch(agent,account);}
     if account.provider==Provider::Gemini{return gemini::fetch(agent,account);}
     if account.provider==Provider::Kiro{return kiro::fetch(agent,account);}
-    if account.provider==Provider::Antigravity{return antigravity::fetch(account);}
     if account.provider==Provider::Doubao{return doubao::fetch(agent,account);}
-    let auth=account_credentials(account).map_err(|e|(e,0))?;
+    if account.provider==Provider::Antigravity{return antigravity::fetch(&account.source);}
     let url=match account.provider{Provider::Codex=>"https://chatgpt.com/backend-api/wham/usage",Provider::Kimi=>"https://api.kimi.com/coding/v1/usages",_=>unreachable!()};
-    let mut req=agent.get(url).set("Authorization",&format!("Bearer {}",auth.token)).set("Accept","application/json").set("User-Agent","codex-cli/Daozai");
+    fetch_subscription_at(agent,account,url)
+}
+fn fetch_subscription_at(agent:&ureq::Agent,account:&Account,url:&str)->Result<Snapshot,(String,u64)>{
+    let auth=account_credentials(account).map_err(|e|(e,0))?;
+    if auth.expires_at.is_some_and(|at|at<=chrono::Utc::now().timestamp_millis() as f64/1000.0){
+        return Err((KIMI_RELOGIN.into(),0));
+    }
+    let user_agent=if account.provider==Provider::Kimi{concat!("Daozai/",env!("CARGO_PKG_VERSION"))}else{"codex-cli/Daozai"};
+    let mut req=agent.get(url).set("Authorization",&format!("Bearer {}",auth.token)).set("Accept","application/json").set("User-Agent",user_agent);
     if account.provider==Provider::Codex{if let Some(id)=&auth.account_id{req=req.set("ChatGPT-Account-Id",id);}}
-    let response=req.call().map_err(|e|match e{ureq::Error::Status(401|403,_)=>("登入已失效或許可權不足，請在對應工具中重新登入".into(),0),ureq::Error::Status(429,r)=>("請求過於頻繁，稍後自動重試".into(),r.header("Retry-After").and_then(|s|s.parse().ok()).unwrap_or(180).clamp(30,3600)),ureq::Error::Status(n,_)=>(format!("用量服務暫不可用（{n}）"),60),_=>("無法連線用量服務，請檢查網路或代理".into(),30)})?;
+    let response=req.call().map_err(|e|match e{
+        ureq::Error::Status(401,_) if account.provider==Provider::Kimi=>(KIMI_RELOGIN.into(),0),
+        ureq::Error::Status(403,_) if account.provider==Provider::Kimi=>("當前帳號沒有查詢 Kimi Code 訂閱用量的權限".into(),0),
+        ureq::Error::Status(401|403,_)=>("登入已失效或權限不足，請在對應工具中重新登入".into(),0),
+        ureq::Error::Status(429,r)=>("請求過於頻繁，稍後自動重試".into(),r.header("Retry-After").and_then(|s|s.parse().ok()).unwrap_or(180).clamp(30,3600)),
+        ureq::Error::Status(n,_)=>(format!("用量服務暫不可用（{n}）"),60),
+        _=>("無法連線用量服務，請檢查網路或代理".into(),30),
+    })?;
     let mut body=String::new();response.into_reader().take(1024*1024).read_to_string(&mut body).map_err(|_|("讀取用量響應失敗".into(),30))?;
     if auth.stamp!=fs::metadata(&account.source).and_then(|m|m.modified()).ok(){return Err(("登入訊息已變化，請重新整理用量".into(),0));}
     let value=serde_json::from_str(&body).map_err(|_|("服務沒有返回有效的用量資料".into(),60))?;
@@ -459,6 +580,76 @@ fn fetch(agent:&ureq::Agent,account:&Account)->Result<Snapshot,(String,u64)>{
         let group=service_group(Provider::Antigravity);
         assert!(Provider::ALL.into_iter().filter(|p|*p!=Provider::Antigravity).all(|p|service_group(p)!=group),"Antigravity 呼叫 CLI 較慢，不能和其他服務排在同一組");
         assert!(Provider::ALL.into_iter().all(|p|service_group(p)<11),"服務分組數量要和 refresh_with 的分組表一致");
+    }
+
+    #[test]
+    fn antigravity_reconnect_preserves_preferences_and_refuses_old_cache() {
+        let mut config = Config::default();
+        let id = config.bind_antigravity("當前 CLI", "agy.exe".into());
+        config.accounts[0].pinned = true;
+        config.accounts[0].enabled = false;
+        config.colors.insert(id.clone(), Accent::Blue);
+        config.accounts[0].slot = Some("old-connection".into());
+        assert_eq!(config.bind_antigravity("", "new-path/agy.exe".into()), id);
+        let account = &config.accounts[0];
+        assert_eq!(config.accounts.len(), 1);
+        assert_eq!(account.alias, "當前 CLI");
+        assert!(account.pinned && !account.enabled);
+        assert_ne!(account.slot.as_deref(), Some("old-connection"));
+        assert_eq!(config.colors[&id], Accent::Blue);
+        assert_eq!(Config::from_json(&config.json()), config);
+        let cache = json!({(id): {"provider": "Antigravity", "slot": account.slot, "source": account.source,
+            "snapshot": Snapshot { at: 1, ..Default::default() }}});
+        assert!(account.cached_snapshot(&cache).is_none());
+    }
+    #[test]
+    fn kimi_expired_login_recovers_on_the_next_poll() {
+        use std::io::{BufRead, BufReader, Write};
+        use std::net::TcpListener;
+
+        let path=std::env::temp_dir().join(format!("daozai-kimi-expiry-{}.json",std::process::id()));
+        let expired=json!({"access_token":"old-fixture","expires_at":1234.75}).to_string();
+        fs::write(&path,&expired).unwrap();
+        let mut config=Config::default();
+        config.add(Provider::Kimi,"測試".into(),path.clone()).unwrap();
+        let account=&config.accounts[0];
+        let agent=ureq::AgentBuilder::new().timeout(Duration::from_secs(1)).build();
+        let server=TcpListener::bind("127.0.0.1:0").unwrap();
+        let url=format!("http://{}/usage",server.local_addr().unwrap());
+        let (message,wait)=fetch_subscription_at(&agent,account,&url).unwrap_err();
+        assert!(message.contains("Kimi Code") && message.contains("重新登入"));
+        assert_eq!(wait,0);
+        server.set_nonblocking(true).unwrap();
+        assert_eq!(server.accept().unwrap_err().kind(),std::io::ErrorKind::WouldBlock,"過期憑據不應發出請求");
+        server.set_nonblocking(false).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(),expired);
+
+        let responder=std::thread::spawn(move||{
+            for status in ["401 Unauthorized","403 Forbidden","429 Too Many Requests","200 OK"]{
+                let (mut stream,_)=server.accept().unwrap();
+                let reader=BufReader::new(stream.try_clone().unwrap());
+                let headers:Vec<_>=reader.lines().map(Result::unwrap).take_while(|line|!line.is_empty()).map(|line|line.to_ascii_lowercase()).collect();
+                let body=r#"{"usages":{"limit_5h":{"used_ratio":0.25}}}"#;
+                write!(stream,"HTTP/1.1 {status}\r\nRetry-After: 77\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",body.len()).unwrap();
+                if status=="200 OK"{
+                    assert!(headers.iter().any(|h|h=="authorization: bearer renewed-fixture"));
+                    assert!(headers.iter().any(|h|h==concat!("user-agent: daozai/",env!("CARGO_PKG_VERSION"))));
+                }
+            }
+        });
+        fs::write(&path,r#"{"access_token":"legacy-fixture"}"#).unwrap();
+        assert_eq!(fetch_subscription_at(&agent,account,&url).unwrap_err(),(KIMI_RELOGIN.into(),0));
+        fs::write(&path,r#"{"access_token":"legacy-fixture","expires_at":0}"#).unwrap();
+        assert!(fetch_subscription_at(&agent,account,&url).unwrap_err().0.contains("權限"));
+        assert_eq!(fetch_subscription_at(&agent,account,&url).unwrap_err().1,77);
+
+        let renewed=json!({"access_token":"renewed-fixture","expires_at":chrono::Utc::now().timestamp()+900}).to_string();
+        fs::write(&path,&renewed).unwrap();
+        let snapshot=fetch_subscription_at(&agent,account,&url).unwrap();
+        assert_eq!(snapshot.rings()[0].remaining,75.0);
+        responder.join().unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(),renewed);
+        fs::remove_file(path).unwrap();
     }
     #[test] fn lightweight_quota_startup_has_no_unused_workers(){
         let mut service=Service::start();assert!(service.workers.is_empty(),"未啟用用量來源時不應建立後臺執行緒");
@@ -532,12 +723,22 @@ fn fetch(agent:&ureq::Agent,account:&Account)->Result<Snapshot,(String,u64)>{
         assert!(config.json().get("manual_resets").is_none(),"儲存配置不應繼續保留已撤回的手動時間");
         assert_eq!(Config::from_json(&config.json()),config);
     }
-    #[test] #[ignore="連線本機 ZCode 並只讀核驗套餐"]
-    fn zcode_connect_local(){
-        let mut config=Config::load();let path=zcode::path().unwrap();
-        zcode::add(&mut config,&path,"").unwrap();config.save();
-        let a=config.accounts.iter().find(|a|a.provider==Provider::ZCode).unwrap();
-        match zcode::fetch(&http_agent(),a){Ok(s)=>println!("ZCode 返回 {} 個週期",s.windows.len()),Err(msg)=>println!("ZCode 查詢狀態：{msg}")}
+    #[test]
+    fn legacy_zcode_config_stays_editable_without_reading_login_or_refreshing(){
+        let legacy=json!({"accounts":[{"id":"old","provider":"ZCode","alias":"個人","source":"synthetic/credentials.json","slot":"old-reference","enabled":true,"pinned":true}],"selected":"old","colors":{"old":"gold"}});
+        let mut config=Config::from_json(&legacy);
+        let original=config.clone();
+        let account=&original.accounts[0];
+        assert_eq!(Config::from_json(&config.json()),original);
+        let cache=json!({"old":{"provider":"ZCode","slot":"old-reference","snapshot":Snapshot{at:1900000000,..Default::default()}}});
+        assert!(account.cached_snapshot(&cache).is_none());
+        let mut service=Service::start();
+        assert!(service.refresh_with(original.accounts,|_,_|panic!("舊 ZCode 帳號不應建立查詢任務")));
+        assert!(service.workers.is_empty());
+        let agent=ureq::AgentBuilder::new().middleware(|_:ureq::Request,_:ureq::MiddlewareNext|panic!("舊 ZCode 帳號不應發請求")).build();
+        assert_eq!(fetch(&agent,&config.accounts[0]).unwrap_err().0,ZCODE_RECONNECT);
+        assert_eq!(config.add(Provider::ZCode,String::new(),"synthetic/credentials.json".into()).unwrap_err(),ZCODE_RECONNECT);
+        assert_eq!(config,Config::from_json(&legacy));
     }
     #[test]
     #[ignore="只讀驗證本機開啟的 AI 帳號"]
@@ -648,5 +849,29 @@ fn fetch(agent:&ureq::Agent,account:&Account)->Result<Snapshot,(String,u64)>{
         assert!(parse(Provider::Kimi,&json!({})).unwrap_err().contains("已登入"));
     }
     #[test] fn claude_null_window_and_kimi_string_numbers(){let c=parse(Provider::Claude,&json!({"five_hour":null,"seven_day":{"utilization":60,"resets_at":"2030-01-01T12:00:00Z"}})).unwrap();assert_eq!(c.rings().len(),1);assert!(c.windows[0].reset.is_some());let k=parse(Provider::Kimi,&json!({"usage":{"limit":"100","remaining":"70"},"limits":[{"window":{"duration":300,"timeUnit":"TIME_UNIT_MINUTE"},"detail":{"limit":"20","used":"5"}}]})).unwrap();assert_eq!(k.rings().len(),2);assert_eq!(k.rings()[0].remaining,75.0);}
+    #[test]
+    fn relay_icon_preferences_are_per_account_and_compatible_with_old_config() {
+        let legacy=json!({"accounts":[
+            {"id":"a","provider":"New API","alias":"日常","source":"https://daily.example"},
+            {"id":"b","provider":"New API","alias":"備用","source":"https://backup.example"},
+            {"id":"c","provider":"Codex","alias":"本機","source":"auth.json"}
+        ]});
+        let mut config=Config::from_json(&legacy);
+        let accounts=config.accounts.clone();
+        assert!(accounts.iter().all(|account|config.relay_icon(account)==RelayIcon::Key));
+        config.set_relay_icon(&accounts[0],RelayIcon::Plane);
+        config.set_relay_icon(&accounts[1],RelayIcon::Arrows);
+        config.set_relay_icon(&accounts[2],RelayIcon::Box);
+        let mut saved=config.json();
+        assert_eq!(Config::from_json(&saved),config);
+        assert!(saved["relay_icons"]["c"].is_null());
+        saved["relay_icons"]["b"]=json!("unknown");
+        let mut restored=Config::from_json(&saved);
+        assert_eq!(restored.relay_icon(&accounts[0]),RelayIcon::Plane);
+        assert_eq!(restored.relay_icon(&accounts[1]),RelayIcon::Key);
+        restored.set_relay_icon(&accounts[0],RelayIcon::Key);
+        assert!(restored.relay_icons.is_empty());
+    }
+
     #[test] fn multi_account_config_keeps_sources_and_selection_separate(){let mut c=Config::default();for n in 1..=2{c.accounts.push(Account{id:n.to_string(),provider:Provider::Codex,alias:format!("帳號 {n}"),source:PathBuf::from(format!("profile-{n}/auth.json")),slot:None,enabled:true,pinned:true});}c.selected="2".into();let raw=c.json();assert_eq!(Config::from_json(&raw),c);assert_eq!(c.selected_index(),Some(1));assert_eq!(c.pinned_indices(),vec![0,1]);assert!(!raw.to_string().contains("access_token"));}
 }

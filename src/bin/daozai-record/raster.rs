@@ -146,6 +146,25 @@ impl Raster {
             out.push(255);
         }
     }
+
+    /// 輸出保留透明通道的直通 RGBA8（由預乘緩衝還原），供動態背景合成使用。
+    #[allow(dead_code)]
+    pub fn to_rgba8_alpha(&self, out: &mut Vec<u8>) {
+        out.clear();
+        out.reserve(self.buf.len() * 4);
+        for p in &self.buf {
+            let a = p[3].clamp(0.0, 1.0);
+            if a <= 1e-4 {
+                out.extend_from_slice(&[0, 0, 0, 0]);
+            } else {
+                let inv = 1.0 / a;
+                for k in 0..3 {
+                    out.push(((p[k] * inv).clamp(0.0, 1.0) * 255.0 + 0.5) as u8);
+                }
+                out.push((a * 255.0 + 0.5) as u8);
+            }
+        }
+    }
 }
 
 fn sample(t: &Tex, u: f32, v: f32) -> [f32; 4] {

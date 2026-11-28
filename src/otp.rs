@@ -20,8 +20,8 @@ fn strong() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
     R.get_or_init(|| {
         Regex::new(concat!(
-            r"(?i)[驗驗][證證][碼碼]|校[驗驗][碼碼]|[確確][認認][碼碼]|[動動][態態](?:密)?[碼碼]|安全[碼碼]|登[錄錄入][碼碼]|啟用[碼碼]|",
-            r"一次性(?:密[碼碼]|口令)|otp|one[-\s]?time\s+(?:code|password|passcode)|",
+            r"(?i)[验驗][证證][码碼]|校[验驗][码碼]|[确確][认認][码碼]|[动動][态態](?:密)?[码碼]|安全[码碼]|登[录錄入][码碼]|(?:激活|啟用)[码碼]|",
+            r"一次性(?:密[码碼]|口令)|otp|one[-\s]?time\s+(?:code|password|passcode)|",
             r"verification\s+code|security\s+code|auth(?:entication)?\s+code|",
             r"passcode|\bcode\b|認証コード|인증번호"
         ))
@@ -33,7 +33,7 @@ fn weak() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
     R.get_or_init(|| {
         Regex::new(concat!(
-            r"(?i)登[錄錄入陸陸]|[驗驗][證證]|校[驗驗]|身份|[確確][認認]|安全|",
+            r"(?i)登[录錄入陆陸]|[验驗][证證]|校[验驗]|身份|[确確][认認]|安全|",
             r"sign[-\s]?in|log[-\s]?in|verify|verification|confirm|authenticate"
         ))
         .expect("weak keyword regex")
@@ -97,21 +97,21 @@ fn has(win: &str, words: &[&str]) -> bool {
 }
 
 const ORDER_WORDS: &[&str] = &[
-    "訂單", "單號", "快遞", "運單", "物流", "包裹", "編號", "序號", "發票", "金額", "合計",
-    "實付", "應付", "電話", "手機號", "會議號", "會議", "卡尾號", "尾號", "郵編", "sku",
-    "訂單", "單號", "快遞", "運單", "編號", "序號", "發票", "金額", "合計", "實付", "應付", "電話", "手機號", "會議", "尾號", "郵編",
+    "订单", "单号", "快递", "运单", "物流", "包裹", "编号", "序号", "发票", "金额", "合计",
+    "实付", "应付", "电话", "手机号", "会议号", "会议", "卡尾号", "尾号", "邮编", "sku",
+    "訂單", "單號", "快遞", "運單", "編號", "序號", "發票", "金額", "合計", "實付", "應付", "電話", "手機號", "會議號", "會議", "卡尾號", "尾號", "郵編",
     "order", "track", "invoice", "amount", "phone", "meeting", "card ending",
 ];
 
-const MONEY_WORDS: &[&str] = &["¥", "￥", "$", "€", "元", "價格", "金額", "合計", "實付", "應付", "價格", "金額", "合計", "實付", "應付"];
+const MONEY_WORDS: &[&str] = &["¥", "￥", "$", "€", "元", "价格", "金额", "合计", "实付", "应付", "價格", "金額", "合計", "實付", "應付"];
 
 const PROMO_WORDS: &[&str] = &[
-    "優惠", "折扣", "促銷", "滿減", "券", "紅包", "coupon", "promo", "discount", "sale",
+    "优惠", "折扣", "促销", "满减", "券", "红包", "coupon", "promo", "discount", "sale",
     "優惠", "促銷", "滿減", "紅包",
 ];
 
 const EXPIRE_WORDS: &[&str] = &[
-    "有效", "過期", "失效", "expire", "valid", "minutes", "分鐘", "小時內", "過期", "分鐘", "小時內",
+    "有效", "过期", "失效", "expire", "valid", "minutes", "分钟", "小时内", "過期", "分鐘", "小時內",
 ];
 
 /// 純字母只接受明確的驗證碼欄位，不能靠標題、大小寫或強調樣式累積成高分。
@@ -139,7 +139,7 @@ fn alphabetic_code_at(hay:&str,start:usize,end:usize,text:&str,emph:&[String])->
     let quote=|c:char|"\"'“”‘’「」`".contains(c);
     let raw_gap=&prefix[label.end()..];
     let gap=raw_gap.trim().trim_end_matches(quote).trim().trim_end_matches([':', '：', '=']).trim().to_ascii_lowercase();
-    if !["","is","為","為","是"].contains(&gap.as_str()){return false;}
+    if !["","is","为","為","是"].contains(&gap.as_str()){return false;}
     let tail=hay[end..].trim_start_matches(quote).trim_start_matches([' ','\t']);
     if tail.starts_with(['@','/','\\','_','-']) || tail.strip_prefix('.').is_some_and(|s|s.chars().next().is_some_and(|c|c.is_ascii_alphanumeric())){return false;}
     let terminal=tail.is_empty() || tail.starts_with(['\r','\n','.',',','，','。',';','；','!','！',')','）']);

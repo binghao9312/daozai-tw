@@ -2,7 +2,7 @@
 //!
 //! 輕量化約束：只用 Rust 原生 crate（`imap` + `native-tls` + `mailparse`），
 //! 不引 Node/Go/Electron。憑據一律進 Windows 憑據管理器（`keyring`），
-//! 帳號清單隻存「信箱 + 型別 + 是否監控」，不存密碼。
+//! 帳號清單只存帳號配置，不存密碼。
 //!
 //! 收信優先 `Session::idle()` 長連線；伺服器不支援 IDLE 時退回輪詢（60/120/300 秒）。
 //! 正文只在記憶體裡解析，不落盤、不快取。
@@ -11,6 +11,12 @@ use std::collections::HashMap;
 #[cfg(windows)]
 #[path="mail_fetch.rs"]
 pub(crate) mod fetch;
+#[cfg(windows)]
+#[path="mail_proxy.rs"]
+mod mail_proxy;
+#[cfg(all(test, windows))]
+#[path="mail_proxy_routing_tests.rs"]
+mod proxy_routing_tests;
 
 pub const SERVICE: &str = "Daozai.Mail";
 pub const MICROSOFT_UNSUPPORTED: &str = "Outlook、Hotmail、Live 和 Microsoft 365 雲信箱需要 OAuth 授權，島仔暫不支援密碼直連。";
@@ -145,6 +151,7 @@ pub struct Account {
     pub email: String,
     pub provider: Provider,
     pub custom: Option<CustomImap>,
+    pub use_windows_proxy: bool,
     /// 是否監控這個帳號（設定裡可逐個開關）。
     pub enabled: bool,
 }
@@ -153,6 +160,10 @@ pub struct Account {
 pub struct CustomImap { pub host:String, pub port:u16, pub username:String }
 impl Default for CustomImap {fn default()->Self{Self{host:String::new(),port:993,username:String::new()}}}
 impl Account {
+    fn uses_windows_proxy(&self) -> bool {
+        self.provider == Provider::Gmail && self.use_windows_proxy
+    }
+
     pub fn endpoint(&self)->Result<(String,u16,String),String>{
         let email=self.email.trim().to_ascii_lowercase();
         let domain=email.rsplit_once('@').map(|(_,domain)|domain).unwrap_or("");
@@ -200,7 +211,7 @@ pub fn load_accounts() -> Vec<Account> {
     }
 }
 
-/// 純解析：帳號清單裡只有信箱、型別、開關，沒有任何密碼欄位。
+/// 純解析：帳號清單沒有密碼欄位。
 pub fn decode_accounts(raw: &[u8]) -> Vec<Account> {
     let Ok(json) = serde_json::from_slice::<serde_json::Value>(raw) else {
         return Vec::new();
@@ -213,9 +224,11 @@ pub fn decode_accounts(raw: &[u8]) -> Vec<Account> {
             if email.is_empty() {
                 return None;
             }
+            let provider = Provider::parse(a.get("provider").and_then(|p| p.as_str()).unwrap_or("gmail"));
             Some(Account {
                 custom:a.get("custom").and_then(|c|Some(CustomImap{host:c.get("host")?.as_str()?.into(),port:u16::try_from(c.get("port")?.as_u64()?).ok()?,username:c.get("username").and_then(|u|u.as_str()).unwrap_or("").into()})),
-                provider: Provider::parse(a.get("provider").and_then(|p| p.as_str()).unwrap_or("gmail")),
+                provider,
+                use_windows_proxy: provider == Provider::Gmail && a.get("use_windows_proxy").and_then(|v| v.as_bool()).unwrap_or(false),
                 enabled: a.get("enabled").and_then(|e| e.as_bool()).unwrap_or(true),
                 email,
             })
@@ -226,7 +239,11 @@ pub fn decode_accounts(raw: &[u8]) -> Vec<Account> {
 pub fn encode_accounts(items: &[Account]) -> Vec<u8> {
     let list: Vec<_> = items
         .iter()
-        .map(|a| serde_json::json!({"email": a.email, "provider": a.provider.key(), "enabled": a.enabled,"custom":a.custom.as_ref().map(|c|serde_json::json!({"host":c.host,"port":c.port,"username":c.username}))}))
+        .map(|a| {
+            let mut record = serde_json::json!({"email": a.email, "provider": a.provider.key(), "enabled": a.enabled,"custom":a.custom.as_ref().map(|c|serde_json::json!({"host":c.host,"port":c.port,"username":c.username}))});
+            if a.uses_windows_proxy() { record["use_windows_proxy"] = true.into(); }
+            record
+        })
         .collect();
     serde_json::to_vec(&list).unwrap_or_default()
 }
@@ -744,8 +761,11 @@ pub(crate) mod net {
             .min_protocol_version(Some(native_tls::Protocol::Tlsv12))
             .build()
             .map_err(|e| format!("TLS 初始化失敗：{e}"))?;
-        let tcp = TcpStream::connect((host.as_str(), port))
-            .map_err(|e| format!("無法連線 {host}：{e}"))?;
+        let tcp = if account.provider == super::Provider::Gmail {
+            super::mail_proxy::connect(&host, port, account.uses_windows_proxy())?
+        } else {
+            TcpStream::connect((host.as_str(), port)).map_err(|e| format!("無法連線 {host}：{e}"))?
+        };
         let timeout = Some(Duration::from_secs(20));
         let _ = tcp.set_read_timeout(timeout);
         let _ = tcp.set_write_timeout(timeout);
@@ -793,9 +813,19 @@ pub(crate) mod net {
         // 3) 把問候交回 imap，再正常登入
         let mut client = imap::Client::new(Prefixed::new(greeting, stream));
         client.read_greeting().map_err(|e| format!("伺服器問候異常：{e}"))?;
-        let session = client
+        login_session(client, &username, password)
+    }
+
+    fn login_session<S: Read + Write>(
+        client: imap::Client<S>,
+        username: &str,
+        password: &str,
+    ) -> Result<imap::Session<S>, String> {
+        let mut session = client
             .login(username, password)
             .map_err(|(e, _)| login_error(e))?;
+        // 收信以 UID 查詢結果為準，IDLE 僅喚醒檢查，無需保留命令附帶的伺服器通知。
+        session.ignore_unsolicited_responses();
         Ok(session)
     }
 
@@ -813,6 +843,55 @@ pub(crate) mod net {
         session.select("INBOX").map_err(|e| format!("無法開啟收件箱：{e}"))?;
         let _ = session.logout();
         Ok(())
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use std::io::{self, Cursor};
+
+        struct Wire(Cursor<Vec<u8>>);
+
+        impl Read for Wire {
+            fn read(&mut self, output: &mut [u8]) -> io::Result<usize> {
+                self.0.read(output)
+            }
+        }
+
+        impl Write for Wire {
+            fn write(&mut self, input: &[u8]) -> io::Result<usize> {
+                Ok(input.len())
+            }
+
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+
+        #[test]
+        fn repeated_imap_commands_do_not_queue_unused_server_updates() {
+            let rounds = 512;
+            let mut replies = b"a1 OK login\r\n".to_vec();
+            for round in 0..rounds {
+                let tag = 2 + round * 2;
+                write!(replies, "* 7 EXISTS\r\n* SEARCH 42\r\na{tag} OK search\r\n").unwrap();
+                let tag = tag + 1;
+                write!(replies, "* 8 EXISTS\r\n* 1 FETCH (UID 42 FLAGS (\\Seen))\r\na{tag} OK fetch\r\n").unwrap();
+            }
+
+            let client = || imap::Client::new(Wire(Cursor::new(replies.clone())));
+            let mut mail = login_session(client(), "test", "test").unwrap();
+            let mut ordinary = client().login("test", "test").ok().unwrap();
+            for session in [&mut mail, &mut ordinary] {
+                for _ in 0..rounds {
+                    assert!(session.uid_search("ALL").unwrap().contains(&42));
+                    assert_eq!(session.uid_fetch("42", "(UID FLAGS)").unwrap()[0].uid, Some(42));
+                }
+            }
+
+            assert_eq!(ordinary.unsolicited_responses.try_iter().count(), 2 * rounds);
+            assert_eq!(mail.unsolicited_responses.try_iter().count(), 0);
+        }
     }
 }
 
@@ -1046,6 +1125,7 @@ mod service {
             let mut session = match net::connect(&account, &password) {
                 Ok(s) => s,
                 Err(e) => {
+                    if stop.load(Ordering::Relaxed) { return; }
                     let _ = ev.send(Event::Status {
                         account: account.email.clone(),
                         status: Status::Failed(e),
@@ -1213,7 +1293,7 @@ mod service {
             (client.login("synthetic","synthetic").unwrap(),stop,server)
         }
 
-        fn account()->Account {Account{provider:Provider::Mail163,email:"test@163.com".into(),enabled:true,custom:None}}
+        fn account()->Account {Account{provider:Provider::Mail163,email:"test@163.com".into(),enabled:true,custom:None,use_windows_proxy:false}}
 
         #[test]
         fn polling_keepalives_do_not_fetch_until_the_configured_deadline(){
@@ -1627,14 +1707,36 @@ Content-Type: multipart/alternative; boundary=\"b\"\r\n\r\n\
     #[test]
     fn accounts_roundtrip_without_secrets() {
         let items = vec![
-            Account { custom: None, email: "a@qq.com".into(), provider: Provider::Qq, enabled: true },
-            Account { custom: None, email: "b@163.com".into(), provider: Provider::Mail163, enabled: false },
+            Account { custom: None, email: "a@qq.com".into(), provider: Provider::Qq, enabled: true, use_windows_proxy: false },
+            Account { custom: None, email: "b@163.com".into(), provider: Provider::Mail163, enabled: false, use_windows_proxy: false },
         ];
         let bytes = encode_accounts(&items);
         assert_eq!(decode_accounts(&bytes), items);
         let text = String::from_utf8(bytes).unwrap();
         assert!(!text.contains("password") && !text.contains("auth"));
         assert_eq!(decode_accounts(b"not json"), Vec::new());
+    }
+
+    #[test]
+    fn gmail_proxy_setting_is_per_account_and_legacy_defaults_to_direct() {
+        let old_accounts = br#"[
+            {"email":"old@gmail.com","provider":"gmail"},
+            {"email":"work@gmail.com","provider":"gmail","enabled":false},
+            {"email":"old@qq.com","provider":"qq","use_windows_proxy":true}
+        ]"#;
+        let mut accounts = decode_accounts(old_accounts);
+        assert_eq!(accounts.len(), 3);
+        assert!(accounts.iter().all(|account| !account.use_windows_proxy));
+        let original_key = accounts[1].credential_key();
+        accounts[1].use_windows_proxy = true;
+        let encoded = encode_accounts(&accounts);
+        assert_eq!(decode_accounts(&encoded), accounts);
+        assert_eq!(accounts[1].credential_key(), original_key);
+        assert!(!accounts[1].enabled);
+        let encoded = serde_json::from_slice::<serde_json::Value>(&encoded).unwrap();
+        assert!(encoded[0].get("use_windows_proxy").is_none());
+        assert_eq!(encoded[1]["use_windows_proxy"].as_bool(), Some(true));
+        assert!(encoded[2].get("use_windows_proxy").is_none());
     }
 
     #[test]
@@ -1645,7 +1747,7 @@ Content-Type: multipart/alternative; boundary=\"b\"\r\n\r\n\
         assert_eq!(Provider::parse("gmail"), Provider::Gmail);
         assert_eq!(Provider::Gmail.host(), "imap.gmail.com");
         assert_eq!(Provider::Gmail.port(), 993);
-        let gmail=Account {custom: None, email:"demo@gmail.com".into(),provider:Provider::Gmail,enabled:true};
+        let gmail=Account {custom: None, email:"demo@gmail.com".into(),provider:Provider::Gmail,enabled:true,use_windows_proxy:false};
         assert_eq!(decode_accounts(&encode_accounts(&[gmail.clone()])),vec![gmail]);
         assert!(Provider::Mail163.needs_id() && Provider::Mail126.needs_id());
         assert!(!Provider::Qq.needs_id());
@@ -1784,7 +1886,7 @@ END:VCALENDAR\r\n";
 #[cfg(test)]
 mod custom_endpoint_tests {
  #[test] fn microsoft_cloud_accounts_report_unsupported_before_connecting(){
-  let a=Account{email:"test@hotmail.com".into(),provider:Provider::Microsoft,custom:None,enabled:true};
+  let a=Account{email:"test@hotmail.com".into(),provider:Provider::Microsoft,custom:None,enabled:true,use_windows_proxy:false};
   let error=a.endpoint().expect_err("尚未支援的微軟信箱不能發起連線");
   assert!(error.contains("OAuth")&&error.contains("暫不支援"));
   assert!(Provider::Microsoft.label().contains("暫不支援"));
@@ -1793,12 +1895,12 @@ mod custom_endpoint_tests {
    assert_eq!(b.endpoint().unwrap_err(),error,"微軟雲主機應顯示同一提示");
   }
   for email in ["user@outlook.com","user@hotmail.com","user@live.com"," USER@OUTLOOK.COM "]{
-   let b=Account{email:email.into(),provider:Provider::Qq,custom:None,enabled:true};
+   let b=Account{email:email.into(),provider:Provider::Qq,custom:None,enabled:true,use_windows_proxy:false};
    assert_eq!(b.endpoint().unwrap_err(),error,"誤選服務商也不能引導使用者嘗試密碼");
   }
  }
  use super::*;
- fn account()->Account{Account{email:"student@example.edu".into(),provider:Provider::Custom,enabled:true,custom:Some(CustomImap{host:"imap.example.edu".into(),port:993,username:"student-id".into()})}}
+ fn account()->Account{Account{email:"student@example.edu".into(),provider:Provider::Custom,enabled:true,use_windows_proxy:false,custom:Some(CustomImap{host:"imap.example.edu".into(),port:993,username:"student-id".into()})}}
  #[test] fn custom_requires_tls_hostname_and_clean_identity(){
   let a=account();assert_eq!(a.endpoint().unwrap(),("imap.example.edu".into(),993,"student-id".into()));
   for host in ["https://imap.example.edu","a/b","a:993","user@host","bad\\host","-bad.example",""]{let mut b=a.clone();b.custom.as_mut().unwrap().host=host.into();assert!(b.endpoint().is_err());}
@@ -1819,7 +1921,7 @@ mod custom_endpoint_tests {
  }
  #[test] fn gws_provider_roundtrips_and_endpoints_without_imap(){
   assert_eq!(Provider::parse("gws"), Provider::GoogleWorkspace);
-  let account=Account{email:"user@gmail.com".into(),provider:Provider::GoogleWorkspace,custom:None,enabled:true};
+  let account=Account{email:"user@gmail.com".into(),provider:Provider::GoogleWorkspace,custom:None,enabled:true,use_windows_proxy:false};
   assert_eq!(account.endpoint().unwrap(),("gws".into(),0,"user@gmail.com".into()));
   assert_eq!(decode_accounts(&encode_accounts(&[account.clone()])),vec![account]);
  }

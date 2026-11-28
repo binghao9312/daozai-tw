@@ -3,6 +3,7 @@
 /daozai.exe
 /dist/
 /design/
+/upstream/
 /BUILD-ORDER-*.md
 /UI-SPEC.md
 *.pdb
@@ -13,3 +14,5 @@
 *.key
 .DS_Store
 Thumbs.db
+/编译并测试-Claude.cmd
+/编译测试版-Claude.cmd

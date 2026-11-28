@@ -1,4 +1,4 @@
-//! 自動避讓設定與正在執行的應用選擇。
+//! 自动避让设置与正在运行的应用选择。
 use eframe::egui::{self,Color32,Rect,Vec2};
 use crate::{extras::{settings_card,settings_label,setting_row},model::Settings};
 use std::sync::mpsc::{self,Receiver};
@@ -18,6 +18,8 @@ pub(crate) struct Picker {
     rx:Option<Receiver<Result<Vec<Candidate>,String>>>,
     error:String,
     icons:crate::icons::Cache,
+    /// 「全部添加」先进入确认状态，再点一次「确定添加」才真正添加。
+    confirm_all:bool,
 }
 impl Picker {
     fn refresh(&mut self,ctx:&egui::Context) {
@@ -26,7 +28,7 @@ impl Picker {
         let ctx=ctx.clone();
         std::thread::spawn(move||{
             #[cfg(windows)] let result=crate::system::avoidance_windows();
-            #[cfg(not(windows))] let result=Err("應用選擇僅支援 Windows".into());
+            #[cfg(not(windows))] let result=Err("应用选择仅支持 Windows".into());
             let _=tx.send(result);ctx.request_repaint();
         });
     }
@@ -41,12 +43,12 @@ impl Picker {
     pub(crate) fn settings(&mut self,ui:&mut egui::Ui,settings:&mut Settings) {
         settings_label(ui,"自動避讓");
         settings_card(ui,|ui|{
-            setting_row(ui,"自動避讓","指定應用在前臺並遮住島的位置時，收成細線",&mut settings.browser_minimal);
+            setting_row(ui,"自動避讓","下列應用遮住島時，島會收成細線",&mut settings.browser_minimal);
             ui.add_enabled_ui(settings.browser_minimal,|ui|{
                 ui.separator();
-                setting_row(ui,"常用瀏覽器","自動識別 Chrome、Edge、夸克等瀏覽器",&mut settings.avoid_browsers);
+                setting_row(ui,"常用瀏覽器","前臺瀏覽器視窗遮住島時避讓",&mut settings.avoid_browsers);
                 ui.separator();
-                crate::extras::settings_control_row(ui,"自定義應用",100.0,|ui|{
+                crate::extras::settings_control_row(ui,"自訂應用",100.0,|ui|{
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
                         if ui.button("＋ 新增應用").clicked(){self.open=true;self.query.clear();self.refresh(ui.ctx());}
                     }).response
@@ -77,7 +79,7 @@ impl Picker {
                 });
                 if let Some(index)=remove{settings.avoid_apps.remove(index);}
                 ui.add_space(5.0);
-                ui.label(egui::RichText::new("無需全屏或最大化；視窗移開或切換應用後恢復。").size(11.0).weak());
+                ui.label(egui::RichText::new("切到外掛浮窗時，宿主視窗仍遮住島就會繼續避讓。").size(11.0).weak());
             });
         });
     }
@@ -90,16 +92,16 @@ impl Picker {
         if let Some(rx)=&self.rx {
             match rx.try_recv() {
                 Ok(result)=>{self.rx=None;match result{Ok(entries)=>self.entries=entries,Err(error)=>self.error=error}},
-                Err(mpsc::TryRecvError::Disconnected)=>{self.rx=None;self.error="無法讀取應用列表，請重新整理重試".into();},
+                Err(mpsc::TryRecvError::Disconnected)=>{self.rx=None;self.error="無法讀取應用清單，請重新整理重試".into();},
                 _=>{},
             }
         }
         let mut close=false;
         let response=egui::Modal::new(egui::Id::new("avoidance-picker"))
-            .frame(egui::Frame::popup(&ctx.style()).inner_margin(20).corner_radius(12.0)).show(ctx,|ui|{
+            .frame(crate::extras::settings_modal_frame(ctx)).backdrop_color(Color32::from_black_alpha(110)).show(ctx,|ui|{
             ui.visuals_mut().override_text_color=Some(crate::settings_theme::color(ctx,Color32::from_gray(235),Color32::from_gray(30)));
             ui.set_width(410.0);
-            ui.heading("新增應用");
+            if crate::extras::settings_modal_title(ui,"新增應用"){close=true;}
             ui.label(egui::RichText::new("選擇正在執行的應用，新增後自動記住。").size(12.0).weak());
             ui.add_space(12.0);
             ui.add(egui::TextEdit::singleline(&mut self.query).hint_text("搜尋應用或視窗標題").desired_width(f32::INFINITY));
@@ -109,7 +111,7 @@ impl Picker {
             let query=self.query.trim().to_lowercase();
             let entries:Vec<_>=self.entries.iter().filter(|a|a.name.to_lowercase().contains(&query)||a.title.to_lowercase().contains(&query)).cloned().collect();
             egui::ScrollArea::vertical().id_salt("avoidance-apps").max_height((ctx.screen_rect().height()-250.0).clamp(100.0,285.0)).show(ui,|ui|{
-                if entries.is_empty() && self.rx.is_none(){ui.label("未找到匹配的應用，請先開啟應用後重新整理。");}
+                if entries.is_empty() && self.rx.is_none(){ui.label("未找到符合的應用，請先開啟應用後重新整理。");}
                 for app in &entries {
                     let reason=Self::reason(app,settings);
                     let (rect,response)=ui.allocate_exact_size(egui::vec2(ui.available_width(),58.0),egui::Sense::click());
@@ -130,18 +132,43 @@ impl Picker {
             ui.add_space(10.0);
             ui.horizontal(|ui|{
                 ui.label(egui::RichText::new("沒有找到？先開啟應用，再").size(11.5).weak());
-                if ui.add_enabled(self.rx.is_none(),egui::Button::new("重新整理列表")).clicked(){self.refresh(ctx);}
+                if ui.add_enabled(self.rx.is_none(),egui::Button::new("重新整理清單")).clicked(){self.refresh(ctx);}
             });
             ui.add_space(12.0);
+            // 二次確認：一次新增很多應用，先說清楚數量。
+            if self.confirm_all {
+                let addable=entries.iter().filter(|app|Self::reason(app,settings).is_none()).count();
+                ui.add_space(8.0);
+                egui::Frame::new().fill(crate::settings_theme::color(ctx,Color32::from_rgb(51,41,26),Color32::from_rgb(255,246,230))).corner_radius(8.0).inner_margin(egui::Margin::symmetric(12,10)).show(ui,|ui|{
+                    ui.set_width(ui.available_width());
+                    ui.label(egui::RichText::new(format!("將把當前清單中 {addable} 個應用全部加入自動避讓，確定嗎？")).size(12.5));
+                    ui.add_space(6.0);
+                    ui.horizontal(|ui|{
+                        if ui.add_sized([88.0,28.0],egui::Button::new("確定新增")).clicked(){
+                            for app in &entries {
+                                if Self::reason(app,settings).is_none(){settings.avoid_apps.push((app.path.clone(),app.name.clone()));}
+                            }
+                            self.confirm_all=false;close=true;
+                        }
+                        if ui.add_sized([72.0,28.0],egui::Button::new("再想想")).clicked(){self.confirm_all=false;}
+                    });
+                });
+            }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
                 let selected=self.entries.iter().find(|a|self.selected.as_ref().is_some_and(|p|same_app(p,&a.path)) && Self::reason(a,settings).is_none());
                 if ui.add_enabled(selected.is_some(),egui::Button::new("新增").min_size(egui::vec2(72.0,30.0))).clicked(){
                     let app=selected.unwrap();settings.avoid_apps.push((app.path.clone(),app.name.clone()));close=true;
                 }
-                if ui.add_sized([72.0,30.0],egui::Button::new("取消")).clicked(){close=true;}
+                let addable=entries.iter().filter(|app|Self::reason(app,settings).is_none()).count();
+                let can_add_all=self.rx.is_none() && self.error.is_empty() && addable>0;
+                if !self.confirm_all {
+                    if ui.add_enabled(can_add_all,egui::Button::new("全部新增").min_size(egui::vec2(80.0,30.0)))
+                        .on_hover_text("新增當前清單中所有可新增的應用").clicked(){self.confirm_all=true;}
+                }
+                if ui.add_sized([72.0,30.0],egui::Button::new("取消")).clicked(){if self.confirm_all{self.confirm_all=false;}else{close=true;}}
             });
         });
-        if close || response.should_close(){self.open=false;}
+        if close || response.should_close(){self.open=false;self.confirm_all=false;}
     }
 }
 
@@ -156,7 +183,7 @@ mod tests {
     }
     #[test]
     fn picker_disables_duplicates_and_browser_rules_only_when_enabled() {
-        let app=Candidate{path:r"D:\Quark\quark.exe".into(),name:"夸克".into(),title:"新標籤頁".into(),browser:true};
+        let app=Candidate{path:r"D:\Quark\quark.exe".into(),name:"夸克".into(),title:"新分頁".into(),browser:true};
         let mut settings=Settings::default();
         assert_eq!(Picker::reason(&app,&settings),Some("瀏覽器規則已覆蓋"));
         settings.avoid_browsers=false;assert_eq!(Picker::reason(&app,&settings),None);

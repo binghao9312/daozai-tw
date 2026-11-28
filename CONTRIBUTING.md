@@ -2,6 +2,8 @@
 
 歡迎回報相容性問題、修復 bug 或完善使用說明。提交較大的功能前，先開 Issue 說明具體場景與預期行為。
 
+有新功能、已有分支或 PR 想遷移成外掛，可從[外掛作者入門與 PR 遷移](docs/plugins/author-guide.md)開始。
+
 ## 本機開發
 
 安裝 Rust stable、Visual Studio C++ 建置工具和 Windows SDK，複製儲存庫後執行：

@@ -345,6 +345,7 @@ impl App {
             if !ready {settings_hint(ui,"請先在上方填寫並測試授權碼。");}
         });
         if active {
+            settings_label(ui,"更新與資料");
             settings_card(ui,|ui|{
                 ui.hyperlink_to("天氣資料來自中央氣象署開放資料平臺","https://opendata.cwa.gov.tw/");
                 settings_hint(ui,"觀測、36 小時與一週預報約每小時重新整理。降水機率為每時段或每日較高值。");

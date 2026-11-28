@@ -1,4 +1,4 @@
-//! 歌詞：按播放器與歌曲訊息匹配 QQ 音樂、網易雲及 LRCLIB，同步歌詞成功後快取。
+//! 歌詞：以 LRCLIB 為主力來源（含同步回退與簡轉繁），同步歌詞成功後快取。
 
 const MAX_TEXT:usize=1024*1024;
 const MAX_LINES:usize=5000;
@@ -18,8 +18,8 @@ fn take_trace()->Vec<String>{TRACE.with(|trace|std::mem::take(&mut *trace.borrow
 fn outcome(result:&Result<Lyrics,FetchError>)->String{
     match result {
         Ok(lyrics) if lyrics.synced=>format!("同步{}行",lyrics.lines.len()),
-        Ok(lyrics)=>format!("文本{}行",lyrics.lines.len()),
-        Err(error)=>match error {FetchError::NotFound=>"未找到".into(),FetchError::IncompleteMetadata=>"信息不完整".into(),FetchError::Unavailable(_)=>"网络失败".into(),FetchError::InvalidResponse(_)=>"响应异常".into()},
+        Ok(lyrics)=>format!("文字{}行",lyrics.lines.len()),
+        Err(error)=>match error {FetchError::NotFound=>"未找到".into(),FetchError::IncompleteMetadata=>"訊息不完整".into(),FetchError::Unavailable(_)=>"網路失敗".into(),FetchError::InvalidResponse(_)=>"響應異常".into()},
     }
 }
 
@@ -54,7 +54,7 @@ fn plain_path(path:&std::path::Path)->std::path::PathBuf {path.with_extension("p
 
 fn read_negative(path:&std::path::Path)->Option<Result<Lyrics,FetchError>> {
     use std::io::Read;
-    if SKIP_NEGATIVE.with(|skip|skip.get()){trace(||"手动重试:跳过无歌词记录".into());return None;}
+    if SKIP_NEGATIVE.with(|skip|skip.get()){trace(||"手動重試:跳過無歌詞記錄".into());return None;}
     // `.plain` 認文字內容；`.none` 只認空檔案＝確認沒有任何歌詞。舊版把純文字也存在 `.none` 裡
     // （當時精確比對拿到純文字就不再找同步版本），那批記錄不可信，忽略並重新查。
     for (file,expect_text) in [(plain_path(path),true),(negative_path(path),false)] {
@@ -104,9 +104,9 @@ impl FetchError {
     pub fn label(&self)->&'static str {
         match self {
             Self::Unavailable(_)=>"暫未獲取歌詞，請重試",
-            Self::NotFound=>"未找到匹配歌词",
-            Self::InvalidResponse(_)=>"歌词响应异常",
-            Self::IncompleteMetadata=>"播放器未提供完整歌曲信息",
+            Self::NotFound=>"未找到匹配歌詞",
+            Self::InvalidResponse(_)=>"歌詞響應異常",
+            Self::IncompleteMetadata=>"播放器未提供完整歌曲訊息",
         }
     }
 }
@@ -189,7 +189,7 @@ pub fn fetch_for_display_with(source:&str,track:&str,artist:&str,duration:f64,so
     let result=fetch_for_source(source,track,artist,duration,song_id);
     let summary=outcome(&result);
     let id=song_id.map(|id|format!(" ID={id}")).unwrap_or_default();
-    let line=format!("{} {source} · {track} - {artist}{id} → {} → 结果:{summary} 用时{}ms\n",
+    let line=format!("{} {source} · {track} - {artist}{id} → {} → 結果:{summary} 用時{}ms\n",
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs(),
         take_trace().join(" → "),started.elapsed().as_millis());
     // 測試時不寫，免得把模擬資料混進使用者的真實診斷日誌。
@@ -280,7 +280,7 @@ fn fetch_lrclib_with_fallbacks(base:&str,track:&str,artist:&str,duration:f64)->(
     if duration>0.0 && bare!=track.trim() {attempts.push((bare,artist.to_owned()));}
     let mut best:Option<Result<Lyrics,FetchError>>=None;
     for (index,(title,singer)) in attempts.into_iter().enumerate() {
-        if index>0 {trace(||format!("兜底:{title} - {}",if singer.is_empty(){"（无歌手）"}else{&singer}));}
+        if index>0 {trace(||format!("兜底:{title} - {}",if singer.is_empty(){"（無歌手）"}else{&singer}));}
         let (result,failed)=fetch_lrclib_once(base,&title,&singer,duration);
         if failed || result.as_ref().is_ok_and(|lyrics|lyrics.synced) {return (result,failed);}
         // 純文字先留著，繼續找同步版本；都沒有時用第一份純文字。
@@ -400,6 +400,14 @@ fn search_terms(track:&str,artist:&str)->(String,String) {
     (split_feature(&clean_title(track)).0.to_owned(),split_feature(artist).0.to_owned())
 }
 
+/// 候選的歌名和歌手是否對得上。`lead_only` 為假時要求歌手集合完全相同；
+/// 為真時是嚴格匹配落空後的第二輪：播放器（如系統媒體會話）常只上報主藝人，
+/// 播放側只有一位歌手、歌名不含 feat 時，允許候選為包含這位主藝人的合唱署名（#202）。
+fn credit_match(played:&(String,Vec<String>),track:&str,candidate:&(String,Vec<String>),lead_only:bool)->bool {
+    if played.1.is_empty() || played.0!=candidate.0 {return false;}
+    if !lead_only {return played.1==candidate.1;}
+    played.1.len()==1 && split_feature(&clean_title(track)).1.is_empty() && candidate.1.contains(&played.1[0])
+}
 
 
 
@@ -455,12 +463,18 @@ fn fetch_from_lrclib(base:&str,track:&str,artist:&str,duration_secs:f64)->Result
     let identity=song_identity(track,artist);
     let (query_title,query_artist)=search_terms(&clean_track,&clean_art);
     let items=search(base,&query_title,&query_artist)?;
-    let items=items.into_iter().filter(|item|{
+    lyrics_from_items(&lrclib_matches(items,track,&identity),track,duration_secs)
+}
+
+/// LRCLIB 候選：先要求歌手完全相同，沒有時再允許「播放器只報主藝人」的合唱署名。
+fn lrclib_matches(items:Vec<serde_json::Value>,track:&str,identity:&(String,Vec<String>))->Vec<serde_json::Value> {
+    let pick=|lead_only|items.iter().filter(|item|{
         let name=item.get("trackName").and_then(|v|v.as_str()).unwrap_or_default();
         let singer=item.get("artistName").and_then(|v|v.as_str()).unwrap_or_default();
-        !identity.1.is_empty() && song_identity(name,singer)==identity
-    }).collect::<Vec<_>>();
-    lyrics_from_items(&items,track,duration_secs)
+        credit_match(identity,track,&song_identity(name,singer),lead_only)
+    }).cloned().collect::<Vec<_>>();
+    let strict=pick(false);
+    if strict.is_empty(){pick(true)}else{strict}
 }
 
 /// 為已找到純文字的歌曲找同步版本。比一般搜尋嚴格得多，免得拿別首歌的歌詞去換正確的純文字：
@@ -493,7 +507,7 @@ fn request_json(url:&str)->Result<serde_json::Value,FetchError> {
     use std::io::Read;
     let mut body=String::new();
     response.into_reader().take((2*MAX_TEXT+1) as u64).read_to_string(&mut body).map_err(|e|FetchError::InvalidResponse(e.to_string()))?;
-    if body.len()>2*MAX_TEXT{rejected_lyrics();return Err(FetchError::InvalidResponse("歌词响应超过大小上限".into()));}
+    if body.len()>2*MAX_TEXT{rejected_lyrics();return Err(FetchError::InvalidResponse("歌詞響應超過大小上限".into()));}
     serde_json::from_str(&body).map_err(|e|FetchError::InvalidResponse(e.to_string()))
 }
 
@@ -504,7 +518,7 @@ fn search(base:&str,track:&str,artist:&str)->Result<Vec<serde_json::Value>,Fetch
         urlencode(artist)
     );
     let arr=request_json(&url)?;
-    arr.as_array().cloned().ok_or_else(||FetchError::InvalidResponse("预期歌词列表".into()))
+    arr.as_array().cloned().ok_or_else(||FetchError::InvalidResponse("預期歌詞列表".into()))
 }
 
 fn lyrics_from_items(items:&[serde_json::Value],track:&str,duration_secs:f64)->Result<Lyrics,FetchError> {
@@ -713,6 +727,38 @@ mod tests {
         assert!(same_song("Track","","Track","甲"));
         assert!(!same_song("Track (Live)","甲","Track","甲"));
         assert!(!same_song("Track","甲","Track","丙"));
+    }
+
+    #[test]
+    fn player_reporting_lead_artist_only_still_matches_collaboration(){
+        // #202：系統會話只報「雄之助」，候選署名是「雄之助、WaMi」。
+        let lrclib=vec![
+            serde_json::json!({"trackName":"Loop","artistName":"雄之助, WaMi"}),
+            serde_json::json!({"trackName":"Loop","artistName":"RHYM"}),
+            serde_json::json!({"trackName":"Loop (Live)","artistName":"雄之助"}),
+        ];
+        let found=lrclib_matches(lrclib.clone(),"Loop",&song_identity("Loop","雄之助"));
+        assert_eq!(found.len(),1);assert_eq!(found[0]["artistName"],"雄之助, WaMi");
+        // 播放側多位歌手時不放寬。
+        assert!(lrclib_matches(lrclib,"Loop",&song_identity("Loop","WaMi、別人")).is_empty(),"播放側多位歌手時不放寬");
+        // 有完全相同署名的候選時只用它，不混入合唱版。
+        let both=vec![
+            serde_json::json!({"trackName":"Loop","artistName":"雄之助, WaMi"}),
+            serde_json::json!({"trackName":"Loop","artistName":"雄之助"}),
+        ];
+        let exact=lrclib_matches(both,"Loop",&song_identity("Loop","雄之助"));
+        assert_eq!(exact.len(),1);assert_eq!(exact[0]["artistName"],"雄之助");
+        // 歌名帶 feat 的嚴格用例保持拒絕。
+        let strict=vec![serde_json::json!({"trackName":"Track","artistName":"Artist, Guest, Other"})];
+        assert!(lrclib_matches(strict,"Track (feat. Guest)",&song_identity("Track (feat. Guest)","Artist")).is_empty());
+    }
+
+    #[test]
+    #[ignore="聯網：按 #202 的播放訊息（只有主藝人）真實查詢 LRCLIB"]
+    fn live_lead_artist_only_finds_collaboration_lyrics(){
+        let lyrics=fetch_for_source("","Loop","雄之助",0.0,None).expect("應能找到 Loop - 雄之助、WaMi 的歌詞");
+        println!("找到 {} 行，同步={}",lyrics.lines.len(),lyrics.synced);
+        assert!(lyrics.synced && !lyrics.lines.is_empty());
     }
 
     #[test]

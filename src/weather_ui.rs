@@ -743,7 +743,8 @@ impl App {
                 input.union(arrow)
             }).inner
         });
-        self.weather.cities.update(&self.weather.city_input,self.t);
+        if !ui.is_enabled() {return false;}
+        if !ui.ctx().viewport(|viewport|viewport.ime_composing){self.weather.cities.update(&self.weather.city_input,self.t);}
         if self.weather.cities.pending() && self.weather.city_input.trim().chars().count()>=2 {ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));}
         let mut selected=None;
         let saved=self.settings.weather_saved.clone();
@@ -927,8 +928,8 @@ impl App {
         paint_temp(c, left + PILL_ICON + PILL_GAP, base, &text, theme::size::PILL_CLOCK, W::Bold, if stale { theme::GRAY } else { theme::WHITE }, H::Left);
     }
 
-    pub(crate) fn page_weather(&mut self, c: &Card, env: &Env, cmds: &mut Vec<Cmd>) {
-        self.page_weather_body(c,env,cmds);
+    pub(crate) fn page_weather(&mut self, c: &Card, header: &Card, env: &Env, cmds: &mut Vec<Cmd>) {
+        self.page_weather_body(c,header,env,cmds);
         if self.weather.solar_open {self.weather.picker_open=false;return;}
         // 地點行「📍 地名 ▾」是城市切換入口：在內容點選區之後註冊，優先於「輕點切換日照」；
         // 面板最後註冊，命中優先順序最高。
@@ -944,11 +945,11 @@ impl App {
         if c.live && open>0.0 && open<1.0 {ctx.request_repaint();}
     }
 
-    fn page_weather_body(&mut self, c: &Card, env: &Env, cmds: &mut Vec<Cmd>) {
+    fn page_weather_body(&mut self, c: &Card, header: &Card, env: &Env, cmds: &mut Vec<Cmd>) {
         let loading = self.weather.loading;
         let ready=self.weather_can_refresh();
-        c.text(326.0, 23.0, if loading { "更新中" } else if ready { "重新整理" } else { "稍後重新整理" }, 10.5, W::Regular, if ready { theme::GRAY } else { theme::DIM }, H::Center);
-        if c.hit(304.0, 8.0, 44.0, 21.0, "weather-refresh").on_hover_text("重新獲取天氣；自動模式會重新定位。請求間隔至少 30 秒，失敗後至少 2 分鐘").clicked() && ready {
+        header.text(326.0, 23.0, if loading { "更新中" } else if ready { "重新整理" } else { "稍後重新整理" }, 10.5, W::Regular, if ready { theme::GRAY } else { theme::DIM }, H::Center);
+        if header.hit(304.0, 8.0, 44.0, 21.0, "weather-refresh").on_hover_text("重新獲取天氣；自動模式會重新定位。請求間隔至少 30 秒，失敗後至少 2 分鐘").clicked() && ready {
             self.weather_refresh();
         }
         let footer=WEATHER_H-4.0;
@@ -1104,22 +1105,32 @@ impl App {
     pub(crate) fn weather_settings(&mut self, ui: &mut egui::Ui) {
         use crate::extras::{settings_card, settings_hint, settings_label};
         use crate::settings_theme::color;
+        // 已開啟的候選浮層不會繼承父級禁用狀態。
+        if !ui.is_enabled() {ui.memory_mut(|memory|memory.close_popup());}
         let ctx=ui.ctx().clone();
         let accent=color(&ctx,Color32::from_rgb(96,164,255),Color32::from_rgb(34,108,220));
         ui.add_space(4.0);
+        // 當前天氣放在最上面；所選來源還沒應用時不顯示，避免把舊來源的資料混進未套用的草稿。
+        let applied=self.weather_source.displayed==self.weather_source.selected;
+        if applied {
+            self.weather_settings_hero(ui);
+            ui.add_space(5.0);
+            ui.horizontal_wrapped(|ui|{
+                ui.label(egui::RichText::new("天氣資料來自").size(11.5).color(ui.visuals().weak_text_color()));
+                let source=self.weather_source.displayed;ui.hyperlink_to(source.name(),source.url());
+                ui.label(egui::RichText::new("· 離線時保留上次天氣，溫度轉灰提示").size(11.5).color(ui.visuals().weak_text_color()));
+            });
+            ui.add_space(8.0);
+        }
+        let selected_before=self.weather_source.selected;
         self.weather_source_settings(ui);
+        // 本幀剛切換來源：上面已畫的天氣屬於舊來源，丟棄這一幀重畫，避免草稿裡閃現舊來源資料。
+        if self.weather_source.selected!=selected_before && applied {ui.ctx().request_discard("天氣來源已切換");}
         ui.add_space(12.0);
         if self.weather_source.selected==Provider::Cwa {
-            if self.weather_source.displayed==self.weather_source.selected {self.weather_settings_hero(ui);ui.add_space(8.0);}
             self.cwa_city_settings(ui);return;
         }
-        if self.weather_source.displayed!=self.weather_source.selected {return;}
-        self.weather_settings_hero(ui);
-        ui.add_space(5.0);
-        ui.horizontal_wrapped(|ui|{
-            ui.label(egui::RichText::new("天氣資料來自").size(11.5).color(ui.visuals().weak_text_color()));
-            let source=self.weather_source.displayed;ui.hyperlink_to(source.name(),source.url());
-        });
+        if !applied {return;}
         if let Some(error)=self.weather.error.clone() {
             ui.add_space(6.0);
             egui::Frame::new().fill(color(&ctx,Color32::from_rgb(64,44,24),Color32::from_rgb(255,240,224))).corner_radius(10.0)

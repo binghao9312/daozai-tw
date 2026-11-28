@@ -1,7 +1,7 @@
-//! 面板內繪製：區域性座標畫布 `Card` + 全部向量圖示。
+//! 面板内绘制：局部坐标画布 `Card` + 全部矢量图标。
 //!
-//! `Card` 把「面板區域性邏輯點」對映到螢幕，並自帶裁剪、整體透明度與可互動開關：
-//! 切頁時舊頁用 `live = false` 的畫布繪製，只畫不響應點選，也不會和新頁搶 id。
+//! `Card` 把「面板局部逻辑点」映射到屏幕，并自带裁剪、整体透明度与可交互开关：
+//! 切页时旧页用 `live = false` 的画布绘制，只画不响应点击，也不会和新页抢 id。
 
 use crate::theme::{self, font, W};
 use eframe::egui::{self, Color32, FontId, Id, Pos2, Rect, Response, Sense, Stroke, Vec2};
@@ -40,7 +40,7 @@ impl<'a> Card<'a> {
         Pos2::new(v.x, v.y)
     }
 
-    // ---------- 派生畫布 ----------
+    // ---------- 派生画布 ----------
     pub fn faded(&self, alpha: f32) -> Self {
         let mut c = self.clone();
         c.painter.multiply_opacity(alpha.clamp(0.0, 1.0));
@@ -51,7 +51,7 @@ impl<'a> Card<'a> {
         c.origin += Vec2::new(dx, dy) * self.s;
         c
     }
-    /// 以區域性點 (cx, cy) 為中心整體縮放（按鈕按下的回彈）。
+    /// 以局部点 (cx, cy) 为中心整体缩放（按钮按下的回弹）。
     pub fn scaled(&self, cx: f32, cy: f32, k: f32) -> Self {
         let mut c = self.clone();
         let center = self.pos(cx, cy);
@@ -71,17 +71,32 @@ impl<'a> Card<'a> {
         c
     }
 
-    // ---------- 文字（y 一律是基線，跨字型對齊穩定） ----------
+    /// 控件靠近形变边缘时整颗淡出，避免露出半个按钮或留下半块热区。
+    pub(crate) fn edge_control(&self, x: f32, y: f32, w: f32, h: f32) -> Option<Self> {
+        let clip = self.painter.clip_rect();
+        let rect = self.rect(x, y, w, h);
+        let margin = (rect.left() - clip.left()).min(clip.right() - rect.right());
+        if margin <= 0.0 || rect.top() < clip.top() || rect.bottom() > clip.bottom() {
+            return None;
+        }
+        let alpha = crate::anim::smoothstep(0.0, 6.0 * self.s, margin);
+        let control = self.faded(alpha);
+        Some(if alpha < 0.8 { control.ghost() } else { control })
+    }
+
+    // ---------- 文字（y 一律是基线，跨字体对齐稳定） ----------
     pub fn font(&self, size: f32, w: W) -> FontId {
         font(size * self.s, w)
     }
+    /// 测量、绘制、截断、折行都经过这里：维语等从右往左的文字在这里做连写和方向转换（#200）。
+    /// 截断（`fit`）按阅读顺序截、再转换，省略号自然落在从右往左阅读的末尾（最左边）。
     pub fn galley(&self, t: &str, size: f32, w: W, color: Color32) -> std::sync::Arc<egui::Galley> {
-        self.painter.layout_no_wrap(t.to_owned(), self.font(size, w), color)
+        self.painter.layout_no_wrap(crate::rtl_text::display(t).into_owned(), self.font(size, w), color)
     }
     pub fn text_w(&self, t: &str, size: f32, w: W) -> f32 {
         self.galley(t, size, w, Color32::WHITE).size().x / self.s
     }
-    /// 返回區域性座標下的文字寬度。
+    /// 返回局部坐标下的文字宽度。
     pub fn text(&self, x: f32, base: f32, t: &str, size: f32, w: W, color: Color32, h: H) -> f32 {
         let g = self.galley(t, size, w, color);
         let gw = g.size().x;
@@ -95,7 +110,7 @@ impl<'a> Card<'a> {
         self.painter.galley(p, g, color);
         gw / self.s
     }
-    /// 以字形的實際可見範圍對齊垂直中心，保持中英文狀態文字居中。
+    /// 以字形的实际可见范围对齐垂直中心，保持中英文状态文字居中。
     pub fn centered_text(&self, x:f32, cy:f32, t:&str, size:f32, w:W, color:Color32, h:H) {
         if t.is_empty(){return;}
         let g=self.galley(t,size,w,color);
@@ -103,7 +118,7 @@ impl<'a> Card<'a> {
         let pos=self.pos(x,cy)-Vec2::new(dx,g.mesh_bounds.center().y);
         self.painter.galley(pos,g,color);
     }
-    /// 超寬時末尾加省略號。
+    /// 超宽时末尾加省略号。
     pub fn fit(&self, t: &str, size: f32, w: W, max_w: f32) -> String {
         if self.text_w(t, size, w) <= max_w {
             return t.to_owned();
@@ -122,7 +137,7 @@ impl<'a> Card<'a> {
         chars[..low].iter().collect::<String>() + "…"
     }
 
-    /// 按寬度折行，最多 `max_lines` 行，還有剩餘內容時最後一行加省略號。
+    /// 按宽度折行，最多 `max_lines` 行，还有剩余内容时最后一行加省略号。
     pub fn wrap(&self, t: &str, size: f32, w: W, max_w: f32, max_lines: usize) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
         let mut cur = String::new();
@@ -158,7 +173,7 @@ impl<'a> Card<'a> {
         out
     }
 
-    // ---------- 圖形 ----------
+    // ---------- 图形 ----------
     pub fn fill(&self, x: f32, y: f32, w: f32, h: f32, r: f32, color: Color32) {
         self.painter.rect_filled(self.rect(x, y, w, h), r * self.s, color);
     }
@@ -176,6 +191,13 @@ impl<'a> Card<'a> {
     pub fn ring(&self, x: f32, y: f32, r: f32, width: f32, color: Color32) {
         self.painter.circle_stroke(self.pos(x, y), r * self.s, Stroke::new(width * self.s, color));
     }
+    /// 以半径为中线的圆环描边，和 arc 同一套几何。
+    /// egui 的 circle_stroke 把线宽整段画在半径外侧，和圆弧叠放时会错开半个线宽。
+    pub fn ring_centered(&self, x: f32, y: f32, r: f32, width: f32, color: Color32) {
+        let n = 96;
+        let v: Vec<Pos2> = (0..n).map(|i| {let a = TAU * i as f32 / n as f32; self.pos(x + r * a.cos(), y + r * a.sin())}).collect();
+        self.painter.add(egui::Shape::closed_line(v, Stroke::new(width * self.s, color)));
+    }
     pub fn seg(&self, a: (f32, f32), b: (f32, f32), width: f32, color: Color32) {
         self.painter.line_segment([self.pos(a.0, a.1), self.pos(b.0, b.1)], Stroke::new(width * self.s, color));
     }
@@ -187,7 +209,18 @@ impl<'a> Card<'a> {
         let v: Vec<Pos2> = pts.iter().map(|&(x, y)| self.pos(x, y)).collect();
         self.painter.add(egui::Shape::convex_polygon(v, color, Stroke::NONE));
     }
-    /// 圓弧描邊（角度單位弧度，0 = 正右，順時針為正）。
+    /// 整圈描边，线宽以半径为中线向内外各占一半，和 [`Self::arc`] 的弧线完全重合。
+    /// （`ring` 用的 `circle_stroke` 把线宽整个画在半径外侧，做进度环的轨道会和弧错开半个线宽。）
+    pub fn track(&self, cx: f32, cy: f32, r: f32, width: f32, color: Color32) {
+        let pts: Vec<Pos2> = (0..96)
+            .map(|i| {
+                let a = i as f32 / 96.0 * TAU;
+                self.pos(cx + r * a.cos(), cy + r * a.sin())
+            })
+            .collect();
+        self.painter.add(egui::Shape::closed_line(pts, Stroke::new(width * self.s, color)));
+    }
+    /// 圆弧描边（角度单位弧度，0 = 正右，顺时针为正）。
     pub fn arc(&self, cx: f32, cy: f32, r: f32, a0: f32, a1: f32, width: f32, color: Color32) {
         let n = (((a1 - a0).abs() / TAU) * 96.0).ceil().max(2.0) as usize;
         let pts: Vec<(f32, f32)> = (0..=n)
@@ -198,7 +231,7 @@ impl<'a> Card<'a> {
             .collect();
         self.path(&pts, width, color);
     }
-    /// 徑向柔光（中心 color → 邊緣透明）。
+    /// 径向柔光（中心 color → 边缘透明）。
     pub fn glow(&self, cx: f32, cy: f32, r: f32, color: Color32) {
         let mut mesh = egui::Mesh::default();
         let c = self.pos(cx, cy);
@@ -206,7 +239,7 @@ impl<'a> Card<'a> {
         let n = 48;
         for i in 0..=n {
             let a = i as f32 / n as f32 * TAU;
-            // 中間加一圈 45% 處的半透明，近似高斯衰減
+            // 中间加一圈 45% 处的半透明，近似高斯衰减
             mesh.colored_vertex(c + Vec2::angled(a) * r * 0.45 * self.s, color.gamma_multiply(0.45));
             mesh.colored_vertex(c + Vec2::angled(a) * r * self.s, Color32::TRANSPARENT);
         }
@@ -218,7 +251,7 @@ impl<'a> Card<'a> {
         }
         self.painter.add(egui::Shape::mesh(mesh));
     }
-    /// 圓角豎直漸變，沿用 egui 的邊緣抗鋸齒。
+    /// 圆角竖直渐变，沿用 egui 的边缘抗锯齿。
     pub fn vgrad(&self, x: f32, y: f32, w: f32, h: f32, radius:f32, top: Color32, bottom: Color32) {
         let r = self.rect(x, y, w, h);
         let shapes=vec![egui::epaint::ClippedShape{clip_rect:self.painter.clip_rect(),shape:egui::Shape::rect_filled(r,radius*self.s,Color32::WHITE)}];
@@ -233,7 +266,23 @@ impl<'a> Card<'a> {
             }
         }
     }
-    /// 虛線圓角框；`phase` 讓虛線沿邊「流動」。
+    /// 圆角水平渐变（左 → 右），同样沿用 egui 的边缘抗锯齿。
+    pub fn hgrad(&self, x: f32, y: f32, w: f32, h: f32, radius:f32, left: Color32, right: Color32) {
+        if w <= 0.0 {return;}
+        let r = self.rect(x, y, w, h);
+        let shapes=vec![egui::epaint::ClippedShape{clip_rect:self.painter.clip_rect(),shape:egui::Shape::rect_filled(r,radius*self.s,Color32::WHITE)}];
+        for primitive in self.ui.ctx().tessellate(shapes,self.ui.ctx().pixels_per_point()) {
+            if let egui::epaint::Primitive::Mesh(mut mesh)=primitive.primitive {
+                mesh.texture_id=egui::TextureId::default();
+                for vertex in &mut mesh.vertices {
+                    let t=((vertex.pos.x-r.left())/r.width()).clamp(0.0,1.0);
+                    vertex.color=alpha(mix(left,right,t),vertex.color.a() as f32/255.0);
+                }
+                self.painter.add(egui::Shape::mesh(mesh));
+            }
+        }
+    }
+    /// 虚线圆角框；`phase` 让虚线沿边「流动」。
     pub fn dashed(&self, x: f32, y: f32, w: f32, h: f32, r: f32, width: f32, color: Color32, phase: f32) {
         let mut pts = Vec::new();
         let corner = |cx: f32, cy: f32, a0: f32, pts: &mut Vec<Pos2>| {
@@ -254,7 +303,7 @@ impl<'a> Card<'a> {
         self.painter.extend(shapes);
     }
 
-    // ---------- 互動 ----------
+    // ---------- 交互 ----------
     pub fn hit(&self, x: f32, y: f32, w: f32, h: f32, id: impl std::hash::Hash) -> Response {
         let rect = self.rect(x, y, w, h).intersect(self.painter.clip_rect());
         let sense = if self.live { Sense::click() } else { Sense::hover() };
@@ -266,12 +315,24 @@ impl<'a> Card<'a> {
         let rect=self.rect(x,y,w,h).intersect(self.painter.clip_rect());
         self.ui.interact(rect,Id::new(("card-drag",self.live,id)),if self.live{Sense::click_and_drag()}else{Sense::hover()})
     }
-    /// 懸停 / 按下的平滑過渡量（0..1）。
+    /// 悬停 / 按下的平滑过渡量（0..1）。
     pub fn hover_t(&self, r: &Response) -> (f32, f32) {
         let ctx = self.ui.ctx();
         let h = ctx.animate_bool_with_time(r.id.with("h"), self.live && r.hovered(), 0.14);
         let p = ctx.animate_bool_with_time(r.id.with("p"), self.live && r.is_pointer_button_down_on(), 0.07);
         (h, p)
+    }
+
+    #[cfg(all(windows, feature = "sdk-material"))]
+    pub(crate) fn material_circle_with_role(&self, response: &Response, x: f32, y: f32, radius: f32, role: crate::material::ControlRole) {
+        self.material_control(response, self.rect(x - radius, y - radius, 2.0 * radius, 2.0 * radius), radius, role);
+    }
+
+    #[cfg(all(windows, feature = "sdk-material"))]
+    pub(crate) fn material_control(&self, response: &Response, rect: Rect, radius: f32, role: crate::material::ControlRole) {
+        if self.live {
+            crate::material::control(response.id, rect.intersect(self.painter.clip_rect()), radius * self.s, role);
+        }
     }
 }
 
@@ -308,7 +369,7 @@ mod gradient_tests {
                         for dx in [-0.5,0.0,0.5,1.0,1.5] {
                             let x=((center.x+dx*scale)*ppp).floor() as usize;
                             let expected=color.a() as f32/255.0;
-                            assert!((raster.buf[y*raster.w+x][3]-expected).abs()<0.02,"播放三角形內部應連續：ppp={ppp}, scale={scale}, offset={offset}, dx={dx}, alpha={}",raster.buf[y*raster.w+x][3]);
+                            assert!((raster.buf[y*raster.w+x][3]-expected).abs()<0.02,"播放三角形内部应连续：ppp={ppp}, scale={scale}, offset={offset}, dx={dx}, alpha={}",raster.buf[y*raster.w+x][3]);
                         }
                     }
                 }
@@ -329,8 +390,8 @@ mod gradient_tests {
                 assert!(fitted.ends_with('…'));
                 assert!(c.text_w(&fitted,10.5,W::Regular)<=180.0);
                 let layouts=ctx.fonts(|f|f.num_galleys_in_cache())-before;
-                assert!(layouts<=20,"長郵件連結只需少量排版，不應逐字重排：{layouts}");
-                println!("長連結排版次數：{layouts}");
+                assert!(layouts<=20,"长邮件链接只需少量排版，不应逐字重排：{layouts}");
+                println!("长链接排版次数：{layouts}");
             });
         });
     }
@@ -340,12 +401,12 @@ mod gradient_tests {
         let raw=egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,Vec2::splat(500.0))),..Default::default()};
         let _=ctx.run(raw,|ctx|{egui::CentralPanel::default().show(ctx,|ui|{
             let c=Card::new(ui,Pos2::ZERO,ui.max_rect());
-            for text in ["", "a", "收到新的郵件與驗證碼", "會議提醒 🌴 完整標題", "https://example.com/short"] {
+            for text in ["", "a", "收到新的邮件与验证码", "会议提醒 🌴 完整标题", "https://example.com/short"] {
                 for width in [0.0,10.0,40.0,80.0,300.0] {
                     let expected=if c.text_w(text,10.5,W::Regular)<=width{text.into()}else{
                         let chars:Vec<_>=text.chars().collect();(1..chars.len()).rev().map(|n|chars[..n].iter().collect::<String>()+"…").find(|s|c.text_w(s,10.5,W::Regular)<=width).unwrap_or_else(||"…".into())
                     };
-                    assert_eq!(c.fit(text,10.5,W::Regular,width),expected,"寬度 {width} 的文字裁剪應保持原來的顯示結果");
+                    assert_eq!(c.fit(text,10.5,W::Regular,width),expected,"宽度 {width} 的文字裁剪应保持原来的显示结果");
                 }
             }
         });});
@@ -367,14 +428,14 @@ mod gradient_tests {
             let signs=[cross(a,b),cross(b,c),cross(c,a)];
             signs.iter().all(|s|*s>=0.0)||signs.iter().all(|s|*s<=0.0)
         }));
-        assert!(covers(Pos2::new(51.0,51.0)),"封面中心需要被繪製");
+        assert!(covers(Pos2::new(51.0,51.0)),"封面中心需要被绘制");
         for (x,y) in [(20.5,20.5),(81.5,20.5),(20.5,81.5),(81.5,81.5)] {
-            assert!(!covers(Pos2::new(x,y)),"漸變不能覆蓋圓角之外的區域");
+            assert!(!covers(Pos2::new(x,y)),"渐变不能覆盖圆角之外的区域");
         }
     }
 }
 
-/// 膠囊按鈕：懸停提亮、按下輕微縮小，返回 (響應, 內容畫布)。
+/// 胶囊按钮：悬停提亮、按下轻微缩小，返回 (响应, 内容画布)。
 pub fn capsule<'a>(
     c: &Card<'a>,
     x: f32,
@@ -393,7 +454,108 @@ pub fn capsule<'a>(
     (r, inner)
 }
 
-// ======================= 圖示 =======================
+pub(crate) fn material_capsule<'a>(
+    c: &Card<'a>,
+    x: f32,
+    y: f32,
+    w: f32,
+    h: f32,
+    id: &str,
+    base: Color32,
+    hover: Color32,
+    glass: Option<(bool, f32, f32)>,
+    #[cfg(all(windows, feature = "sdk-material"))] role: crate::material::ControlRole,
+) -> (Response, Card<'a>) {
+    let glass = glass.map(|(gpu, level, boost)| (gpu && c.live, level, boost));
+    let (response, inner) = match glass {
+        Some((true, _, _)) => {
+            let response = c.hit(x, y, w, h, id);
+            let (hover, press) = c.hover_t(&response);
+            #[cfg(all(windows, feature = "sdk-material"))]
+            let scale = crate::material::control_scale(c.ui.ctx(), response.id).unwrap_or(1.0 + 0.14 * press);
+            #[cfg(not(all(windows, feature = "sdk-material")))]
+            let scale = 1.0 + 0.14 * press;
+            let inner = c.scaled(x + w * 0.5, y + h * 0.5, scale);
+            if hover > 0.01 {
+                let from = chrome_mark(c);
+                inner.fill(x, y, w, h, h * 0.5, Color32::from_white_alpha((12.0 + 16.0 * hover) as u8));
+                chrome_since(c, from);
+            }
+            (response, inner)
+        }
+        Some((false, level, hover_boost)) => glass_capsule(c, x, y, w, h, id, level, hover_boost),
+        None => capsule(c, x, y, w, h, id, base, hover),
+    };
+    #[cfg(all(windows, feature = "sdk-material"))]
+    match glass {
+        Some((true, _, _)) => c.material_control(&response, c.rect(x, y, w, h), h * 0.5, role),
+        None => inner.material_control(&response, inner.rect(x, y, w, h), h * 0.5, role),
+        _ => {}
+    }
+    (response, inner)
+}
+
+pub(crate) fn chrome_mark(c: &Card) -> usize {
+    crate::skin_paint::shape_count(c.ui.ctx(), c.painter.layer_id())
+}
+
+pub(crate) fn chrome_since(c: &Card, from: usize) {
+    crate::skin_paint::tone_since(c.ui.ctx(), c.painter.layer_id(), from,
+                                  crate::skin_paint::keep_glass_chrome);
+}
+
+/// 玻璃片的白边、内高光和凹槽使用固定配色。
+pub(crate) fn glass_chip(c: &Card, x: f32, y: f32, w: f32, h: f32, r: f32, level: f32) {
+    if w < 2.0 || h < 2.0 { return; }
+    let from = chrome_mark(c);
+    let level = level.clamp(0.0, 1.0);
+    let r = r.min(w.min(h) * 0.5);
+    c.fill(x, y, w, h, r, Color32::from_white_alpha((10.0 + 30.0 * level) as u8));
+    c.vgrad(x, y, w, h, r, Color32::from_white_alpha((22.0 + 24.0 * level) as u8), Color32::TRANSPARENT);
+    if h >= 8.0 {
+        let inset = r * 0.8;
+        c.fill(x + inset, y + h - 1.0, (w - inset * 2.0).max(1.0), 1.0, 0.5, Color32::from_black_alpha(28));
+    }
+    c.stroke(x + 0.75, y + 0.75, w - 1.5, h - 1.5, (r - 0.75).max(0.0), 1.5,
+             Color32::from_white_alpha((120.0 + 60.0 * level) as u8));
+    chrome_since(c, from);
+}
+
+/// 圆形按钮的矢量玻璃底。
+pub(crate) fn glass_disc(c: &Card, cx: f32, cy: f32, r: f32, level: f32) {
+    if r < 2.0 { return; }
+    let from = chrome_mark(c);
+    let level = level.clamp(0.0, 1.0);
+    c.circle(cx, cy, r, Color32::from_white_alpha((10.0 + 28.0 * level) as u8));
+    c.arc(cx, cy, r - 0.8, PI * 1.12, PI * 1.88, 1.1, Color32::from_white_alpha((26.0 + 30.0 * level) as u8));
+    c.ring(cx, cy, (r - 0.75).max(0.5), 1.5, Color32::from_white_alpha((110.0 + 60.0 * level) as u8));
+    chrome_since(c, from);
+}
+
+pub(crate) fn glass_groove(c: &Card, x: f32, y: f32, w: f32, h: f32) {
+    if w < 2.0 || h < 1.5 { return; }
+    let from = chrome_mark(c);
+    let r = h * 0.5;
+    let inset = (r * 0.9).min(w * 0.4);
+    c.fill(x, y, w, h, r, Color32::from_black_alpha(46));
+    if h >= 6.0 {
+        c.fill(x + inset, y, (w - inset * 2.0).max(1.0), 1.0, 0.5, Color32::from_black_alpha(56));
+    }
+    c.fill(x + inset, y + h - 1.0, (w - inset * 2.0).max(1.0), 1.0, 0.5, Color32::from_white_alpha(26));
+    chrome_since(c, from);
+}
+
+pub(crate) fn glass_capsule<'a>(
+    c: &Card<'a>, x: f32, y: f32, w: f32, h: f32, id: &str, level: f32, hover_boost: f32,
+) -> (Response, Card<'a>) {
+    let response = c.hit(x, y, w, h, id);
+    let (hover, press) = c.hover_t(&response);
+    let inner = c.scaled(x + w * 0.5, y + h * 0.5, 1.0 - 0.05 * press);
+    glass_chip(&inner, x, y, w, h, h * 0.5, level + hover * hover_boost);
+    (response, inner)
+}
+
+// ======================= 图标 =======================
 
 pub fn close(c:&Card,cx:f32,cy:f32,r:f32,color:Color32) {
     c.seg((cx-r,cy-r),(cx+r,cy+r),1.2,color);
@@ -409,7 +571,14 @@ pub fn chevron(c: &Card, x: f32, y: f32, dir: f32, hover: f32, press: f32) {
     c.path(&[(cx - dir * s * 0.75, y - s), (cx + dir * s * 0.45, y), (cx - dir * s * 0.75, y + s)], 1.6, Color32::WHITE);
 }
 
-/// 電池環：充電綠色 + 閃電；低電量紅色；否則灰色並顯示百分比弧。
+pub(crate) fn chevron_glass(c: &Card, x: f32, y: f32, dir: f32, hover: f32, scale: f32, gpu: bool) {
+    let c = c.scaled(x, y, scale);
+    if !gpu { glass_disc(&c, x, y, 12.0, 0.18 + hover * 0.82); }
+    let (cx, s) = (x + dir * (0.8 * hover + 0.6), 2.7);
+    c.path(&[(cx - dir * s * 0.75, y - s), (cx + dir * s * 0.45, y), (cx - dir * s * 0.75, y + s)], 1.6, Color32::WHITE);
+}
+
+/// 电池环：充电绿色 + 闪电；低电量红色；否则灰色并显示百分比弧。
 pub fn battery(c: &Card, cx: f32, cy: f32, pct: Option<u8>, charging: bool, k: f32) {
     let r = 8.2 * k;
     let w = 2.6 * k;
@@ -437,15 +606,15 @@ pub fn battery(c: &Card, cx: f32, cy: f32, pct: Option<u8>, charging: bool, k: f
     }
 }
 
-/// 播放 ↔ 暫停形變：`t` = 0 播放三角，1 暫停雙豎條。
+/// 播放 ↔ 暂停形变：`t` = 0 播放三角，1 暂停双竖条。
 pub fn play_pause(c: &Card, cx: f32, cy: f32, size: f32, t: f32, color: Color32) {
     let (w, h) = (size * 0.86, size);
     let bw = w * 0.34;
     let l = |a: (f32, f32), b: (f32, f32)| (cx + a.0 + (b.0 - a.0) * t, cy + a.1 + (b.1 - a.1) * t);
-    // 三角拆成左梯形 + 右三角，與兩根豎條一一對應插值
-    let dx = w * 0.08 * (1.0 - t); // 三角視覺重心右移
+    // 三角拆成左梯形 + 右三角，与两根竖条一一对应插值
+    let dx = w * 0.08 * (1.0 - t); // 三角视觉重心右移
     if t==0.0 {
-        // 靜止播放態畫完整三角形，公共邊不能被兩塊圖形分別羽化。
+        // 静止播放态画完整三角形，公共边不能被两块图形分别羽化。
         c.poly(&[(cx-w/2.0+dx,cy-h/2.0),(cx+w/2.0+dx,cy),(cx-w/2.0+dx,cy+h/2.0)],color);
         return;
     }
@@ -501,6 +670,71 @@ pub fn note(c: &Card, cx: f32, cy: f32, size: f32, color: Color32) {
     c.poly(&[(cx - s * 0.11 - 0.8, cy - s * 0.30), (cx + s * 0.39 + 0.8, cy - s * 0.42), (cx + s * 0.39 + 0.8, cy - s * 0.30), (cx - s * 0.11 - 0.8, cy - s * 0.18)], color);
 }
 
+/// 底部快捷切换使用适合小尺寸的单色图标。
+pub(crate) fn page_shortcut_icon(c: &Card, page: usize, x: f32, y: f32, color: Color32) {
+    use crate::app::{BLUETOOTH_PAGE, CALENDAR_PAGE, FOCUS_PAGE, MAIL_PAGE, MUSIC_PAGE, PERFORMANCE_PAGE, QUOTA_PAGE, SHELF_PAGE, TODO_PAGE, WATER_PAGE, WEATHER_PAGE};
+
+    let c = c.shifted(x, y);
+    let stroke = 1.15;
+    let line = |a, b| c.seg(a, b, stroke, color);
+    let path = |points: &[(f32, f32)]| c.path(points, stroke, color);
+    let outline = |x, y, w, h| c.stroke(x, y, w, h, 1.0, stroke, color);
+
+    match page {
+        MUSIC_PAGE => note(&c, 0.0, 0.0, 12.0, color),
+        FOCUS_PAGE => {
+            c.ring(0.0, 1.0, 4.6, stroke, color);
+            line((-1.8, -5.8), (1.8, -5.8));
+            line((0.0, -5.8), (0.0, -3.8));
+            path(&[(0.0, -1.5), (0.0, 1.0), (1.7, 2.1)]);
+        }
+        WATER_PAGE => droplet(&c, 0.0, 0.0, 11.0, color),
+        SHELF_PAGE => {
+            outline(-5.2, -1.8, 10.4, 6.7);
+            outline(-6.0, -5.0, 12.0, 3.2);
+            line((-1.4, 0.5), (1.4, 0.5));
+        }
+        TODO_PAGE => {
+            outline(-4.4, -4.8, 8.8, 10.0);
+            line((-1.8, -5.4), (1.8, -5.4));
+            check(&c, 0.0, 0.2, 4.0, 1.0, stroke, color);
+        }
+        MAIL_PAGE => {
+            outline(-6.0, -4.2, 12.0, 8.4);
+            path(&[(-5.6, -3.5), (0.0, 0.8), (5.6, -3.5)]);
+        }
+        QUOTA_PAGE => path(&[
+            (0.0, -5.8), (1.6, -1.6), (5.8, 0.0), (1.6, 1.6),
+            (0.0, 5.8), (-1.6, 1.6), (-5.8, 0.0), (-1.6, -1.6), (0.0, -5.8),
+        ]),
+        CALENDAR_PAGE => {
+            outline(-5.2, -4.2, 10.4, 9.7);
+            line((-5.2, -1.3), (5.2, -1.3));
+            line((-2.5, -5.5), (-2.5, -3.0));
+            line((2.5, -5.5), (2.5, -3.0));
+            c.circle(-2.1, 1.6, 0.65, color);
+            c.circle(0.0, 1.6, 0.65, color);
+            c.circle(2.1, 1.6, 0.65, color);
+        }
+        WEATHER_PAGE => {
+            c.ring(0.0, 0.0, 2.8, stroke, color);
+            for i in 0..8 {
+                let (sin, cos) = (i as f32 * TAU / 8.0).sin_cos();
+                line((cos * 4.4, sin * 4.4), (cos * 6.0, sin * 6.0));
+            }
+        }
+        PERFORMANCE_PAGE => {
+            outline(-5.8, -4.6, 11.6, 9.2);
+            path(&[(-4.1, 0.5), (-2.2, 0.5), (-1.0, -2.3), (1.0, 2.4), (2.0, 0.2), (4.1, 0.2)]);
+        }
+        BLUETOOTH_PAGE => {
+            path(&[(0.0, -6.0), (4.0, -2.9), (-3.8, 3.2)]);
+            path(&[(0.0, -6.0), (0.0, 6.0), (4.0, 2.9), (-3.8, -3.2)]);
+        }
+        _ => outline(-5.5, -4.5, 11.0, 9.0),
+    }
+}
+
 pub fn stopwatch(c: &Card, cx: f32, cy: f32, r: f32, hand: f32, color: Color32) {
     c.ring(cx, cy + 2.0, r, 3.0, color);
     c.fill(cx - 6.8, cy - r - 6.0, 13.6, 3.6, 1.6, color);
@@ -513,7 +747,7 @@ pub fn stopwatch(c: &Card, cx: f32, cy: f32, r: f32, hand: f32, color: Color32) 
     c.circle(cx, cy + 2.0, 2.0, color);
 }
 
-/// 重置圖示：開口圓弧 + 箭頭，`spin` 為整體旋轉（弧度）。
+/// 重置图标：开口圆弧 + 箭头，`spin` 为整体旋转（弧度）。
 pub fn reset(c: &Card, cx: f32, cy: f32, spin: f32, color: Color32) {
     let r = 5.6;
     let a0 = -1.1 + spin;
@@ -521,7 +755,7 @@ pub fn reset(c: &Card, cx: f32, cy: f32, spin: f32, color: Color32) {
     c.arc(cx, cy, r, a0, a1, 1.8, color);
     let (s, co) = a0.sin_cos();
     let tip = (cx + co * r, cy + s * r);
-    // 箭頭沿切線方向（逆時針）
+    // 箭头沿切线方向（逆时针）
     let t = (s, -co);
     let n = (co, s);
     c.poly(
@@ -548,8 +782,8 @@ pub fn target(c: &Card, x: f32, y: f32, color: Color32) {
     c.poly(&[(x + 5.6, y - 7.4), (x + 7.4, y - 5.6), (x + 4.4, y - 4.4)], color);
 }
 
-/// 辦公椅（久坐提醒的圖示）：側面的實心轉椅——微微後仰的靠背、扶手、坐墊、氣壓桿、帶滾輪的底座。
-/// 和水滴一樣是物體圖示，寬約 24k、高約 30k，(x,y) 為中心。
+/// 办公椅（久坐提醒的图标）：侧面的实心转椅——微微后仰的靠背、扶手、坐垫、气压杆、带滚轮的底座。
+/// 和水滴一样是物体图标，宽约 24k、高约 30k，(x,y) 为中心。
 pub fn chair(c: &Card, x: f32, y: f32, k: f32, color: Color32) {
     let p = |dx: f32, dy: f32| (x + dx * k, y + dy * k);
     let bar = |a: (f32, f32), b: (f32, f32), w: f32| {
@@ -558,18 +792,18 @@ pub fn chair(c: &Card, x: f32, y: f32, k: f32, color: Color32) {
         c.circle(p(b.0, b.1).0, p(b.0, b.1).1, w * k * 0.5, color);
     };
     bar((-9.0, -13.0), (-7.0, 0.5), 5.0);        // 靠背
-    bar((-7.0, 2.0), (8.5, 2.0), 4.6);           // 坐墊
+    bar((-7.0, 2.0), (8.5, 2.0), 4.6);           // 坐垫
     bar((-4.0, -4.5), (5.0, -4.5), 2.2);         // 扶手
-    bar((3.5, -4.5), (3.5, 0.0), 2.2);           // 扶手支撐
-    bar((0.5, 4.0), (0.5, 10.0), 2.6);           // 氣壓桿
+    bar((3.5, -4.5), (3.5, 0.0), 2.2);           // 扶手支撑
+    bar((0.5, 4.0), (0.5, 10.0), 2.6);           // 气压杆
     bar((-9.0, 11.0), (10.0, 11.0), 2.4);        // 底座
-    for dx in [-9.0f32, 10.0] {                  // 滾輪
+    for dx in [-9.0f32, 10.0] {                  // 滚轮
         c.circle(x + dx * k, y + 14.0 * k, 2.0 * k, color);
     }
 }
 
 pub fn droplet(c: &Card, cx: f32, cy: f32, size: f32, color: Color32) {
-    // 水滴 = 尖頂 + 與兩條切線相接的圓底
+    // 水滴 = 尖顶 + 与两条切线相接的圆底
     let r = size * 0.34;
     let center = (cx, cy + size * 0.5 - r);
     let tip = (cx, cy - size * 0.5);
@@ -638,7 +872,7 @@ pub fn pencil(c: &Card, cx: f32, cy: f32, size: f32, color: Color32) {
     c.poly(&[(cx - s * 0.40, cy + s * 0.42), (cx - s * 0.30, cy + s * 0.14), (cx - s * 0.12, cy + s * 0.32)], color);
 }
 
-/// 勾：`t` 0..1 逐筆畫出。
+/// 勾：`t` 0..1 逐笔画出。
 pub fn check(c: &Card, cx: f32, cy: f32, s: f32, t: f32, width: f32, color: Color32) {
     let a = (cx - s * 0.45, cy + s * 0.02);
     let b = (cx - s * 0.12, cy + s * 0.34);
@@ -666,7 +900,7 @@ pub fn checklist(c: &Card, cx: f32, cy: f32, size: f32, ink: Color32, plate: Col
     }
 }
 
-/// 下載系統匣：向下箭頭落進收納盒。`drop` 為箭頭下墜位移（拖入時輕微彈跳）。
+/// 下载托盘：向下箭头落进收纳盒。`drop` 为箭头下坠位移（拖入时轻微弹跳）。
 pub fn tray(c: &Card, cx: f32, cy: f32, size: f32, drop: f32, color: Color32, shade: Color32) {
     let u = size / 30.0;
     let ay = cy - 13.0 * u + drop * u;
@@ -690,7 +924,7 @@ pub fn tray(c: &Card, cx: f32, cy: f32, size: f32, drop: f32, color: Color32, sh
     c.poly(&notch, shade);
 }
 
-// ---------- 檔案圖示（取不到系統圖示時的向量版） ----------
+// ---------- 文件图标（取不到系统图标时的矢量版） ----------
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum FileKind {
     Folder,
@@ -730,7 +964,7 @@ pub fn file_glyph(c: &Card, kind: FileKind, cx: f32, cy: f32, size: f32) {
         c.fill(cx - 17.0 * s, cy - 5.5 * s, 34.0 * s, 1.2 * s, 0.6 * s, Color32::from_rgba_unmultiplied(255, 240, 200, 120));
         return;
     }
-    // 紙張 + 折角
+    // 纸张 + 折角
     let (w, h) = (26.0 * s, 33.0 * s);
     let (x0, y0) = (cx - w / 2.0, cy - h / 2.0);
     let fold = 7.5 * s;
@@ -788,7 +1022,7 @@ pub fn file_glyph(c: &Card, kind: FileKind, cx: f32, cy: f32, size: f32) {
 const YELLOW_SOFT: Color32 = Color32::from_rgb(255, 214, 92);
 
 
-// 時段文字弱化，數字保持原有字號與字重。
+// 时段文字弱化，数字保持原有字号与字重。
 pub fn clock_width(c:&Card,text:&str,size:f32)->f32 {
     match text.split_once(' ') {
         Some((period,digits))=>c.text_w(period,size*0.72,W::Semibold)+4.0+c.text_w(digits,size,W::Bold),
@@ -806,7 +1040,23 @@ pub fn clock(c:&Card,x:f32,y:f32,text:&str,size:f32) {
     c.text(x,y,digits,size,W::Bold,theme::WHITE,H::Left);
 }
 
-/// 圖釘：固定的剪貼簿條目。
+/// 顶栏图钉由倾斜轮廓转为竖直实心，剪贴板行内图标保持独立。
+pub fn hold_pin(c:&Card,cx:f32,cy:f32,active:f32,color:Color32) {
+    let (sin,cos)=((1.0-active)*0.55).sin_cos();
+    let point=|x:f32,y:f32|(cx+x*cos-y*sin,cy+x*sin+y*cos);
+    let head=[point(-2.7,-5.8),point(2.7,-5.8),point(2.0,-4.5),point(2.0,-0.8),
+        point(3.9,1.5),point(-3.9,1.5),point(-2.0,-0.8),point(-2.0,-4.5)];
+    if active>0.0 {
+        let ink=c.faded(active);
+        ink.poly(&[head[0],head[1],head[2],head[7]],color);
+        ink.poly(&[head[7],head[2],head[3],head[6]],color);
+        ink.poly(&[head[6],head[3],head[4],head[5]],color);
+    }
+    for i in 0..head.len(){c.seg(head[i],head[(i+1)%head.len()],1.2,color);}
+    c.seg(point(0.0,1.5),point(0.0,6.0),1.2,color);
+}
+
+/// 图钉：固定的剪贴板条目。
 pub fn pin(c: &Card, cx: f32, cy: f32, size: f32, color: Color32) {
     let s = size / 10.0;
     c.fill(cx - 2.4 * s, cy - 5.0 * s, 4.8 * s, 4.2 * s, 1.0 * s, color);
@@ -814,7 +1064,7 @@ pub fn pin(c: &Card, cx: f32, cy: f32, size: f32, color: Color32) {
     c.seg((cx, cy + 1.0 * s), (cx, cy + 5.2 * s), 1.1, color);
 }
 
-/// 剪貼簿：空狀態插圖。
+/// 剪贴板：空状态插图。
 pub fn clipboard_glyph(c: &Card, cx: f32, cy: f32, size: f32, color: Color32, shade: Color32) {
     let u = size / 22.0;
     c.fill(cx - 9.0 * u, cy - 9.0 * u, 18.0 * u, 22.0 * u, 3.0 * u, shade);
@@ -830,21 +1080,21 @@ const CHASE_ROWS: [f32; 23] = [
     8.2, 11.0, 16.0,
 ];
 
-/// 進度條追光：**一片**解析式彗尾，不是「光帶 + 亮珠 + 幾層光暈」的疊羅漢。
+/// 进度条追光：**一片**解析式彗尾，不是「光带 + 亮珠 + 几层光晕」的叠罗汉。
 ///
-/// 每個頂點直接取樣五個連續函式並就地做 source-over 合成：
-/// 1. `halo`：沿光帶鋪開的寬高斯外暈，把光"洇"到軌道上下；
-/// 2. `under`：已播放段的底色光，橫貫整段、很淡；
-/// 3. `band`：貼著中軸的細光帶，**在頭部收窄**，尾巴那頭再張開；
-/// 4. `core`：播放頭附近的中等亮核；
-/// 5. `needle`：壓在播放頭正上方的一顆極小的近白高光——頭部之所以"尖"全靠它。
-/// 五者共用同一條橫向拖尾曲線，所以從頭到尾是一次連續過渡，
-/// 沒有矩形拼接、沒有臺階色帶、沒有可見的圓環接縫。
+/// 每个顶点直接采样五个连续函数并就地做 source-over 合成：
+/// 1. `halo`：沿光带铺开的宽高斯外晕，把光"洇"到轨道上下；
+/// 2. `under`：已播放段的底色光，横贯整段、很淡；
+/// 3. `band`：贴着中轴的细光带，**在头部收窄**，尾巴那头再张开；
+/// 4. `core`：播放头附近的中等亮核；
+/// 5. `needle`：压在播放头正上方的一颗极小的近白高光——头部之所以"尖"全靠它。
+/// 五者共用同一条横向拖尾曲线，所以从头到尾是一次连续过渡，
+/// 没有矩形拼接、没有台阶色带、没有可见的圆环接缝。
 ///
-/// 光**朝後**：亮核在 `head`，尾巴一路向左按 `exp(-(d/tail)^1.35)` 衰減，
-/// 頭前只有約 3 DIP 的收邊（兩頭一階導都為 0，接得上，不會頓一下）。
+/// 光**朝后**：亮核在 `head`，尾巴一路向左按 `exp(-(d/tail)^1.35)` 衰减，
+/// 头前只有约 3 DIP 的收边（两头一阶导都为 0，接得上，不会顿一下）。
 ///
-/// `hot`：暫停 0.45 / 播放 0.62 / 按住拖動 1.0，隻影響亮度與尾巴長度。
+/// `hot`：暂停 0.45 / 播放 0.62 / 按住拖动 1.0，只影响亮度与尾巴长度。
 pub fn chase(c: &Card, x0: f32, head: f32, y: f32, thick: f32, tint: Color32, hot: f32) {
     let th = thick.max(1.0);
     let hot = hot.clamp(0.0, 1.0);
@@ -852,18 +1102,18 @@ pub fn chase(c: &Card, x0: f32, head: f32, y: f32, thick: f32, tint: Color32, ho
     if span < 0.5 {
         return;
     }
-    // 拖尾特徵長度：播放約 46 DIP，拖動時拉長到 56 DIP（越用力尾巴越長）。
+    // 拖尾特征长度：播放约 46 DIP，拖动时拉长到 56 DIP（越用力尾巴越长）。
     let tail = 30.0 + 26.0 * hot;
-    let sy = th * 0.46; // 細光帶半高
-    let by = th * 1.15 + 1.4 * hot; // 外暈半徑（貼著軌道，不要糊成一片霧）
-    let cx = th * 1.1; // 亮核橫向尺度
-    let cy = th * 0.9; // 亮核縱向尺度
-    let nx = th * 0.85; // 尖端高光的橫向尺度
-    let ny = th * 0.32; // 豎向尺度（壓扁 → 收成橫向的楔形尖頭）
-    let ramp = 6.0; // 軌道左端收邊（夠寬才不會在起點切出一條垂直硬邊）
-    let lead = 6.0f32; // 頭部前方收邊（越寬過渡越軟）
+    let sy = th * 0.46; // 细光带半高
+    let by = th * 1.15 + 1.4 * hot; // 外晕半径（贴着轨道，不要糊成一片雾）
+    let cx = th * 1.1; // 亮核横向尺度
+    let cy = th * 0.9; // 亮核纵向尺度
+    let nx = th * 0.85; // 尖端高光的横向尺度
+    let ny = th * 0.32; // 竖向尺度（压扁 → 收成横向的楔形尖头）
+    let ramp = 6.0; // 轨道左端收边（够宽才不会在起点切出一条垂直硬边）
+    let lead = 6.0f32; // 头部前方收边（越宽过渡越软）
 
-    // 按螢幕畫素寬度過濾細光帶，移動時亮度不會集中到單行畫素。
+    // 按屏幕像素宽度过滤细光带，移动时亮度不会集中到单行像素。
     let pixel = 1.0 / (c.s * c.ui.ctx().pixels_per_point()).max(0.1);
     let filter_variance = pixel * pixel / 6.0;
     let filtered = |offset: f32, width: f32| {
@@ -883,8 +1133,8 @@ pub fn chase(c: &Card, x0: f32, head: f32, y: f32, thick: f32, tint: Color32, ho
     let c_core = mix(tint, Color32::WHITE, 0.90);
     let c_needle = mix(tint, Color32::WHITE, 0.97);
 
-    // 列：尾巴 1 DIP 一列（平滑曲線夠用），頭部 6 DIP 單獨加密到 0.6 DIP，
-    // 並且**保證有一列正好落在 head 上**——尖點不被插值削平，頭才立得住。
+    // 列：尾巴 1 DIP 一列（平滑曲线够用），头部 6 DIP 单独加密到 0.6 DIP，
+    // 并且**保证有一列正好落在 head 上**——尖点不被插值削平，头才立得住。
     let n_back = (span / 1.0).ceil().max(2.0) as usize;
     let n_fwd = (lead / 0.6).ceil().max(2.0) as usize;
     let mut xs = Vec::with_capacity(n_back + n_fwd + 1);
@@ -900,31 +1150,31 @@ pub fn chase(c: &Card, x0: f32, head: f32, y: f32, thick: f32, tint: Color32, ho
     mesh.vertices.reserve(cols * CHASE_ROWS.len());
     for off in CHASE_ROWS {
         for &x in &xs {
-            let d = head - x; // >0 在頭後（左），<0 在頭前
-            // 橫向：向後指數拖尾，向前 6 DIP 內平滑收邊
+            let d = head - x; // >0 在头后（左），<0 在头前
+            // 横向：向后指数拖尾，向前 6 DIP 内平滑收边
             let back = (-(d.max(0.0) / tail).powf(1.35)).exp();
-            // 前端收邊隨 |off| 提前：越靠上下越早收，前端自然成一個尖角，
-            // 而不是一條垂直切平的鈍口。
-            let d_front = d - off.abs();  // 收角 45°：每往後 1 DIP，半寬張 1 DIP
+            // 前端收边随 |off| 提前：越靠上下越早收，前端自然成一个尖角，
+            // 而不是一条垂直切平的钝口。
+            let d_front = d - off.abs();  // 收角 45°：每往后 1 DIP，半宽张 1 DIP
             let fwd = if d_front >= 0.0 {
                 1.0
             } else {
                 let q = (-d_front / lead).min(1.0);
-                // 兩端導數為 0 的平滑收邊（smoothstep 的補），斜坡均勻，不會出現臺階
+                // 两端导数为 0 的平滑收边（smoothstep 的补），斜坡均匀，不会出现台阶
                 (1.0 - q).powi(2) * (1.0 + 2.0 * q)
             };
             let s = ((x - x0) / ramp).clamp(0.0, 1.0);
             let start = s * s * (3.0 - 2.0 * s);
             let prof = back * fwd * start;
-            // 縱向：所有層都在頭部收斂成一點（錐形收尖），往尾巴那頭再張開
+            // 纵向：所有层都在头部收敛成一点（锥形收尖），往尾巴那头再张开
             let t_along = (d.max(0.0) / tail).min(1.0);
             let taper = 0.48 + 0.52 * t_along;
             let taper_halo = 0.40 + 0.60 * t_along;
             let halo = (-(off / (by * taper_halo)).powi(2)).exp();
             let band = filtered(off, sy * taper / 1.2_f32.sqrt());
             let core = (-((d / (cx * (0.6 + 0.4 * t_along))).powi(2) + (off / (cy * (0.5 + 0.5 * t_along))).powi(2)) * 1.4).exp();
-            // 尖端：很扁很亮的一道，自己按高斯在頭前幾 DIP 內收掉，不被 6 DIP 的
-            // 前收邊切齊——否則會看見一條垂直的刀口
+            // 尖端：很扁很亮的一道，自己按高斯在头前几 DIP 内收掉，不被 6 DIP 的
+            // 前收边切齐——否则会看见一条垂直的刀口
             let needle = (-(d / nx).powi(2) * 1.2).exp() * filtered(off, ny / 1.2_f32.sqrt());
 
             let mut acc = [0.0f32; 3];
@@ -940,8 +1190,8 @@ pub fn chase(c: &Card, x0: f32, head: f32, y: f32, thick: f32, tint: Color32, ho
                 inv *= 1.0 - sa;
             };
             put(c_halo, a_halo * prof * halo);
-            // 已播放段的底光不跟著尾巴衰減：整段都要看得見「已播放」，
-            // 只是越靠近頭部越亮——衰減交給上面那幾層彗尾。
+            // 已播放段的底光不跟着尾巴衰减：整段都要看得见「已播放」，
+            // 只是越靠近头部越亮——衰减交给上面那几层彗尾。
             put(c_under, a_under * fwd * start * band);
             put(c_band, a_band * prof * band);
             put(c_core, a_core * core * fwd);

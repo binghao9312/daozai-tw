@@ -1,13 +1,13 @@
-//! 系統系統匣、右鍵選單與開機啟動。
+//! 系统托盘、右键菜单与开机启动。
 //!
-//! 系統匣行為：
-//! - `uID=1`，`uFlags=NIF_MESSAGE|NIF_ICON|NIF_TIP`，回撥 `WM_APP+9`，提示 `島仔`；
-//! - 圖示取 exe 內 `RT_GROUP_ICON #1`，按 `SM_CXSMICON` 走 `LoadImageW`；
-//! - 左鍵、右鍵都彈同一個選單，沒有雙擊分支；
-//! - 選單固定中文，含設定入口，前三項每次開啟現算勾選態；
-//! - 彈選單前 `SetForegroundWindow`，期間 `SetTimer(12, 16ms)`，收尾 `KillTimer` +
+//! 托盘行为：
+//! - `uID=1`，`uFlags=NIF_MESSAGE|NIF_ICON|NIF_TIP`，回调 `WM_APP+9`，提示 `岛仔`；
+//! - 图标取 exe 内 `RT_GROUP_ICON #1`，按 `SM_CXSMICON` 走 `LoadImageW`；
+//! - 左键、右键都弹同一个菜单，没有双击分支；
+//! - 菜单固定中文，含设置入口，前三项每次打开现算勾选态；
+//! - 弹菜单前 `SetForegroundWindow`，期间 `SetTimer(12, 16ms)`，收尾 `KillTimer` +
 //!   `PostMessage(WM_NULL)` + `DestroyMenu`；
-//! - `Exit` 先摘圖示再 `ExitProcess`；`TaskbarCreated` 廣播時重建圖示。
+//! - `Exit` 先摘图标再 `ExitProcess`；`TaskbarCreated` 广播时重建图标。
 
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
@@ -31,11 +31,11 @@ use windows::Win32::UI::Shell::{
 };
 use windows::Win32::UI::WindowsAndMessaging::*;
 
-/// 原版的系統匣回撥訊息。
+/// 原版的托盘回调消息。
 pub const WM_TRAY: u32 = WM_APP + 9;
-/// 僅構建並匯出當前選單狀態，不彈出選單（自動化取證用）。
+/// 仅构建并导出当前菜单状态，不弹出菜单（自动化取证用）。
 pub const WM_TRAY_DUMP: u32 = WM_APP + 2;
-/// 在螢幕座標 (wparam, lparam) 彈出選單（隱藏桌面取證用）。
+/// 在屏幕坐标 (wparam, lparam) 弹出菜单（隐藏桌面取证用）。
 pub const WM_TRAY_MENU: u32 = WM_APP + 3;
 
 const TRAY_UID: u32 = 1;
@@ -58,7 +58,7 @@ pub struct State {
     pub autostart: bool,
 }
 
-/// 選單固定中文：啟動 / 吉祥物 / 極簡 / —— / 設定 / 關於 / 退出。
+/// 菜单固定中文：启动 / 吉祥物 / 极简 / —— / 设置 / 关于 / 退出。
 fn labels() -> [&'static str; 6] {
     ["開機啟動", "吉祥物", "極簡劉海", "關於島仔", "退出", "設定…"]
 }
@@ -99,7 +99,7 @@ fn fill_tip(dst: &mut [u16], s: &str) {
     dst[n] = 0;
 }
 
-/// exe 裡編入的 `RT_GROUP_ICON #1`，按系統小圖示尺寸取最合適的一幀。
+/// exe 里编入的 `RT_GROUP_ICON #1`，按系统小图标尺寸取最合适的一帧。
 fn load_resource_icon() -> Option<HICON> {
     unsafe {
         let module = GetModuleHandleW(None).ok()?;
@@ -109,7 +109,7 @@ fn load_resource_icon() -> Option<HICON> {
     }
 }
 
-/// 圖示取不到時，直接解析內嵌的島仔 ICO。
+/// 图标取不到时，直接解析内嵌的岛仔 ICO。
 fn load_embedded_icon() -> Option<HICON> {
     let ico: &[u8] = include_bytes!("../assets/daozai.ico");
     if ico.len() < 6 {
@@ -156,7 +156,7 @@ fn add_icon(hwnd: HWND, hicon: HICON) -> bool {
     fill_tip(&mut nid.szTip, "島仔");
     unsafe {
         if !Shell_NotifyIconW(NIM_ADD, &nid).as_bool() {
-            // explorer 裡已有同名殘留時，用 MODIFY 頂掉
+            // explorer 里已有同名残留时，用 MODIFY 顶掉
             return Shell_NotifyIconW(NIM_MODIFY, &nid).as_bool();
         }
         true
@@ -223,7 +223,7 @@ fn menu_items(menu: HMENU) -> Vec<(String, bool, bool)> {
 
 fn about() {
     let text = wide(&format!(
-        "島仔 {}\n\nWindows 桌面靈動島小助手\n退出請右鍵系統匣圖示，選擇「退出」。",
+        "島仔 {}\n\nWindows 桌面靈動島小助手（臺灣在地化版）\n退出請右鍵系統匣圖示，選擇「退出」。",
         env!("CARGO_PKG_VERSION")
     ));
     let title = wide("關於島仔");
@@ -261,7 +261,7 @@ fn show_menu_at(hwnd: HWND, ctx: &Ctx, x: i32, y: i32) {
     let Ok(menu) = popup_menu(ctx.state()) else { return };
     dump_menu(hwnd, ctx, menu);
     unsafe {
-        // 不先給前臺，選單會因為焦點切換立刻消失
+        // 不先给前台，菜单会因为焦点切换立刻消失
         let _ = SetForegroundWindow(hwnd);
         let _ = SetTimer(hwnd, TIMER_MENU, 16, None);
         let cmd = TrackPopupMenu(
@@ -275,7 +275,7 @@ fn show_menu_at(hwnd: HWND, ctx: &Ctx, x: i32, y: i32) {
         )
         .0 as u32;
         let _ = KillTimer(hwnd, TIMER_MENU);
-        // 收尾：讓選單徹底消失
+        // 收尾：让菜单彻底消失
         let _ = PostMessageW(hwnd, WM_NULL, WPARAM(0), LPARAM(0));
         let _ = DestroyMenu(menu);
         match cmd {
@@ -316,7 +316,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
     let ctx = &*ctx_ptr;
     if msg == WM_TRAY {
         let mouse = (lp.0 as u32) & 0xffff;
-        // 原版左右鍵同一個分支，沒有雙擊行為
+        // 原版左右键同一个分支，没有双击行为
         if matches!(mouse, WM_LBUTTONUP | WM_RBUTTONUP) {
             show_menu(hwnd, ctx);
         }
@@ -365,7 +365,7 @@ pub struct Tray {
 }
 
 impl Tray {
-    /// 與系統匣選單「退出」相同：先摘圖示再結束程序（用於「立即重啟」）。
+    /// 与托盘菜单「退出」相同：先摘图标再结束进程（用于「立即重启」）。
     pub fn exit_process(&self) -> ! {
         unsafe { remove_icon(self.hwnd); ExitProcess(0); }
     }
@@ -383,7 +383,7 @@ impl Tray {
             .name("daozai-tray".into())
             .spawn(move || unsafe {
                 let Ok(module) = GetModuleHandleW(None) else {
-                    let _ = ready_tx.send(Err("GetModuleHandleW 失敗".to_string()));
+                    let _ = ready_tx.send(Err("GetModuleHandleW 失败".to_string()));
                     return;
                 };
                 let hinst = HINSTANCE(module.0);
@@ -404,7 +404,7 @@ impl Tray {
                 let hwnd = match CreateWindowExW(
                     WS_EX_TOOLWINDOW,
                     class,
-                    w!("島仔系統匣"),
+                    w!("岛仔托盘"),
                     WS_POPUP,
                     0,
                     0,
@@ -417,12 +417,12 @@ impl Tray {
                 ) {
                     Ok(h) => h,
                     Err(e) => {
-                        let _ = ready_tx.send(Err(format!("建立系統匣視窗失敗：{e}")));
+                        let _ = ready_tx.send(Err(format!("创建托盘窗口失败：{e}")));
                         return;
                     }
                 };
                 let Some(hicon) = load_icon() else {
-                    let _ = ready_tx.send(Err("讀取系統匣圖示失敗".to_string()));
+                    let _ = ready_tx.send(Err("读取托盘图标失败".to_string()));
                     return;
                 };
                 let ctx = Box::new(Ctx {
@@ -461,7 +461,7 @@ impl Tray {
                 return None;
             }
             Err(_) => {
-                eprintln!("tray: 啟動超時");
+                eprintln!("tray: 启动超时");
                 return None;
             }
         };
@@ -476,7 +476,7 @@ impl Tray {
     pub fn notify(&self,title:&str,body:&str,sound:bool) {
         let mut nid=NOTIFYICONDATAW {cbSize:std::mem::size_of::<NOTIFYICONDATAW>() as u32,hWnd:self.hwnd,uID:TRAY_UID,uFlags:NIF_INFO,dwInfoFlags:NIIF_INFO,..Default::default()};
         fill_tip(&mut nid.szInfoTitle,title);fill_tip(&mut nid.szInfo,body);
-        // NIIF_NOSOUND，預設安靜提醒。
+        // NIIF_NOSOUND，默认安静提醒。
         if !sound {nid.dwInfoFlags.0|=0x10;}
         unsafe{let _=Shell_NotifyIconW(NIM_MODIFY,&nid);}
     }
@@ -504,7 +504,15 @@ impl Drop for Tray {
     }
 }
 
-/// 單例項：已有島仔例項時返回 false。
+/// 健康提醒独立播放，托盘气泡被 Windows 隐藏时也能听到。
+pub fn play_health_sound() {
+    use windows::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT, SND_NOSTOP};
+    // 异步播放期间 Windows 仍会读取这段内嵌的 WAV。
+    let wav = include_bytes!("../assets/health-reminder.wav");
+    unsafe { let _ = PlaySoundW(PCWSTR(wav.as_ptr().cast()), None, SND_MEMORY | SND_ASYNC | SND_NODEFAULT | SND_NOSTOP); }
+}
+
+/// 单实例：已有岛仔实例时返回 false。
 pub fn single_instance() -> bool {
     unsafe {
         match CreateMutexW(None, false, MUTEX_NAME) {
@@ -513,7 +521,7 @@ pub fn single_instance() -> bool {
                     let _ = CloseHandle(handle);
                     false
                 } else {
-                    // HANDLE 沒有 Drop，故意不 CloseHandle：程序存活期間一直持有互斥體
+                    // HANDLE 没有 Drop，故意不 CloseHandle：进程存活期间一直持有互斥体
                     let _ = handle;
                     true
                 }
@@ -561,11 +569,11 @@ pub fn set_autostart(on: bool) -> Result<(), String> {
             let value = format!("\"{}\"", exe.display());
             let utf16 = wide(&value);
             let bytes = std::slice::from_raw_parts(utf16.as_ptr() as *const u8, utf16.len() * 2);
-            let key = run_key().ok_or_else(|| "打不開 HKCU\\Run".to_string())?;
+            let key = run_key().ok_or_else(|| "打不开 HKCU\\Run".to_string())?;
             let rc = RegSetValueExW(key, RUN_VALUE, 0, REG_SZ, Some(bytes));
             let _ = RegCloseKey(key);
             if rc.0 != 0 {
-                return Err(format!("寫 HKCU\\Run 失敗：{}", rc.0));
+                return Err(format!("写 HKCU\\Run 失败：{}", rc.0));
             }
         } else {
             let mut key = HKEY::default();
@@ -584,7 +592,7 @@ mod tests {
 
     #[test]
     fn repeated_launch_requests_settings_or_calendar() {
-        let tray=Tray::start(State::default()).expect("系統匣應能啟動");
+        let tray=Tray::start(State::default()).expect("托盘应能启动");
         for (calendar,expected) in [(false,Event::OpenSettings),(true,Event::OpenCalendar)] {
             assert!(request_existing_window(tray.hwnd(),calendar));
             assert_eq!(tray.events.recv_timeout(Duration::from_secs(2)).unwrap(),expected);
@@ -599,13 +607,13 @@ mod tests {
             (State { pet: true, minimal: false, autostart: true }, [true, true, false]),
             (State { pet: false, minimal: true, autostart: false }, [false, false, true]),
         ] {
-            let menu = popup_menu(state).expect("建立選單");
+            let menu = popup_menu(state).expect("创建菜单");
             let items = menu_items(menu);
-            assert_eq!(items.len(), 7, "6 項 + 1 分隔線");
-            assert!(items[3].2, "第 4 項是分隔線");
+            assert_eq!(items.len(), 7, "6 项 + 1 分隔线");
+            assert!(items[3].2, "第 4 项是分隔线");
             let texts: Vec<_> = items.iter().filter(|i| !i.2).map(|i| i.0.as_str()).collect();
             assert_eq!(texts, ["開機啟動", "吉祥物", "極簡劉海", "設定…", "關於島仔", "退出"]);
-            assert_eq!([items[0].1, items[1].1, items[2].1], want, "勾選態應與狀態一致");
+            assert_eq!([items[0].1, items[1].1, items[2].1], want, "勾选态应与状态一致");
             unsafe {
                 let _ = DestroyMenu(menu);
             }
@@ -619,7 +627,7 @@ mod tests {
 
     #[test]
     fn icon_resource_is_embedded() {
-        // 系統匣圖示必須來自 exe 資源 #1（rc.exe 編入），不是臨時畫的
+        // 托盘图标必须来自 exe 资源 #1（rc.exe 编入），不是临时画的
         assert!(load_resource_icon().is_some(), "RT_GROUP_ICON #1 取不到");
     }
 
@@ -639,7 +647,7 @@ mod tests {
     }
 }
 
-/// 重複啟動時請求現有例項開啟視窗，限制等待時間以免跟隨掛起。
+/// 重复启动时请求现有实例打开窗口，限制等待时间以免跟随挂起。
 fn request_existing_window(hwnd:HWND,calendar:bool)->bool {unsafe{
     if hwnd.0.is_null(){return false;}
     let mut reply=0usize;
@@ -649,15 +657,15 @@ fn request_existing_window(hwnd:HWND,calendar:bool)->bool {unsafe{
 
 pub fn activate_existing(calendar:bool)->bool {unsafe{
     let Ok(tray)=FindWindowW(w!("DaozaiTray"),PCWSTR::null()) else{return false;};
-    let Ok(window)=FindWindowW(PCWSTR::null(),w!("島仔")) else{return false;};
+    let Ok(window)=FindWindowW(PCWSTR::null(),w!("岛仔")) else{return false;};
     let(mut tray_pid,mut window_pid)=(0,0);
     GetWindowThreadProcessId(tray,Some(&mut tray_pid));
     GetWindowThreadProcessId(window,Some(&mut window_pid));
     if tray_pid==0 || tray_pid!=window_pid{return false;}
-    // 系統匣有獨立執行緒，能接收訊息不代表介面執行緒仍可響應。
+    // 托盘有独立线程，能接收消息不代表界面线程仍可响应。
     if SendMessageTimeoutW(window,WM_NULL,WPARAM(0),LPARAM(0),
         SMTO_ABORTIFHUNG|SMTO_ERRORONEXIT,1500,None).0==0{return false;}
-    // 使用者再次啟動時，把新程序的前臺啟用許可權交給現有例項，無需模擬按鍵。
+    // 用户再次启动时，把新进程的前台激活权限交给现有实例，无需模拟按键。
     let _=AllowSetForegroundWindow(tray_pid);
     request_existing_window(tray,calendar)
 }}
