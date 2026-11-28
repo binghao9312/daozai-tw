@@ -1182,7 +1182,7 @@ fn fetch_collection(client:&mut DavClient<'_>,href:&str,lo:chrono::DateTime<chro
         xml=client.read("REPORT",&collection_url,"1",&body)?.0;
         has_data=calendar_data(&xml).iter().any(|data|!data.trim().is_empty());
         if !has_data && report_status_error(&xml).is_none() {
-            return Err(Failure::text("伺服器未返回日程內容，請檢查日曆讀取許可權"));
+            return Err(Failure::text("伺服器未返回日程內容，請檢查日曆讀取權限"));
         }
     }
     let ParsedEvents{events,mut report}=parse_events_in_range(&xml,lo,hi);

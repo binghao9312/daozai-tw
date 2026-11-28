@@ -949,7 +949,7 @@ impl App {
         let loading = self.weather.loading;
         let ready=self.weather_can_refresh();
         header.text(326.0, 23.0, if loading { "更新中" } else if ready { "重新整理" } else { "稍後重新整理" }, 10.5, W::Regular, if ready { theme::GRAY } else { theme::DIM }, H::Center);
-        if header.hit(304.0, 8.0, 44.0, 21.0, "weather-refresh").on_hover_text("重新獲取天氣；自動模式會重新定位。請求間隔至少 30 秒，失敗後至少 2 分鐘").clicked() && ready {
+        if header.hit(304.0, 8.0, 44.0, 21.0, "weather-refresh").on_hover_text("重新取得天氣；自動模式會重新定位。請求間隔至少 30 秒，失敗後至少 2 分鐘").clicked() && ready {
             self.weather_refresh();
         }
         let footer=WEATHER_H-4.0;
@@ -969,7 +969,7 @@ impl App {
 
         let Some(snapshot) = self.weather.snapshot.clone() else {
             let (title, detail) = if loading {
-                ("正在獲取當地天氣…", "首次定位需要幾秒鐘".to_string())
+                ("正在取得當地天氣…", "首次定位需要幾秒鐘".to_string())
             } else if let Some(error) = &self.weather.error {
                 ("天氣暫時取不到", error.clone())
             } else {
@@ -1053,7 +1053,7 @@ impl App {
         let Some(snapshot) = snapshot else {
             icon_at(&c, width - 74.0, 68.0, 70.0, Kind::Cloud, Some(t));
             c.text(22.0, 40.0, "天氣", 15.0, W::Semibold, theme::WHITE, H::Left);
-            c.text(22.0, 84.0, if self.weather.loading { "正在獲取天氣…" } else { "尚無天氣資料" }, 22.0, W::Bold, theme::WHITE, H::Left);
+            c.text(22.0, 84.0, if self.weather.loading { "正在取得天氣…" } else { "尚無天氣資料" }, 22.0, W::Bold, theme::WHITE, H::Left);
             c.text(22.0, 108.0, "選擇定位方式並應用位置後，這裡會顯示當前天氣。", 11.5, W::Regular, soft, H::Left);
             return;
         };

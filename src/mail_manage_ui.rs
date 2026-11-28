@@ -86,7 +86,7 @@ impl App{
     fn save_local_mail(&self)->Result<(),String>{
         let path=crate::model::config_dir().join("mail-local-state.json");
         let raw=serde_json::to_vec(&self.mail.manage.local).map_err(|_|"無法儲存本機郵件狀態")?;
-        std::fs::create_dir_all(path.parent().unwrap()).and_then(|_|crate::model::atomic_write(&path,&raw)).map_err(|_|"本機郵件狀態儲存失敗，請檢查資料目錄許可權".into())
+        std::fs::create_dir_all(path.parent().unwrap()).and_then(|_|crate::model::atomic_write(&path,&raw)).map_err(|_|"本機郵件狀態儲存失敗，請檢查資料目錄權限".into())
     }
     fn mail_local_action(&mut self,account:Option<&str>,folder:Folder,action:Action){
         let candidates:Vec<Item>=if action==Action::ReadAll{self.mail.recent.iter().filter(|m|account.is_none_or(|a|m.account.eq_ignore_ascii_case(a))).cloned().collect()}

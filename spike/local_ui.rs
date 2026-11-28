@@ -682,7 +682,7 @@ fn row_separator(ui: &mut egui::Ui) {
 }
 
 #[cfg(all(windows, feature = "sdk-material"))]
-const CAPTURE_PERMISSION: &str = "讀取島體背後一小塊螢幕畫面，只在本機用於繪製材質，不儲存、不上傳；外掛本身沒有網路和檔案許可權。";
+const CAPTURE_PERMISSION: &str = "讀取島體背後一小塊螢幕畫面，只在本機用於繪製材質，不儲存、不上傳；外掛本身沒有網路和檔案權限。";
 
 #[cfg(all(windows, feature = "sdk-material"))]
 fn material_name(ui: &egui::Ui, name: &str, selected: bool, active: bool) -> egui::RichText {
@@ -831,7 +831,7 @@ impl LocalPlugins {
                     if component.installed { "檢查元件更新" } else { "重試下載" }
                 ).clicked();
             }
-            egui::CollapsingHeader::new(egui::RichText::new("兼容接收器").size(12.5))
+            egui::CollapsingHeader::new(egui::RichText::new("相容接收器").size(12.5))
                 .id_salt("wireless-compat-receivers")
                 .show(ui, |ui| {
                     let Ok(table) = package.wireless_table() else {

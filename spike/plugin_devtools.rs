@@ -369,7 +369,7 @@ pub(super) fn capability_report(manifest: &Value) -> String {
         let state = match capabilities::find(name) {
             Some(capability) if capability.runtime == "*" || capability.runtime == runtime => {
                 match name {
-                    "appearance.material" if !cfg!(feature = "sdk-material") => "未支持",
+                    "appearance.material" if !cfg!(feature = "sdk-material") => "未支援",
                     "settings"
                     | "card"
                     | "calendar.marker"
@@ -382,7 +382,7 @@ pub(super) fn capability_report(manifest: &Value) -> String {
                     _ => "實驗",
                 }
             }
-            _ => "未支持",
+            _ => "未支援",
         };
         report.push_str(&format!("\n  {name} · {state}"));
     }

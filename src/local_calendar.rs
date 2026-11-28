@@ -76,7 +76,7 @@ pub(crate) fn save(entries:&[Entry])->Result<(),String> {
         "end":entry.event.end,"all_day":entry.event.all_day,"reminder":entry.reminder})).collect();
     let path=crate::model::config_dir().join("local-calendar.json");
     std::fs::create_dir_all(path.parent().unwrap()).map_err(|_|"無法建立日程目錄")?;
-    crate::model::atomic_write(&path,&serde_json::to_vec(&rows).map_err(|_|"日程式列化失敗")?).map_err(|_|"日程儲存失敗，請檢查磁碟和檔案許可權".into())
+    crate::model::atomic_write(&path,&serde_json::to_vec(&rows).map_err(|_|"日程式列化失敗")?).map_err(|_|"日程儲存失敗，請檢查磁碟和檔案權限".into())
 }
 
 #[cfg(test)]

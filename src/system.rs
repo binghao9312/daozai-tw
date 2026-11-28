@@ -780,7 +780,7 @@ fn connect_inner(ctx:eframe::egui::Context,filter:crate::messenger::Notification
             let _apartment=Apartment;
             if request.get()? != UserNotificationListenerAccessStatus::Allowed {
                 send(Incoming::Revoked);
-                send(Incoming::Status("Windows 未授予通知讀取許可權，可在系統設定中調整。".into()));
+                send(Incoming::Status("Windows 未授予通知讀取權限，可在系統設定中調整。".into()));
                 return Ok(());
             }
             let listener = UserNotificationListener::Current()?;
@@ -805,7 +805,7 @@ fn connect_inner(ctx:eframe::egui::Context,filter:crate::messenger::Notification
                     Ok(Some((items,count)))
                 }){
                     Ok(Some(items))=>items,
-                    Ok(None)=>{send(Incoming::Revoked);send(Incoming::Status("通知許可權已被關閉".into()));return Ok(());}
+                    Ok(None)=>{send(Incoming::Revoked);send(Incoming::Status("通知權限已被關閉".into()));return Ok(());}
                     Err(error)=>{
                         let status=format!("Windows 通知暫時讀取失敗：{} · 將自動重試",error.code());
                         if status!=last_status{send(Incoming::Status(status.clone()));last_status=status;}
@@ -856,7 +856,7 @@ fn connect_inner(ctx:eframe::egui::Context,filter:crate::messenger::Notification
             }
         };
         if let Err(e) = run() {
-            send(Incoming::Status(format!("Windows 暫不允許讀取通知：{}。請檢查通知訪問許可權與應用身份。",e.code())));
+            send(Incoming::Status(format!("Windows 暫不允許讀取通知：{}。請檢查通知訪問權限與應用身份。",e.code())));
         }
     }).map_err(|_|windows::core::Error::from_win32())?;
     Ok(Notifications{incoming:rx,stop,taskbar_mask})

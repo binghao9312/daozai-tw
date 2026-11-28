@@ -12,7 +12,7 @@ function notes(input, add, remove) {
             state: items.length ? "running" : "idle",
             label: "便籤 " + items.length + " / 8",
             fields: [{key: "note", label: "新便籤", max: 80}],
-            actions: [{id: "add", label: "添加"}],
+            actions: [{id: "add", label: "新增"}],
             items: items.map(item => {
                 const chars = [...item.text];
                 return {

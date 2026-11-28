@@ -349,7 +349,7 @@ function refresh(i) {
     let error = market::test_project(&manifest, Some(&path))
         .unwrap_err()
         .to_string();
-    assert!(error.contains("unknown.test · 未支持"), "{error}");
+    assert!(error.contains("unknown.test · 未支援"), "{error}");
     assert!(
         capability_report(&json!({"runtime":"js","capabilities":["status.page"]}))
             .contains("status.page · 實驗")

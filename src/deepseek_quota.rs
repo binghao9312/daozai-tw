@@ -56,7 +56,7 @@ pub fn forget(account:&Account){
 fn response_error(status:u16)->(String,u64){
     match status{
         401=>("本次認證失敗（401），請先重試".into(),0),
-        403=>("查詢被拒絕（403），請檢查網路或許可權".into(),60),
+        403=>("查詢被拒絕（403），請檢查網路或權限".into(),60),
         429=>("請求過於頻繁，稍後自動重試".into(),180),
         _=>(format!("餘額服務暫不可用（{status}），請稍後重試"),30)
     }

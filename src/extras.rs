@@ -2588,7 +2588,7 @@ impl App {
                                 setting_choices(ui,"驗證碼隱藏",&mut self.settings.mail_code_hide_seconds,[30,60,300],"秒");
                                 settings_hint(ui,"明確有效時長更短時提前隱藏；隱藏不代表失效，主動檢視後 15 秒再次隱藏。");
                                 setting_choices(ui,"檢查間隔",&mut self.settings.mail_interval,[60,120,300],"秒");
-                                settings_hint(ui,"支援推送的信箱實時收信；間隔只用於不支援推送的信箱。");
+                                settings_hint(ui,"支援推送的信箱即時收信；間隔只用於不支援推送的信箱。");
                             });
                         });
                         ui.horizontal(|ui|{
@@ -2669,7 +2669,7 @@ impl App {
                             });
                             ui.add_space(5.0);
                             let microsoft=self.mail.form.provider==crate::mail::Provider::Microsoft;
-                            ui.label(egui::RichText::new(if microsoft{"連線微軟信箱"}else{"獲取授權碼或專用密碼"}).size(12.5).strong());
+                            ui.label(egui::RichText::new(if microsoft{"連線微軟信箱"}else{"取得授權碼或專用密碼"}).size(12.5).strong());
                             ui.add(egui::Label::new(egui::RichText::new(self.mail.form.provider.hint()).size(12.0).color(settings_color(ctx,Color32::from_gray(200),Color32::from_gray(55)))).wrap());
                             let (label,url)=self.mail.form.provider.setup_link();
                             if !url.is_empty() && ui.link(label).clicked(){self.pending.push(Cmd::OpenUrl(url.into()));}
@@ -2930,7 +2930,7 @@ impl App {
                                 }
                             });
                             ui.add_space(7.0);
-                            let guide=if self.calendar.form.guide_open{"如何獲取使用者名稱和密碼？（點選收起）"}else{"如何獲取使用者名稱和密碼？"};
+                            let guide=if self.calendar.form.guide_open{"如何取得使用者名稱和密碼？（點選收起）"}else{"如何取得使用者名稱和密碼？"};
                             if ui.link(egui::RichText::new(guide).color(settings_color(ctx,Color32::from_rgb(120,185,245),Color32::from_rgb(26,100,177)))).clicked(){self.calendar.form.guide_open=!self.calendar.form.guide_open;}
                             if self.calendar.form.guide_open{
                                 ui.add_space(4.0);

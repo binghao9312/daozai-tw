@@ -660,13 +660,13 @@ impl Manifest {
                 || !m.settings.is_empty()
                 || m.material.is_some()
             {
-                return Err(fail("外觀資源包只接受一項資源能力和無許可權的指定入口"));
+                return Err(fail("外觀資源包只接受一項資源能力和無權限的指定入口"));
             }
         } else if m.is_mail_view() {
             if m.entry != "mail-view.json" || m.refresh_seconds != default_refresh()
                 || !m.permissions.is_empty() || m.material.is_some()
             {
-                return Err(fail("郵箱檢視只支援無許可權的 mail-view.json 資源入口"));
+                return Err(fail("郵箱檢視只支援無權限的 mail-view.json 資源入口"));
             }
         } else if m.runtime == "assets" {
             if !m.is_page_shortcuts()
@@ -676,7 +676,7 @@ impl Manifest {
                 || !m.settings.is_empty()
                 || m.material.is_some()
             {
-                return Err(fail("快捷切換外掛僅接受頁面管理歸屬、單一導航能力和無許可權的資源入口"));
+                return Err(fail("快捷切換外掛僅接受頁面管理歸屬、單一導航能力和無權限的資源入口"));
             }
         } else if material {
             if m.permissions.len() != 1
@@ -693,13 +693,13 @@ impl Manifest {
                 })
             {
                 return Err(fail(
-                    "請核對材質歸屬、螢幕底片許可權、能力、彈簧引數和投影強度",
+                    "請核對材質歸屬、螢幕底片權限、能力、彈簧引數和投影強度",
                 ));
             }
         } else if m.material.is_some()
             || (!m.permissions.is_empty() && m.source_kind().is_none())
         {
-            return Err(fail("指令碼外掛只能申請 source.read 一項許可權，且不能帶材質引數"));
+            return Err(fail("指令碼外掛只能申請 source.read 一項權限，且不能帶材質引數"));
         }
         if m.settings.len() > 32
             || (!m.settings.is_empty() && !m.capabilities.iter().any(|c| c == "settings"))
@@ -1420,7 +1420,7 @@ impl LocalPlugins {
             }
             if !record.material_granted {
                 if !grant {
-                    return Err(fail("請先確認讀取島體背後螢幕畫面的許可權"));
+                    return Err(fail("請先確認讀取島體背後螢幕畫面的權限"));
                 }
                 record.material_granted = true;
                 self.put(id, record)?;

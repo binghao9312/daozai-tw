@@ -87,7 +87,35 @@ impl Converter {
     }
 }
 
-/// 顯示用的簡轉繁：外掛市集目錄、外掛清單與外掛輸出多由簡體作者撰寫，臺灣版在畫面上統一顯示繁體。
+/// 臺灣常用說法：簡轉繁之後再換用語（例如 支持→支援、設備→裝置）。只用在外掛與市集這類簡體作者撰寫的文字，
+/// 島仔自己的介面字串已在原始碼裡寫成臺灣用語。單次掃描、最長匹配，換出來的字不會再被其他詞條改動。
+const TAIWAN_TERMS:&[(&str,&str)]=&[("服務器","伺服器"),("網絡","網路"),("信息","資訊"),("軟件","軟體"),("硬件","硬體"),("設備","裝置"),("兼容","相容"),("支持","支援"),("搜索","搜尋"),("圖標","圖示"),("點擊","點選"),("打開","開啟"),("菜單","選單"),("視頻","影片"),("屏幕","螢幕"),("全屏","全螢幕"),("鼠標","滑鼠"),("默認","預設"),("設置","設定"),("數據","資料"),("緩存","快取"),("內存","記憶體"),("登錄","登入"),("賬號","帳號"),("賬戶","帳戶"),("客戶端","用戶端"),("用戶","使用者"),("實時","即時"),("插件","外掛"),("質量","品質"),("獲取","取得"),("運行","執行"),("窗口","視窗"),("添加","新增"),("刷新","重新整理"),("在線","線上"),("攝像頭","攝影機"),("硬盤","硬碟"),("磁盤","磁碟"),("鏈接","連結"),("二維碼","QR 碼"),("短信","簡訊"),("性能","效能"),("文件夾","資料夾"),("創建","建立"),("保存","儲存"),("導出","匯出"),("導入","匯入"),("加載","載入"),("界面","介面"),("文本","文字"),("字體","字型"),("激活","啟用"),("卸載","解除安裝"),("局域網","區域網路")];
+
+fn taiwan_terms(text:&str)->String {
+    use std::sync::OnceLock;
+    static TABLE:OnceLock<(HashMap<&'static str,&'static str>,Vec<usize>)>=OnceLock::new();
+    let (table,lengths)=TABLE.get_or_init(||{
+        let table:HashMap<_,_>=TAIWAN_TERMS.iter().copied().collect();
+        let mut lengths:Vec<usize>=table.keys().map(|key|key.chars().count()).collect();
+        lengths.sort_unstable_by(|a,b|b.cmp(a));lengths.dedup();
+        (table,lengths)
+    });
+    let chars:Vec<(usize,char)>=text.char_indices().collect();
+    let mut out=String::with_capacity(text.len());
+    let mut index=0;
+    'next:while index<chars.len() {
+        for &length in lengths {
+            if index+length>chars.len() {continue;}
+            let start=chars[index].0;
+            let end=chars.get(index+length).map_or(text.len(),|(offset,_)|*offset);
+            if let Some(term)=table.get(&text[start..end]) {out.push_str(term);index+=length;continue 'next;}
+        }
+        out.push(chars[index].1);index+=1;
+    }
+    out
+}
+
+/// 顯示用的簡轉繁：外掛市集目錄、外掛清單與外掛輸出多由簡體作者撰寫，臺灣版在畫面上統一顯示繁體與臺灣用語。
 ///
 /// 只轉含簡體特有字的字串（ID、網址、顏色、已是繁體的文字原樣返回），結果冪等；詞庫第一次用到才建立並常駐，
 /// 轉過的字串放進快取，外掛每次刷新不必重算。只影響顯示：外掛收到的設定值、私有儲存與資料都不經過這裡。
@@ -99,7 +127,7 @@ pub fn display(text:&str)->String {
     let cache=CACHE.get_or_init(Default::default);
     if let Some(hit)=cache.lock().ok().and_then(|map|map.get(text).cloned()) {return hit;}
     let converter=CONVERTER.get_or_init(Converter::new);
-    let converted=if text.chars().any(|ch|converter.simplified.contains(&ch)) {converter.to_traditional(text)} else {text.to_owned()};
+    let converted=if text.chars().any(|ch|converter.simplified.contains(&ch)) {taiwan_terms(&converter.to_traditional(text))} else {text.to_owned()};
     if let Ok(mut map)=cache.lock() {
         if map.len()>4096 {map.clear();}
         map.insert(text.to_owned(),converted.clone());
@@ -124,6 +152,10 @@ mod tests {
     #[test]
     fn display_converts_only_simplified_text_and_is_idempotent() {
         assert_eq!(display("现货金价"),"現貨金價");
+        assert_eq!(display("服务器监视"),"伺服器監視");
+        assert_eq!(display("支持搜索和设置，兼容蓝牙设备"),"支援搜尋和設定，相容藍牙裝置");
+        assert_eq!(display("请在客户端里登录用户账号"),"請在用戶端裡登入使用者帳號","客戶端→用戶端 不能再被 用戶→使用者 改掉");
+        assert_eq!(display("感謝支持"),"感謝支持","原本就是繁體的作者文字不換用語");
         assert_eq!(display("頭髮 皇后 公里"),"頭髮 皇后 公里","已是繁體的文字不能被改");
         assert_eq!(display("example.payday"),"example.payday");
         assert_eq!(display(&display("在状态页查看比特币现货价格")),display("在状态页查看比特币现货价格"));

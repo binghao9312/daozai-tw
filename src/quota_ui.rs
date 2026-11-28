@@ -726,7 +726,7 @@ impl App {
                 }else{
                     c.text(125.0,78.0,"賬戶餘額與套餐用量",11.0,W::Semibold,theme::GRAY,H::Left);
                     c.text(125.0,109.0,q.unavailable_text(),18.0,W::Semibold,theme::WHITE,H::Left);
-                    c.text(125.0,132.0,if a.provider==Provider::NewApi{"請檢查查詢模板或賬戶查詢許可權"}else{"請到站點檢視賬戶餘額或套餐"},10.5,W::Regular,theme::GRAY,H::Left);
+                    c.text(125.0,132.0,if a.provider==Provider::NewApi{"請檢查查詢模板或賬戶查詢權限"}else{"請到站點檢視賬戶餘額或套餐"},10.5,W::Regular,theme::GRAY,H::Left);
                 }
                 if c.hit(310.0,60.0,47.0,22.0,("relay-details",&a.id)).on_hover_text("檢視全部週期與用量").clicked(){
                     self.quota.detail_account=Some(a.id.clone());self.settings_tab=11;self.open_settings();
@@ -1047,7 +1047,7 @@ impl App {
                         if !matches!(self.quota.source.as_str(),"cn"|"global"){self.quota.source="cn".into();}
                         ui.horizontal(|ui|{
                             ui.label("帳號地區");ui.selectable_value(&mut self.quota.source,"cn".into(),"中國區");ui.selectable_value(&mut self.quota.source,"global".into(),"國際區");
-                            if provider==Provider::Glm&&ui.small_button("獲取金鑰").on_hover_text(if self.quota.source=="global"{"開啟國際區控制檯，選擇 Personal Coding Plan"}else{"開啟中國區個人程式設計套餐頁，獲取套餐 Key"}).clicked(){
+                            if provider==Provider::Glm&&ui.small_button("取得金鑰").on_hover_text(if self.quota.source=="global"{"開啟國際區控制檯，選擇 Personal Coding Plan"}else{"開啟中國區個人程式設計套餐頁，取得套餐 Key"}).clicked(){
                                 let url=if self.quota.source=="global"{"https://z.ai/manage-apikey/apikey-list"}else{"https://bigmodel.cn/coding-plan/personal/overview"};
                                 self.pending.push(Cmd::OpenUrl(url.into()));
                             }
@@ -1090,9 +1090,9 @@ impl App {
                     if ui.button("開啟預設瀏覽器登入").clicked(){self.pending.push(Cmd::OpenUrl("https://gemini.google.com/usage".into()));}
                     if ui.add_enabled(self.quota.gemini_connecting.is_none(),egui::Button::new("連線已登入的 Chrome")).clicked(){self.quota.note.clear();self.quota.gemini_connecting=Some(quota::gemini::Connect::start(self.quota.alias.clone(),self.quota.gemini_email.clone(),None,self.quota.connect_target.as_ref().and_then(|id|self.quota.config.accounts.iter().find(|a|&a.id==id)).and_then(|a|a.slot.clone())));}
                 });
-                ui.label(egui::RichText::new("使用已登入的 Chrome 144+，允許連線後驗證用量，無需擴充套件。").size(12.0).color(ui.visuals().weak_text_color()));
+                ui.label(egui::RichText::new("使用已登入的 Chrome 144+，允許連線後驗證用量，無需擴充。").size(12.0).color(ui.visuals().weak_text_color()));
                 ui.horizontal_wrapped(|ui|{ui.label("首次在 Chrome 開啟原生連線：");ui.code("chrome://inspect/#remote-debugging");if ui.small_button("複製地址").clicked(){ui.ctx().copy_text("chrome://inspect/#remote-debugging".into());}});
-                ui.add(egui::Label::new(egui::RichText::new("Chrome 會請求瀏覽器會話訪問許可權。島仔僅在連線時讀取 Gemini 登入，完成後斷開，後續使用本機加密會話重新整理。").size(11.0).color(ui.visuals().weak_text_color())).wrap());
+                ui.add(egui::Label::new(egui::RichText::new("Chrome 會請求瀏覽器會話訪問權限。島仔僅在連線時讀取 Gemini 登入，完成後斷開，後續使用本機加密會話重新整理。").size(11.0).color(ui.visuals().weak_text_color())).wrap());
                 settings_control_row(ui,"Google 信箱",80.0,|ui|{ui.add_sized([ui.available_width(),27.0],egui::TextEdit::singleline(&mut self.quota.gemini_email).vertical_align(egui::Align::Center).hint_text("可選：指定要連線的 Google 信箱"))});
                 ui.collapsing("高階：手動 Cookie 連線",|ui|{
                     ui.label("在 Gemini 用量頁按 F12，開啟網路，重新整理後找到 executeQuery 請求，複製 Cookie 請求頭。");
@@ -1112,7 +1112,7 @@ impl App {
                     }
                     if ui.button("開啟豆包用量").clicked(){self.pending.push(Cmd::OpenUrl("https://www.doubao.com/member/quota-management".into()));}
                 });
-                ui.add(egui::Label::new("無需瀏覽器擴充套件，在獨立視窗完成豆包官網登入。也可匯入本機豆包客戶端當前帳號；登入狀態加密儲存在本機。").wrap());
+                ui.add(egui::Label::new("無需瀏覽器擴充，在獨立視窗完成豆包官網登入。也可匯入本機豆包客戶端當前帳號；登入狀態加密儲存在本機。").wrap());
                 ui.collapsing("使用 Cookie 連線",|ui|{
                     ui.label("在豆包網頁按 F12，開啟網路，複製用量請求的完整 Cookie 請求頭。");
                     ui.add_sized([ui.available_width(),27.0],egui::TextEdit::singleline(&mut self.quota.doubao_cookie).password(true).hint_text("貼上 Cookie 請求頭"));

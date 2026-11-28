@@ -134,23 +134,23 @@ pub(super) fn launch_feishu(path: &Path, pid: u32) -> Result<(), &'static str> {
         if !trusted_file(PCWSTR(wide_path.as_ptr()), HANDLE(file.as_raw_handle()), |signer| expected_publisher(filename, signer)) {
             return Err("客戶端簽名或簽名發行者無法驗證");
         }
-        let current = process_token(GetCurrentProcess(), TOKEN_QUERY).map_err(|_| "無法確認島仔執行許可權")?;
-        if !elevated(*current).map_err(|_| "無法確認島仔執行許可權")? {
+        let current = process_token(GetCurrentProcess(), TOKEN_QUERY).map_err(|_| "無法確認島仔執行權限")?;
+        if !elevated(*current).map_err(|_| "無法確認島仔執行權限")? {
             return Command::new(&path).current_dir(dirname)
                 .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
                 .spawn().map(|_| ()).map_err(|_| "启动客户端程序失败");
         }
         // 使用已匹配的客户端令牌，管理员运行的岛仔也不以自身权限启动飞书。
         let process = Owned::new(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
-            .map_err(|_| "無法獲取客戶端執行許可權")?);
+            .map_err(|_| "無法取得客戶端執行權限")?);
         let token = process_token(*process, TOKEN_QUERY | TOKEN_DUPLICATE)
-            .map_err(|_| "無法獲取客戶端執行許可權")?;
-        if elevated(*token).map_err(|_| "無法確認客戶端執行許可權")? {
+            .map_err(|_| "無法取得客戶端執行權限")?;
+        if elevated(*token).map_err(|_| "無法確認客戶端執行權限")? {
             return Err("客戶端以管理員身份執行，請從托盤手動開啟");
         }
         let mut primary = HANDLE::default();
         DuplicateTokenEx(*token, TOKEN_QUERY | TOKEN_DUPLICATE | TOKEN_ASSIGN_PRIMARY, None,
-            SecurityImpersonation, TokenPrimary, &mut primary).map_err(|_| "無法獲取客戶端普通許可權令牌")?;
+            SecurityImpersonation, TokenPrimary, &mut primary).map_err(|_| "無法取得客戶端普通權限令牌")?;
         let primary = Owned::new(primary);
         let wide_dir = wide(dirname.as_os_str());
         let startup = STARTUPINFOW { cb: size_of::<STARTUPINFOW>() as u32, ..Default::default() };

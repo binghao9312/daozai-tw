@@ -210,12 +210,12 @@ fn read_manifest(reader: impl Read) -> Result<Package, &'static str> {
         sha256: String,
     }
 
-    const INVALID: &str = "電量元件釋出資訊無效";
+    const INVALID: &str = "電量元件發布資訊無效";
     let mut bytes = Vec::new();
     reader
         .take(MANIFEST_LIMIT + 1)
         .read_to_end(&mut bytes)
-        .map_err(|_| "無法讀取電量元件釋出資訊")?;
+        .map_err(|_| "無法讀取電量元件發布資訊")?;
     if bytes.len() as u64 > MANIFEST_LIMIT {
         return Err(INVALID);
     }
@@ -303,7 +303,7 @@ fn request_component(
     const REDIRECT_ERROR: &str = "電量元件下載地址發生非預期跳轉";
     let manifest = matches!(resource, Resource::Manifest);
     let network_error = if manifest {
-        "無法獲取電量元件，請檢查網路後重試"
+        "無法取得電量元件，請檢查網路後重試"
     } else {
         "無法下載電量元件，請重試"
     };
@@ -321,7 +321,7 @@ fn request_component(
             request = request.set("Cache-Control", "no-cache");
         }
         let response = request.call().map_err(|error| match error {
-            ureq::Error::Status(404, _) if manifest => "官方電量元件暫未釋出",
+            ureq::Error::Status(404, _) if manifest => "官方電量元件暫未發布",
             _ => network_error,
         })?;
         match response.status() {
@@ -615,9 +615,9 @@ mod tests {
     fn optional_battery_reports_missing_or_invalid_gitee_responses() {
         let feed = manifest_url();
         for (status, headers, hint) in [
-            (404, "", "暫未釋出"),
-            (500, "", "無法獲取"),
-            (204, "", "無法獲取"),
+            (404, "", "暫未發布"),
+            (500, "", "無法取得"),
+            (204, "", "無法取得"),
             (302, "", "跳轉"),
             (
                 302,

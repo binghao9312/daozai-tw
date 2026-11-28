@@ -793,7 +793,7 @@ fn fetch_subscription_at(agent:&ureq::Agent,account:&Account,url:&str)->Result<S
         for provider in Provider::ALL{println!("provider={} accounts={}",provider.name(),config.accounts.iter().filter(|a|a.provider==provider).count());}
         let agent=http_agent();
         for account in config.accounts.iter().filter(|a|a.provider==Provider::Claude&&a.slot.is_some()){
-            let snapshot=fetch(&agent,account).expect("Claude 桌面版本地用量應可只讀獲取");
+            let snapshot=fetch(&agent,account).expect("Claude 桌面版本地用量應可只讀取得");
             println!("claude_windows={:?}",snapshot.windows.iter().map(|w|(&w.label,w.remaining)).collect::<Vec<_>>());
         }
         for account in config.accounts.iter().skip(before){

@@ -146,7 +146,7 @@ fn delete_slot(slot: &str) -> Result<(), String> {
     match fs::remove_file(session_path(slot)?) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(_) => Err("豆包加密登入清理失敗，請檢查資料目錄許可權".into()),
+        Err(_) => Err("豆包加密登入清理失敗，請檢查資料目錄權限".into()),
     }
 }
 

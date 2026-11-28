@@ -314,7 +314,7 @@ fn status_page_egui_button_submits_form_and_updates_output() -> Result<()> {
         vec![egui::Event::Text("今天整理素材".into())],
         &mut draw,
     );
-    click(&ctx, "添加", draw);
+    click(&ctx, "新增", draw);
     settle(&mut host);
 
     let after = frame(&ctx, vec![], |ui| {
@@ -371,7 +371,7 @@ function refresh({storage}) {
         status: {
             state:"idle",label:"便籤",
             fields: [{key:"note",label:"新便籤",max:80}, {key:"search",label:"搜尋便籤",max:80}],
-            actions: [{id:"add",label:"添加"}, {id:"search",label:"搜索"}]
+            actions: [{id:"add",label:"新增"}, {id:"search",label:"搜尋"}]
         }
     };
 }
@@ -392,7 +392,7 @@ function action({action}) {
         );
     };
     let page = frame(&ctx, vec![], &mut draw);
-    for label in ["新便籤", "添加", "搜索"] {
+    for label in ["新便籤", "新增", "搜尋"] {
         assert!(!has_text(&page, label), "{label} 不應在畫布以外重複顯示");
     }
     let rect = |key| {

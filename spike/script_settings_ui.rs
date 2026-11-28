@@ -324,8 +324,8 @@ fn multiline_text(ui: &mut egui::Ui, value: &mut String) -> bool {
 fn list_add_label(plugin: &str, key: &str) -> Option<&'static str> {
     match (plugin, key) {
         ("daozai.live-pay", "breaks") => Some("新增休息時段"),
-        ("daozai.world-clock", "cities") => Some("添加城市"),
-        ("daozai.days", "days") => Some("添加日子"),
+        ("daozai.world-clock", "cities") => Some("新增城市"),
+        ("daozai.days", "days") => Some("新增日子"),
         _ => None,
     }
 }
@@ -366,7 +366,7 @@ fn list_field(ui: &mut egui::Ui, plugin: &str, field: &Field, value: &mut String
     ui.horizontal_wrapped(|ui| {
         if add_label.is_none() { ui.label(&field.label); }
         if ui
-            .add_enabled(rows.len() < max_items, egui::Button::new(add_label.unwrap_or("添加一行")))
+            .add_enabled(rows.len() < max_items, egui::Button::new(add_label.unwrap_or("新增一行")))
             .clicked()
         {
             open = Some(rows.len());

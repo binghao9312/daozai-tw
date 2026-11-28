@@ -141,7 +141,7 @@ fn script_settings_controls_save_values_in_the_owner_page() -> Result<()> {
     }], &mut draw);
     click(&ctx, "+", &mut draw);
     click(&ctx, "日", &mut draw);
-    click(&ctx, "添加一行", &mut draw);
+    click(&ctx, "新增一行", &mut draw);
     click(&ctx, "儲存設定", &mut draw);
 
     let mut changed = host.records[ID].values.clone();

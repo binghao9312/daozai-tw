@@ -138,7 +138,7 @@ impl StatusLayout {
                 return Err(if limit == 1 {
                     "狀態頁佈局中同一普通元件只能出現一次"
                 } else {
-                    "狀態頁佈局中同一實時元件最多出現 4 次"
+                    "狀態頁佈局中同一即時元件最多出現 4 次"
                 });
             }
             if matches!(component, StatusComponent::Metrics { columns } if !(1..=2).contains(columns))
@@ -574,7 +574,7 @@ mod tests {
     #[test]
     fn plugin_status_validates_realtime_parameters_and_list_actions() {
         let input = json!({
-            "state":"running","label":"實時",
+            "state":"running","label":"即時",
             "counter":{"start_value":10.0,"per_second":0.5,"start_at":100,"until":110,
                        "decimals":2,"prefix":"¥","sensitive":true},
             "clock":[{"label":"東京","utc_offset_minutes":540,"format":"HH:mm:ss"}],

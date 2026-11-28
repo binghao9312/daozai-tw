@@ -199,7 +199,7 @@ fn wireless_page_tracks_receiver_extensions_without_losing_bluetooth_or_builtin_
     let mut h=H::new();
     let bluetooth=fixture().remove(0);
     let builtin=receiver_fixture();
-    let extension=Device{id:"usb:extension".into(),name:"擴充套件接收器".into(),..builtin.clone()};
+    let extension=Device{id:"usb:extension".into(),name:"擴充接收器".into(),..builtin.clone()};
     h.bt=vec![bluetooth.clone()];
     h.receivers=vec![builtin.clone()];
     open_page(&mut h);
@@ -518,7 +518,7 @@ fn wireless_compat_settings_follow_install_and_switch() {
         }
         assert_eq!(labels.iter().find(|s|s.starts_with("無線裝置相容包 v")).map(String::as_str),
             version,"設定頁 {tab} 顯示的相容包版本");
-        assert_eq!(labels.iter().any(|s|s.starts_with("兼容接收器")),expected,"設定頁 {tab} 的名單入口");
+        assert_eq!(labels.iter().any(|s|s.starts_with("相容接收器")),expected,"設定頁 {tab} 的名單入口");
         assert!(!labels.iter().any(|s|matches!(s.as_str(),"本地插件"|"安裝相容包…"|"解除安裝")));
         let title=h.shapes.iter().find_map(|shape|match &shape.shape {
             egui::Shape::Text(text) if text.galley.text()=="啟用相容包"=>Some(text.visual_bounding_rect()),
@@ -547,7 +547,7 @@ fn wireless_compat_settings_follow_install_and_switch() {
     let toggle_receivers=|h:&mut H|{
         frame(h,wireless);
         let pos=h.shapes.iter().find_map(|shape|match &shape.shape {
-            egui::Shape::Text(text) if text.galley.text().starts_with("兼容接收器")=>{
+            egui::Shape::Text(text) if text.galley.text().starts_with("相容接收器")=>{
                 Some(text.visual_bounding_rect().center())
             }
             _=>None,

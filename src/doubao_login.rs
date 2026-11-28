@@ -5,7 +5,7 @@ use std::{collections::BTreeMap, fs, net::{Ipv4Addr, SocketAddr, TcpStream}, os:
     path::{Path, PathBuf}, process::{Child, Command, Stdio}, sync::atomic::{AtomicBool, Ordering}, time::{Duration, Instant}};
 use tungstenite::{client::client_with_config, protocol::WebSocketConfig, Message};
 
-const LOCAL_ERROR: &str = "無法讀取本機豆包當前登入，請使用瀏覽器登入；無需安裝擴充套件";
+const LOCAL_ERROR: &str = "無法讀取本機豆包當前登入，請使用瀏覽器登入；無需安裝擴充功能";
 const BROWSER_ERROR: &str = "無法連線豆包登入視窗，請關閉該視窗後重試";
 const CANCELLED: &str = "已取消豆包連線";
 

@@ -103,7 +103,7 @@ pub enum FetchError {
 impl FetchError {
     pub fn label(&self)->&'static str {
         match self {
-            Self::Unavailable(_)=>"暫未獲取歌詞，請重試",
+            Self::Unavailable(_)=>"暫未取得歌詞，請重試",
             Self::NotFound=>"未找到匹配歌詞",
             Self::InvalidResponse(_)=>"歌詞響應異常",
             Self::IncompleteMetadata=>"播放器未提供完整歌曲訊息",

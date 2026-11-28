@@ -568,7 +568,7 @@ fn prepare_record(mut record: Record, package: Package) -> Result<Record> {
                 .iter()
                 .any(|capability| !manifest.capabilities.contains(capability))
         {
-            return Err(fail("新版本與已安裝版本的能力、許可權或資料格式不相容"));
+            return Err(fail("新版本與已安裝版本的能力、權限或資料格式不相容"));
         }
         if !old.settings.iter().all(|previous| {
             manifest

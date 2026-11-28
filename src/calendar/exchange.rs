@@ -579,7 +579,7 @@ mod tests {
         let folder = |id: &str, parent: &str, kind: &str, name: &str| node(FOLDER, 0x0f, "", vec![node(FOLDER, 8, id, vec![]), node(FOLDER, 9, parent, vec![]), node(FOLDER, 7, name, vec![]), node(FOLDER, 0x0a, kind, vec![])]);
         let hierarchy = node(FOLDER, 0x16, "", vec![node(FOLDER, 0x0c, "1", vec![]), node(FOLDER, 0x0e, "", vec![
             folder("inbox", "0", "2", "收件箱"), folder("personal", "0", "8", "個人日曆"), folder("shared", "personal", "18", "同事共享的日曆"),
-            folder("deny", "0", "13", "無許可權日曆"), folder("loose", "0", "18", "其他"), folder("mine", "0", "13", "我新建的日曆")])]);
+            folder("deny", "0", "13", "無權限日曆"), folder("loose", "0", "18", "其他"), folder("mine", "0", "13", "我新建的日曆")])]);
         fn id(r: &Node) -> String { r.child(AIR, 0x1c).unwrap().child(AIR, 0x0f).unwrap().text(AIR, 0x12).to_string() }
         fn key(r: &Node) -> String { r.child(AIR, 0x1c).unwrap().child(AIR, 0x0f).unwrap().text(AIR, 0x0b).to_string() }
         fn page(r: &Node, extra: Vec<Node>) -> Node {
@@ -606,7 +606,7 @@ mod tests {
         let result = super::super::fetch_month(&cfg, "pw", chrono::NaiveDate::from_ymd_opt(2026, 11, 1).unwrap()).unwrap();
         let synced: Vec<String> = worker.join().unwrap().iter().filter(|(c, _, _)| c == "Sync").map(|(_, _, r)| id(r)).collect();
         assert!(!synced.iter().any(|f| f == "inbox" || f == "loose"), "郵件和不在日曆下的資料夾不能同步：{synced:?}");
-        assert_eq!(result.events.len(), 3, "個人、共享、新建日曆各一條；不支援的重複日程跳過，無許可權日曆不影響其他");
+        assert_eq!(result.events.len(), 3, "個人、共享、新建日曆各一條；不支援的重複日程跳過，無權限日曆不影響其他");
     }
 
     #[test]

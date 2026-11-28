@@ -59,22 +59,22 @@ fn glm_error(v:&Value,http:Option<u16>)->(String,u64){
     let reason=v["msg"].as_str().or_else(||v["message"].as_str()).or_else(||v.pointer("/error/message").and_then(Value::as_str)).unwrap_or_default().to_ascii_lowercase();
     // HTTP 429 也可能表示套餐到期，先按业务码区分；服务端原文不进入界面或缓存。
     let (message,retry)=match code{
-        Some(1003)=>("GLM 金鑰已過期，請在所選地區控制檯重新獲取套餐 Key",0),
+        Some(1003)=>("GLM 金鑰已過期，請在所選地區控制檯重新取得套餐 Key",0),
         Some(401|1000|1001)=>("GLM 金鑰認證失敗，請核對 Key、有效期及所選地區",0),
         Some(1005)=>("GLM 帳號需要二次認證，請在所選地區控制檯完成驗證後重試",60),
-        Some(403|1220)=>("GLM 額度查詢無許可權，請核對所選地區及 Coding Plan 套餐 Key",60),
+        Some(403|1220)=>("GLM 額度查詢無權限，請核對所選地區及 Coding Plan 套餐 Key",60),
         Some(1309|1314)=>("GLM 套餐已到期或失效，請在所選地區控制檯核對套餐狀態",60),
         Some(1315)=>("GLM 金鑰型別不匹配，請使用當前地區 Coding Plan 的套餐 Key",60),
-        Some(1311)=>("GLM 套餐許可權不足，請在所選地區控制檯核對套餐權益",60),
+        Some(1311)=>("GLM 套餐權限不足，請在所選地區控制檯核對套餐權益",60),
         Some(1113)=>("GLM 帳號當前欠費，請在所選地區控制檯核對帳戶狀態",60),
         Some(429|1302)=>("GLM 額度查詢過於頻繁，請稍後重試",180),
         Some(1305)=>("GLM 服務當前繁忙，請稍後重試",180),
         Some(1308|1310|1316..=1321)=>("GLM 當前套餐額度已用盡，請在控制檯檢視恢復時間",180),
         _ if ["不存在coding plan","不存在 coding plan","no coding plan","coding plan not found","未開通coding plan","套餐不存在"].iter().any(|s|reason.contains(s))=>("GLM 未查詢到有效的 Coding Plan，請確認套餐已開通並使用套餐 Key",60),
-        _ if reason.contains("token expired")||reason.contains("invalid api key")=>("GLM 金鑰無效或已過期，請重新獲取套餐 Key 並核對所選地區",0),
+        _ if reason.contains("token expired")||reason.contains("invalid api key")=>("GLM 金鑰無效或已過期，請重新取得套餐 Key 並核對所選地區",0),
         _=>return match http{
             Some(401)=>("GLM 金鑰認證失敗，請核對 Key、有效期及所選地區".into(),0),
-            Some(403)=>("GLM 額度查詢被拒絕（403），請檢查帳號許可權、地區和網路訪問情況".into(),60),
+            Some(403)=>("GLM 額度查詢被拒絕（403），請檢查帳號權限、地區和網路訪問情況".into(),60),
             Some(429)=>("GLM 額度查詢過於頻繁，請稍後重試".into(),180),
             Some(status)=>(format!("GLM 額度服務暫不可用（HTTP {status}），請稍後重試"),30),
             None=>match code.filter(|c|*c<10000){Some(code)=>(format!("GLM 額度查詢失敗（業務碼 {code}），請到所選地區控制檯核對套餐狀態"),30),None=>("GLM 額度查詢失敗，請到所選地區控制檯核對套餐 Key 和套餐狀態".into(),30)},
@@ -84,7 +84,7 @@ fn glm_error(v:&Value,http:Option<u16>)->(String,u64){
 fn status_error(status: u16) -> (String, u64) {
     match status {
         401 => ("套餐金鑰認證失敗（401），請檢查金鑰和地區".into(), 0),
-        403 => ("套餐額度查詢被拒絕（403），請檢查套餐許可權和地區".into(), 60),
+        403 => ("套餐額度查詢被拒絕（403），請檢查套餐權限和地區".into(), 60),
         429 => ("套餐額度查詢過於頻繁，請稍後重試".into(), 180),
         300..=399 => ("套餐服務發生重定向，已停止以保護金鑰；請檢查地區".into(), 0),
         _ => (format!("套餐額度服務暫不可用（{status}）"), 30),
@@ -200,7 +200,7 @@ mod tests {
             for (code,message,expected) in [
                 (401,"token expired or incorrect synthetic-secret","金鑰"),
                 (1003,"synthetic-secret","已過期"),
-                (1220,"synthetic-secret","許可權"),
+                (1220,"synthetic-secret","權限"),
                 (1309,"synthetic-secret","套餐已到期"),
                 (1315,"synthetic-secret","套餐 Key"),
                 (1302,"synthetic-secret","頻繁"),

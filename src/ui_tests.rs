@@ -112,7 +112,7 @@ fn gemini_connect_form_opens_default_browser_without_claiming_connection(){
         assert!(texts.contains(&"連線已登入的 Chrome"),"Gemini 應支援本人授權連線現有 Chrome 會話");
         assert!(texts.iter().any(|s|s.contains("chrome://inspect/#remote-debugging")),"首次連線應提供 Chrome 原生設定入口");
         assert!(!texts.iter().any(|s|s.contains("自動連線")),"開啟官網不能表示島仔已獲得登入會話");
-        assert!(!texts.iter().any(|s|s.contains("Kimi 瀏覽器擴充套件")),"Gemini 連線不應要求額外安裝擴充套件");
+        assert!(!texts.iter().any(|s|s.contains("Kimi 瀏覽器擴充")),"Gemini 連線不應要求額外安裝擴充功能");
         assert!(texts.contains(&"Google 信箱"));
         let original=h.app.quota.config.clone();
         let point=h.shapes.iter().find_map(|s|match &s.shape{egui::Shape::Text(t)if t.galley.text()=="開啟預設瀏覽器登入"=>Some(t.visual_bounding_rect().center()),_=>None}).unwrap();
@@ -2051,7 +2051,7 @@ fn settings_opening_restores_focus_once_without_becoming_topmost() {
     let focus=commands.iter().position(|cmd|matches!(cmd,egui::ViewportCommand::Focus)).unwrap();
     let theme=commands.iter().position(|cmd|matches!(cmd,egui::ViewportCommand::SetTheme(egui::SystemTheme::Dark))).unwrap();
     assert!(theme<show,"顯示視窗前應設定深色邊框，避免白邊閃現");
-    assert!(show<focus,"應先顯示已繪製的視窗，再獲取焦點");
+    assert!(show<focus,"應先顯示已繪製的視窗，再取得焦點");
     assert_eq!(builder.window_level,Some(egui::WindowLevel::Normal),"開啟設定時應保持普通視窗層級");
     assert!(commands.iter().any(|cmd|matches!(cmd,egui::ViewportCommand::Minimized(false))),"應恢復已最小化的設定視窗：{commands:?}");
     assert!(commands.iter().any(|cmd|matches!(cmd,egui::ViewportCommand::Focus)),"應將焦點交給設定視窗");
@@ -2320,7 +2320,7 @@ fn failed_lyrics_can_be_retried_from_the_music_page(){
     h.app.ly.key="Track|Artist|120".into();
     h.app.ly.error=Some(crate::lyrics::FetchError::Unavailable("HTTP 502".into()));
     h.hover(Pos2::new(WIN_W/2.0,12.0),1.0);
-    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="暫未獲取歌詞，請重試")),"展開內應保留歌詞錯誤提示");
+    assert!(h.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text()=="暫未取得歌詞，請重試")),"展開內應保留歌詞錯誤提示");
     h.click(H::local(310.0,68.0));
     assert!(h.app.ly.key.is_empty(),"點選錯誤提示後應允許重新請求當前歌曲");
 }
@@ -11171,7 +11171,7 @@ fn quota_glm_get_key_link_follows_region_without_submitting_the_key(){
         h.app.settings_open=true;h.app.quota.provider=crate::quota::Provider::Glm;h.app.quota.connect_open=true;h.app.quota.source="cn".into();h.app.quota.api_key="synthetic-glm-key".into();
         let _=draw(&mut h,vec![]);let _=draw(&mut h,vec![]);let mut output=draw(&mut h,vec![]);
         for (region,url) in [("中國區","https://bigmodel.cn/coding-plan/personal/overview"),("國際區","https://z.ai/manage-apikey/apikey-list")]{
-            output=click(&mut h,&output,region);h.app.pending.clear();output=click(&mut h,&output,"獲取金鑰");
+            output=click(&mut h,&output,region);h.app.pending.clear();output=click(&mut h,&output,"取得金鑰");
             assert!(h.app.pending.iter().any(|cmd|matches!(cmd,crate::app::Cmd::OpenUrl(target)if target==url)));
             assert_eq!(h.app.quota.api_key,"synthetic-glm-key");assert!(h.app.quota.api_connecting.is_none());assert!(h.app.quota.config.accounts.is_empty());
         }

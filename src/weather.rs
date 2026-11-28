@@ -364,7 +364,7 @@ pub fn search_cities(agent: &ureq::Agent, name: &str) -> Result<Vec<Position>, S
     for query in city_queries(name) {
         let mut url=url::Url::parse("https://geocoding-api.open-meteo.com/v1/search").map_err(|_|"定位服务地址无效")?;
         url.query_pairs_mut().append_pair("name",&query).append_pair("count","10").append_pair("language","zh").append_pair("format","json");
-        match get(agent,&url,"城市搜索") {
+        match get(agent,&url,"城市搜尋") {
             Ok(value)=>found.extend(city_candidates(&value)),
             Err(message)=>error=Some(message),
         }
@@ -930,7 +930,7 @@ mod tests {
         let url=url::Url::parse(&format!("http://{}",listener.local_addr().unwrap())).unwrap();
         drop(listener);
         let agent=ureq::AgentBuilder::new().try_proxy_from_env(false).timeout(Duration::from_secs(1)).build();
-        for service in ["自动定位","城市搜索","天气预报"] {
+        for service in ["自动定位","城市搜尋","天气预报"] {
             let error=get_with_proxy(&agent,&url,service,None).unwrap_err();
             assert!(error.contains(service),"错误需要区分失败环节：{error}");
         }

@@ -300,7 +300,7 @@ mod bottom_dock_tests {
     use crate::model::Dock;
 
     fn screen(bounds:Bounds, work:Bounds, auto_bottom:usize)->Display {
-        Display{id:"屏幕".into(),label:String::new(),bounds,work,auto_bottom,primary:bounds.left==0,dpi:144}
+        Display{id:"螢幕".into(),label:String::new(),bounds,work,auto_bottom,primary:bounds.left==0,dpi:144}
     }
 
     #[test]

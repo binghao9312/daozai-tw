@@ -231,7 +231,7 @@ pub fn parse_sub2api(v:&Value)->Result<Snapshot,String> {
             } else if !v["balance"].is_null() {
                 amounts.push(amount("賬戶餘額","USD",Some(required(v,"balance")?),None,None,false,Scope::Account));
             } else {
-                return Err("站點未返回訂閱限額或錢包餘額，請檢查站點版本與許可權".into());
+                return Err("站點未返回訂閱限額或錢包餘額，請檢查站點版本與權限".into());
             }
         }
         _=>return Err("該站點版本不支援當前 Sub2API 額度協議".into()),
@@ -245,7 +245,7 @@ pub fn parse_sub2api(v:&Value)->Result<Snapshot,String> {
 }
 
 pub fn parse_general(v:&Value)->Result<Snapshot,String>{
-    if v["is_active"]==false||v["success"]==false||v["isValid"]==false||!v["error"].is_null(){return Err("站點未返回可用餘額，請核對帳號與許可權".into());}
+    if v["is_active"]==false||v["success"]==false||v["isValid"]==false||!v["error"].is_null(){return Err("站點未返回可用餘額，請核對帳號與權限".into());}
     let remaining=required(v,"balance")?;
     let unit=v["unit"].as_str().unwrap_or("USD");script::validate_unit(unit)?;
     Ok(snapshot(Kind::General,vec![amount("賬戶餘額",unit,Some(remaining),None,None,false,Scope::Account)],None,vec![]))
@@ -257,7 +257,7 @@ fn endpoint(base:&str,path:&str)->String{
 fn response_error(status:u16)->(String,u64) {
     match status {
         401=>("站點認證失敗（401），請核對 API Key".into(),0),
-        403=>("站點拒絕額度查詢（403），請檢查許可權".into(),60),
+        403=>("站點拒絕額度查詢（403），請檢查權限".into(),60),
         404=>("站點沒有該額度介面（404），請核對型別、地址和版本".into(),60),
         429=>("站點請求過於頻繁，請稍後重試".into(),180),
         300..=399=>("站點要求重定向；為保護 API Key 已停止，請填寫最終 HTTPS 地址".into(),0),
@@ -316,7 +316,7 @@ fn detect_with(mut query:impl FnMut(&str,Duration)->Result<Value,ProbeError>,can
         if cancelled(){return Err(("已取消連線".into(),0));}
         if Instant::now()>=deadline{return Err(("自動識別超時，請稍後重試或在高階設定中手動選擇".into(),30));}
         let value=match response{Ok(v)=>v,Err(ProbeError::Unsupported(_))=>return Ok(None),Err(ProbeError::Stop(e))=>return Err(e)};
-        if value["code"]==false||value["success"]==false||value["isValid"]==false||!value["error"].is_null(){return Err(("站點拒絕額度查詢，請核對 API Key 與查詢許可權".into(),60));}
+        if value["code"]==false||value["success"]==false||value["isValid"]==false||!value["error"].is_null(){return Err(("站點拒絕額度查詢，請核對 API Key 與查詢權限".into(),60));}
         Ok(Some(value))
     };
     // 优先专用额度协议；兼容计费接口不证明站点品牌，也不证明账户或 Key 范围。

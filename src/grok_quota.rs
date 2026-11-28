@@ -112,7 +112,7 @@ fn read_json(response:ureq::Response)->Result<Value,String>{
 }
 fn http_error(error:ureq::Error)->(String,u64){match error{
     ureq::Error::Status(401,_)=>("Grok Bot 登入已失效（401），請重新連線".into(),0),
-    ureq::Error::Status(403,_)=>("Grok Bot 額度請求被拒絕（403），請檢查帳號許可權或網路代理".into(),60),
+    ureq::Error::Status(403,_)=>("Grok Bot 額度請求被拒絕（403），請檢查帳號權限或網路代理".into(),60),
     ureq::Error::Status(429,response)=>("請求過於頻繁，稍後自動重試".into(),response.header("Retry-After").and_then(|s|s.parse().ok()).unwrap_or(180).clamp(30,3600)),
     ureq::Error::Status(code,_)=>(format!("Grok Bot 額度服務暫不可用（{code}）"),60),
     _=>("無法連線 Grok Bot，請檢查網路或代理".into(),30),

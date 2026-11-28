@@ -86,7 +86,7 @@ fn painted(output: &egui::FullOutput, value: &str) -> bool {
 fn plugin_status_sensitive_values_are_masked_until_clicked_and_for_private_frames() {
     let fixture = Fixture::new(
         json!({
-            "state":"running","label":"實時",
+            "state":"running","label":"即時",
             "metrics":[{"label":"工資","value":"¥4321.25","sensitive":true}],
             "items":[{"label":"私密便籤","detail":"便籤正文","sensitive":true}],
             "counter":{"start_value":9.5,"per_second":0,"start_at":0,"decimals":2,"prefix":"¥","sensitive":true}
@@ -133,7 +133,7 @@ fn plugin_status_sensitive_values_are_masked_until_clicked_and_for_private_frame
 #[test]
 fn plugin_status_sensitive_counter_is_hidden_after_its_rate_changes() {
     let status = |rate| json!({
-        "state":"running","label":"實時",
+        "state":"running","label":"即時",
         "counter":{"start_value":9.5,"per_second":rate,"start_at":0,"decimals":2,"prefix":"¥","sensitive":true}
     });
     let mut fixture = Fixture::new(status(0), json!({"components":[{"type":"counter"}]}));

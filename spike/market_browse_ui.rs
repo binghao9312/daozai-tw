@@ -121,7 +121,7 @@ fn entry_description<'a>(entry: &'a market::Entry) -> &'a str {
         .as_ref()
         .and_then(|details| details.description.as_deref())
         .unwrap_or(match entry.owner() {
-            Some("wireless") => "擴充套件 2.4G USB 接收器型號。",
+            Some("wireless") => "擴充 2.4G USB 接收器型號。",
             _ => "在島上顯示資訊。",
         })
 }
@@ -876,7 +876,7 @@ impl LocalPlugins {
             if is_material {
                 "首次啟用時授權讀取島體背後的螢幕畫面"
             } else {
-                "無需外部許可權"
+                "無需外部權限"
             }
         });
         egui::Frame::new()
@@ -897,7 +897,7 @@ impl LocalPlugins {
                     ("設定在", place.as_deref()),
                     ("管理在", management),
                     ("新增頁面", Some("不會")),
-                    ("許可權", permissions),
+                    ("權限", permissions),
                 ]
                 .into_iter()
                 .filter_map(|(label, value)| value.map(|value| (label, value)))

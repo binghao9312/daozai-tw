@@ -44,7 +44,7 @@ fn frame(
                     card.text(
                         16.0,
                         26.0,
-                        "畫布實時互動",
+                        "畫布即時互動",
                         14.0,
                         W::Bold,
                         Color32::WHITE,

@@ -462,7 +462,7 @@ impl App {
         }
         first=first.min(max);
         if featured_index.is_none() {
-            let message=if self.calendar.view.loading && events.is_empty(){"正在獲取日程…"}else if !self.calendar.view.error.is_empty() && events.is_empty(){"暫時無法獲取日程"}else if !self.calendar.view.warning.is_empty() && events.is_empty(){"部分日程未同步"}else if ended_count>0 && events.is_empty(){"當天日程已結束"}else if events.is_empty(){"當天暫無日程"}else{"暫無待開始的定時日程"};
+            let message=if self.calendar.view.loading && events.is_empty(){"正在取得日程…"}else if !self.calendar.view.error.is_empty() && events.is_empty(){"暫時無法取得日程"}else if !self.calendar.view.warning.is_empty() && events.is_empty(){"部分日程未同步"}else if ended_count>0 && events.is_empty(){"當天日程已結束"}else if events.is_empty(){"當天暫無日程"}else{"暫無待開始的定時日程"};
             c.centered_text(271.0,76.0,message,11.0,W::Regular,theme::GRAY,H::Center);
             if events.is_empty(){
                 let (button,b)=paint::capsule(c,214.0,93.0,70.0,20.0,"calendar-empty-add",theme::BTN,theme::BTN_HOVER);
@@ -558,8 +558,8 @@ impl App {
         let max=entries.len().saturating_sub(AGENDA_ROWS);
         let first=self.calendar.agenda_first.min(max);
         if entries.is_empty() {
-            let message=if self.calendar.view.loading {"正在獲取日程…"}
-                else if !self.calendar.view.error.is_empty() {"暫時無法獲取日程"}
+            let message=if self.calendar.view.loading {"正在取得日程…"}
+                else if !self.calendar.view.error.is_empty() {"暫時無法取得日程"}
                 else if !self.calendar.view.warning.is_empty() {"部分日程未同步"}
                 else {"這個月暫無日程"};
             c.centered_text(210.0,118.0,message,11.0,W::Regular,theme::GRAY,H::Center);
