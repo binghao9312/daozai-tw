@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>島仔 Daozai — 一座小島，裝下桌面日常</title>
+  <meta name="description" content="島仔 Daozai（臺灣在地化版）是以 Rust 原生打造的開源 Windows 桌面資訊島。抬眼看 LINE 與 Discord 訊息、即時歌詞、臺灣天氣、系統效能、無線電量、AI 用量與 Direct3D 12 液態玻璃材質。" />
+  <meta property="og:title" content="島仔 Daozai — Windows 桌面資訊島" />
+  <meta property="og:description" content="以 Rust 與 egui 打造的輕量開源 Windows 資訊島，支援 LINE、Discord、歌詞、CWA 臺灣天氣、AI 用量與 GPU 液態玻璃。" />
+  <meta property="og:image" content="assets/screens/lg-light.webp" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="assets/daozai-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 導覽列 -->
+  <header class="nav-wrap" id="top">
+    <nav class="nav container" aria-label="主導覽">
+      <a class="brand" href="#top">
+        <img src="assets/daozai-logo.png" alt="島仔標誌" width="28" height="28" />
+        <span class="brand-zh">島仔</span>
+        <span class="brand-en">Daozai</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">功能一覽</a></li>
+        <li><a href="#liquid-glass">液態玻璃</a></li>
+        <li><a href="#ai-usage">AI 用量</a></li>
+        <li><a href="#personalize">外觀與夥伴</a></li>
+        <li><a href="#download">下載安裝</a></li>
+        <li><a href="#privacy">隱私</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="nav-gh" href="https://github.com/binghao9312/daozai-tw" target="_blank" rel="noopener noreferrer" aria-label="GitHub 倉庫">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn-primary btn-sm" href="#download">免費下載</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <a class="release-pill" href="#download" data-release-link>
+          <span class="release-dot" aria-hidden="true"></span>
+          <span data-release-tag>v0.6.78</span>
+          <span class="pill-sep">·</span>
+          <span>臺灣在地化版</span>
+          <span class="pill-sep">·</span>
+          <span>Windows 10 / 11</span>
+        </a>
+
+        <h1 class="hero-title">一座小島，<br class="br-sm" />裝下桌面日常。</h1>
+        <p class="hero-sub">
+          以 Rust 與 egui 原生打造的 Windows 桌面資訊島，不依賴 Electron。平時安靜收起在螢幕邊緣，抬眼即可掌握 LINE 與 Discord 訊息、即時歌詞、臺灣天氣、系統效能、無線電量與 AI 用量。
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" id="hero-download-setup" href="https://github.com/binghao9312/daozai-tw/releases/download/v0.6.78/Daozai-Setup-v0.6.78-x64.exe">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>下載 Windows 安裝版</span>
+            <span class="btn-meta" data-setup-meta>v0.6.78 · 9.7 MB</span>
+          </a>
+          <a class="btn btn-secondary btn-lg" id="hero-download-zip" href="https://github.com/binghao9312/daozai-tw/releases/download/v0.6.78/Daozai-v0.6.78-windows-x64.zip">
+            <span>免安裝攜帶版 (.zip)</span>
+          </a>
+        </div>
+        <p class="hero-note">
+          免費開源（MIT）· Windows 10 / 11 x64 · 無廣告無遙測 ·
+          <a href="#download">檢視 SHA-256 校驗與全部版本</a>
+        </p>
+
+        <!-- 互動式實機外觀預覽舞台 -->
+        <div class="hero-stage-wrap">
+          <div class="hero-stage mode-full" id="hero-stage" data-wallpaper="light-grid">
+            <div class="stage-bg" aria-hidden="true"></div>
+            <img
+              id="hero-stage-img"
+              src="assets/screens/lg-light.webp"
+              alt="島仔液態玻璃實機光學折射預覽"
+              width="1600"
+              height="600"
+            />
+            <div class="stage-caption" id="hero-stage-caption">
+              <strong>液態玻璃・淺色</strong>
+              <span>Direct3D 12 WGSL 即時折射、RGB 色散與 1.9 倍進度條放大鏡</span>
+            </div>
+          </div>
+
+          <div class="skin-switcher" role="tablist" aria-label="切換外觀預覽">
+            <button class="skin-tab is-active" role="tab" aria-selected="true" data-skin="lg-light">液態玻璃・淺</button>
+            <button class="skin-tab" role="tab" aria-selected="false" data-skin="lg-dark">液態玻璃・深</button>
+            <button class="skin-tab" role="tab" aria-selected="false" data-skin="classic">經典黑</button>
+            <button class="skin-tab" role="tab" aria-selected="false" data-skin="cream">奶油</button>
+            <button class="skin-tab" role="tab" aria-selected="false" data-skin="glass-light">毛玻璃・淺</button>
+            <button class="skin-tab" role="tab" aria-selected="false" data-skin="fluid">懸浮雲</button>
+            <button class="skin-tab" role="tab" aria-selected="false" data-skin="pill">膠囊形態</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 關鍵規格條 -->
+    <section class="metrics-strip">
+      <div class="container metrics-grid">
+        <div class="metric reveal">
+          <div class="metric-value">Rust 原生</div>
+          <div class="metric-label">零 Electron 依賴，輕快常駐不拖慢桌面</div>
+        </div>
+        <div class="metric reveal">
+          <div class="metric-value">15+</div>
+          <div class="metric-label">AI 用量服務接入，支援 Antigravity 與中轉站</div>
+        </div>
+        <div class="metric reveal">
+          <div class="metric-value">5 皮膚 × 4 邊</div>
+          <div class="metric-label">四邊自由停靠、跨螢幕拖曳與 GPU 液態玻璃</div>
+        </div>
+        <div class="metric reveal">
+          <div class="metric-value">100% 開源</div>
+          <div class="metric-label">MIT 授權、無自建後台、憑證存於本機憑據管理器</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 核心功能 Bento Grid -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">功能一覽</p>
+          <h2 class="section-title">日常高頻資訊，抬眼一瞥就夠。</h2>
+          <p class="section-desc">所有模組都可自由開關與拖曳排序，只留下你每天真正會用到的那幾頁。</p>
+        </div>
+
+        <div class="bento">
+          <!-- 1. LINE + Discord 訊息上島 -->
+          <article class="card card-span-7 reveal">
+            <div class="card-top">
+              <div class="pill-group">
+                <span class="mini-badge"><img src="assets/messenger/line.svg" alt="" width="16" height="16" />LINE</span>
+                <span class="mini-badge"><img src="assets/messenger/discord.svg" alt="" width="16" height="16" />Discord</span>
+              </div>
+              <h3>訊息上島，專注不被打斷。</h3>
+              <p>LINE 與 Discord 新訊息收起時亮起未讀圓點與橫幅，點一下直接喚起視窗（最小化到系統匣也能叫出）。預設隱藏聊天內文保護隱私，並自動遮罩驗證碼。</p>
+            </div>
+            <div class="card-visual visual-stack">
+              <img class="banner-shot" src="assets/screens/messages-banner.webp" alt="LINE 隱私隱藏通知橫幅" loading="lazy" />
+              <img class="banner-shot" src="assets/screens/messages-discord.webp" alt="Discord 新訊息通知橫幅" loading="lazy" />
+            </div>
+          </article>
+
+          <!-- 2. 音樂與島上單行歌詞 -->
+          <article class="card card-span-5 reveal">
+            <div class="card-top">
+              <span class="card-tag">音樂與歌詞</span>
+              <h3>歌繼續放，歌詞留在抬眼處。</h3>
+              <p>透過 Windows SMTC 支援 YouTube Music、Spotify 與 Apple Music，搭配 LRCLIB 免金鑰繁體歌詞，收起後也能單行即時滾動。</p>
+            </div>
+            <div class="card-visual visual-center visual-tinted">
+              <img class="shot-clean" src="assets/screens/lyrics-pill.webp" alt="收起狀態島上單行歌詞" loading="lazy" />
+              <div class="chip-row">
+                <span>YouTube Music</span>
+                <span>Spotify</span>
+                <span>Apple Music</span>
+                <span>LRCLIB</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. 系統效能即時監控 -->
+          <article class="card card-span-6 reveal">
+            <div class="card-top">
+              <span class="card-tag">系統效能</span>
+              <h3>硬體負載與網速，一目了然。</h3>
+              <p>即時追蹤 CPU 單核柱狀圖、GPU 溫度與顯存、記憶體、磁碟讀寫與即時網速，亦可將迷你儀表常駐在收起的小島上。</p>
+            </div>
+            <div class="card-visual visual-center">
+              <img class="shot-island" src="assets/screens/performance.webp" alt="島仔系統效能即時監控畫面" loading="lazy" />
+            </div>
+          </article>
+
+          <!-- 4. 無線裝置電量 -->
+          <article class="card card-span-6 reveal">
+            <div class="card-top">
+              <span class="card-tag">無線電量</span>
+              <h3>藍牙＋2.4G 接收器電量整合。</h3>
+              <p>同時掌握耳機、滑鼠、鍵盤、手把與 2.4G USB 接收器（Logitech HID++、CompX 等）電量與充電狀態，低電量主動提醒。</p>
+            </div>
+            <div class="card-visual visual-center visual-col">
+              <img class="shot-island" src="assets/screens/wireless.webp" alt="藍牙與 2.4G 無線裝置電量監控畫面" loading="lazy" />
+              <div class="device-strip" aria-label="支援的裝置類型圖示">
+                <img src="assets/device-icons/earbuds-stem-tips.svg" alt="真無線耳機" title="真無線耳機" />
+                <img src="assets/device-icons/headphones-round-bold.svg" alt="頭戴耳機" title="頭戴耳機" />
+                <img src="assets/device-icons/mouse-bold.svg" alt="無線滑鼠" title="無線滑鼠" />
+                <img src="assets/device-icons/keyboard-bold.svg" alt="無線鍵盤" title="無線鍵盤" />
+                <img src="assets/device-icons/gamepad-bold.svg" alt="遊戲手把" title="遊戲手把" />
+                <img src="assets/device-icons/watch.svg" alt="智慧手錶" title="智慧手錶" />
+                <img src="assets/device-icons/mic.svg" alt="麥克風" title="麥克風" />
+                <img src="assets/device-icons/usb-receiver.svg" alt="2.4G 接收器" title="2.4G USB 接收器" />
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. 臺灣天氣 -->
+          <article class="card card-span-6 reveal">
+            <div class="card-top card-top-split">
+              <div>
+                <span class="card-tag">臺灣天氣</span>
+                <h3>5 城切換・7 天預報。</h3>
+                <p>內建 Open-Meteo 免金鑰查詢，也支援串接臺灣中央氣象署（CWA），輕點檢視日出日落進度弧線與常駐氣溫。</p>
+              </div>
+              <div class="card-seg" data-card-switch="weather">
+                <button class="is-active" data-src="assets/screens/weather.webp">七日預報</button>
+                <button data-src="assets/screens/weather-sun.webp">日出日落</button>
+              </div>
+            </div>
+            <div class="card-visual visual-center">
+              <img class="shot-island" id="card-img-weather" src="assets/screens/weather.webp" alt="臺灣天氣實況與七日預報" loading="lazy" />
+            </div>
+          </article>
+
+          <!-- 6. 信箱驗證碼與農曆日程 -->
+          <article class="card card-span-6 reveal">
+            <div class="card-top card-top-split">
+              <div>
+                <span class="card-tag">信箱與日程</span>
+                <h3>驗證碼一鍵複製，日程整合農曆。</h3>
+                <p>支援 Gmail（gws OAuth / IMAP）、Google 日曆、iCloud 與 CalDAV；自動辨識驗證碼大卡，點一下即複製並支援定時隱藏。</p>
+              </div>
+              <div class="card-seg" data-card-switch="mail">
+                <button class="is-active" data-src="assets/screens/mail-otp.webp">驗證碼</button>
+                <button data-src="assets/screens/calendar.webp">農曆日程</button>
+              </div>
+            </div>
+            <div class="card-visual visual-center">
+              <img class="shot-island" id="card-img-mail" src="assets/screens/mail-otp.webp" alt="郵件驗證碼大卡一鍵複製" loading="lazy" />
+            </div>
+          </article>
+
+          <!-- 7. 檔案置物架與剪貼簿 -->
+          <article class="card card-span-6 reveal">
+            <div class="card-top">
+              <span class="card-tag">置物與剪貼簿</span>
+              <h3>檔案先放島上，複製紀錄不遺失。</h3>
+              <p>跨視窗拖放檔案暫存，並保留最近 30 則本機剪貼簿文字；點選「保持展開」圖釘即可固定面板連續操作。</p>
+            </div>
+            <div class="card-visual visual-center">
+              <img class="shot-island" src="assets/screens/shelf.webp" alt="檔案置物架與剪貼簿歷史" loading="lazy" />
+            </div>
+          </article>
+
+          <!-- 8. 專注與健康飲水 -->
+          <article class="card card-span-6 reveal">
+            <div class="card-top">
+              <span class="card-tag">專注與飲水</span>
+              <h3>番茄鐘計時，記得補充水分。</h3>
+              <p>內建專注與休息倒數，收起時依然顯示進度；健康飲水支援自訂每日目標、水波動畫與單鍵記錄復原。</p>
+            </div>
+            <div class="card-visual visual-center">
+              <img class="shot-island" src="assets/screens/daily-water.webp" alt="番茄專注與健康飲水提醒" loading="lazy" />
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 液態玻璃與外掛市集專章 -->
+    <section class="section section-alt" id="liquid-glass">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">外掛市集 × GPU 材質</p>
+          <h2 class="section-title">裝一個外掛，<br class="br-sm" />為小島換上液態玻璃。</h2>
+          <p class="section-desc">內建外掛市集與開放 SDK，一鍵安裝 Direct3D 12 WGSL 液態玻璃材質，或自由擴充自訂狀態頁與外觀主題。</p>
+        </div>
+
+        <!-- 3 步驟真實安裝預覽 -->
+        <div class="install-showcase reveal">
+          <div class="install-steps" role="tablist" aria-label="液態玻璃安裝步驟">
+            <button class="install-step is-active" role="tab" aria-selected="true" data-install="1">
+              <span class="step-idx">01</span>
+              <span class="step-copy">
+                <strong>從市集一鍵安裝「液態玻璃」</strong>
+                <span>打開 設定 › 外掛 › 市集，點擊卡片檢視版本、作者與權限後按下安裝。</span>
+              </span>
+            </button>
+            <button class="install-step" role="tab" aria-selected="false" data-install="2">
+              <span class="step-idx">02</span>
+              <span class="step-copy">
+                <strong>明確透明的螢幕讀取授權</strong>
+                <span>首次啟用時才詢問權限，僅在本機讀取島體背後畫面繪製折射，無網路與檔案權限。</span>
+              </span>
+            </button>
+            <button class="install-step" role="tab" aria-selected="false" data-install="3">
+              <span class="step-idx">03</span>
+              <span class="step-copy">
+                <strong>外觀頁自由微調 7 項光學參數</strong>
+                <span>折射強度、RGB 色散、內部模糊、白邊寬度與展開形變響應都能即時調整。</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="install-preview">
+            <div class="win-bar">
+              <span class="win-title">
+                <img src="assets/daozai-logo.png" alt="" width="16" height="16" />
+                <span id="install-win-title">島仔設定 — 外掛市集</span>
+              </span>
+              <span class="win-controls" aria-hidden="true"><span>─</span><span>□</span><span>✕</span></span>
+            </div>
+            <img
+              id="install-preview-img"
+              src="assets/screens/install-1-market.webp"
+              alt="島仔外掛市集安裝液態玻璃步驟預覽"
+              loading="lazy"
+            />
+          </div>
+        </div>
+
+        <!-- 雙模式實機液態玻璃與 JS SDK 卡片 -->
+        <div class="glass-compare">
+          <article class="compare-card reveal">
+            <div class="compare-img-wrap">
+              <img src="assets/screens/lg-light.webp" alt="淺色桌面下的 Direct3D 12 液態玻璃實機折射與進度條放大鏡" loading="lazy" />
+            </div>
+            <div class="compare-body">
+              <h3>明亮桌面・光學透鏡折射</h3>
+              <p>即時折射背後格線與色彩，按鈕隨游標浮出 3D 玻璃水滴，拖曳音樂進度條時放大 1.9 倍呈現液態放大鏡效果。</p>
+            </div>
+          </article>
+
+          <article class="compare-card reveal">
+            <div class="compare-img-wrap">
+              <img src="assets/screens/lg-dark.webp" alt="深色極光背景下的懸浮膠囊液態玻璃自適應" loading="lazy" />
+            </div>
+            <div class="compare-body">
+              <h3>深色極光・深淺自動適應</h3>
+              <p>即時偵測島體背後亮度，玻璃底色與前景文字自動在深墨與亮白之間平滑切換，切換為膠囊形態時四邊全圓角皆帶色散光澤。</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="sdk-banner reveal">
+          <div class="sdk-copy">
+            <span class="card-tag">JavaScript SDK</span>
+            <h3>不只換材質，也能打造專屬狀態頁。</h3>
+            <p>社群可利用內建 JS SDK 製作 3D 列印監控、家用伺服器儀表、倒數日與金價卡片等獨立頁面，無須重新編譯主程式。</p>
+          </div>
+          <div class="sdk-visual">
+            <img src="assets/screens/plugins-status.webp" alt="島仔 JS SDK 獨立狀態頁：3D 列印監控" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI 用量專區 -->
+    <section class="section" id="ai-usage">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">AI Usage</p>
+          <h2 class="section-title">15+ 種 AI 用量，抬眼就知道。</h2>
+          <p class="section-desc">整合 Antigravity、Codex、Claude、Gemini、DeepSeek、Kiro、GLM、Kimi 與多種中轉站與手動方案，多帳號可自訂配色並常駐島上。</p>
+        </div>
+
+        <div class="ai-showcase reveal">
+          <img class="ai-shot" src="assets/screens/quota.webp" alt="島仔 AI Usage 面板展示 Antigravity、Codex 與 Claude 剩餘用量" loading="lazy" />
+        </div>
+
+        <div class="ai-wall reveal" aria-label="支援的 AI 服務">
+          <div class="ai-chip"><img src="assets/ai-icons/antigravity.svg" alt="" /><span>Antigravity</span></div>
+          <div class="ai-chip"><img src="assets/ai-icons/codex.svg" alt="" /><span>Codex</span></div>
+          <div class="ai-chip"><img src="assets/ai-icons/claude.svg" alt="" /><span>Claude</span></div>
+          <div class="ai-chip"><img src="assets/ai-icons/gemini.svg" alt="" /><span>Gemini</span></div>
+          <div class="ai-chip"><img src="assets/ai-icons/deepseek.svg" alt="" /><span>DeepSeek</span></div>
+          <div class="ai-chip"><img src="assets/ai-icons/kiro.svg" alt="" /><span>Kiro</span></div>
+          <div class="ai-chip"><img src="assets/ai-icons/glm.svg" alt="" /><span>GLM Coding</span></div>
+          <div class="ai-chip"><img src="assets/ai-icons/kimi.svg" alt="" /><span>Kimi</span></div>
+          <div class="ai-chip"><img src="assets/ai-icons/grokbot.svg" alt="" /><span>Grok Bot</span></div>
+          <div class="ai-chip"><img src="assets/ai-icons/minimax.svg" alt="" /><span>MiniMax</span></div>
+          <div class="ai-chip"><img src="assets/ai-icons/opencode.svg" alt="" /><span>OpenCode</span></div>
+          <div class="ai-chip"><img src="assets/ai-icons/workbuddy.svg" alt="" /><span>WorkBuddy</span></div>
+          <div class="ai-chip"><img class="round" src="assets/ai-icons/doubao.png" alt="" /><span>豆包</span></div>
+          <div class="ai-chip"><img src="assets/ai-icons/newapi.svg" alt="" /><span>New API</span></div>
+          <div class="ai-chip"><img src="assets/ai-icons/sub2api.svg" alt="" /><span>Sub2API</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 四邊停靠與 12 組動態小夥伴 -->
+    <section class="section section-alt" id="personalize">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">停靠與夥伴</p>
+          <h2 class="section-title">四邊自由停靠，<br class="br-sm" />還有小夥伴陪你工作。</h2>
+          <p class="section-desc">頂部、底部向上展開、左側與右側直式膠囊隨心切換，支援跨螢幕拖曳、OLED 像素偏移與截圖錄影隱藏。</p>
+        </div>
+
+        <div class="dock-pills reveal">
+          <div class="dock-feature">
+            <h4>四邊自由停靠</h4>
+            <p>頂部與底部橫向展開（底部支援向上展開並貼合自動隱藏工作列），左右側邊自動變為直式膠囊。</p>
+          </div>
+          <div class="dock-feature">
+            <h4>居中磁吸 × 跨螢幕</h4>
+            <p>按住日期時間即可沿邊移動或拖到另一台顯示器，拖回中央提供柔和磁吸對齊回饋。</p>
+          </div>
+          <div class="dock-feature">
+            <h4>防截圖與防烙印</h4>
+            <p>一鍵開啟「截圖與錄影中隱藏島仔」（Win10 2004+），並可啟用 OLED 微幅像素偏移。</p>
+          </div>
+        </div>
+
+        <div class="pet-showcase reveal">
+          <div class="pet-header">
+            <h3>12 組小夥伴動態表情</h3>
+            <span>收起待機時會眨眼、打盹、偷看、開心轉圈，也會跟著音樂一起唱。</span>
+          </div>
+          <div class="pet-grid" id="pet-grid" aria-label="12 組島仔小夥伴動態表情"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 下載中心 -->
+    <section class="section" id="download">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">免費下載</p>
+          <h2 class="section-title">立即體驗島仔。</h2>
+          <p class="section-desc">
+            目前最新版本 <strong data-release-tag>v0.6.78</strong>
+            <span id="release-date-wrap">（發布於 <span data-release-date>2026-11-29</span>）</span>
+            · 適用 Windows 10 / 11 (x64)
+          </p>
+        </div>
+
+        <div class="download-grid reveal">
+          <!-- 推薦安裝版 -->
+          <div class="dl-card dl-card-featured">
+            <div class="dl-badge">推薦</div>
+            <h3>Windows 安裝版</h3>
+            <p class="dl-sub">雙擊即可完成安裝，可自選安裝路徑、建立桌面捷徑與開機自動啟動，日後升級完整保留設定與資料。</p>
+            <div class="dl-file" data-setup-name>Daozai-Setup-v0.6.78-x64.exe</div>
+            <div class="dl-actions">
+              <a class="btn btn-primary btn-lg btn-block" id="dl-btn-setup" href="https://github.com/binghao9312/daozai-tw/releases/download/v0.6.78/Daozai-Setup-v0.6.78-x64.exe">
+                <span>下載安裝程式</span>
+                <span class="btn-meta" data-setup-size>9.7 MB</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 免安裝版 -->
+          <div class="dl-card">
+            <div class="dl-badge dl-badge-muted">免安裝</div>
+            <h3>攜帶版壓縮檔</h3>
+            <p class="dl-sub">完整解壓後直接執行 <code>daozai.exe</code> 即可使用，無需安裝程序，個人設定同樣儲存在系統資料目錄。</p>
+            <div class="dl-file" data-zip-name>Daozai-v0.6.78-windows-x64.zip</div>
+            <div class="dl-actions">
+              <a class="btn btn-secondary btn-lg btn-block" id="dl-btn-zip" href="https://github.com/binghao9312/daozai-tw/releases/download/v0.6.78/Daozai-v0.6.78-windows-x64.zip">
+                <span>下載壓縮檔 (.zip)</span>
+                <span class="btn-meta" data-zip-size>13.0 MB</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 校驗與注意事項 -->
+        <div class="verify-box reveal">
+          <div class="verify-row">
+            <div>
+              <h4>檔案完整性校驗（SHA-256）</h4>
+              <p>下載後可用 PowerShell 核對雜湊值，並與 <a id="dl-btn-sums" href="https://github.com/binghao9312/daozai-tw/releases/download/v0.6.78/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt</a> 比對。</p>
+            </div>
+            <div class="cmd-wrap">
+              <code id="sha-cmd">Get-FileHash -Algorithm SHA256 .\Daozai-Setup-v0.6.78-x64.exe</code>
+              <button class="btn-copy" id="copy-sha-btn" type="button">複製指令</button>
+            </div>
+          </div>
+
+          <div class="faq-list">
+            <details>
+              <summary>Windows SmartScreen 顯示「未知的發行者」怎麼辦？</summary>
+              <p>島仔為免費開源專案，目前尚未購買商業程式碼簽章憑證，首次執行時 Windows Defender SmartScreen 可能會跳出提醒。請確認檔案來自 <code>github.com/binghao9312/daozai-tw</code> 並核對 <code>SHA256SUMS.txt</code> 後，點選「其他資訊 → 仍要執行」即可。</p>
+            </details>
+            <details>
+              <summary>系統需求與渲染相容模式說明</summary>
+              <p>支援 Windows 10 / 11 64 位元（x64）。預設使用 OpenGL，初始化失敗時自動退回 Direct3D 12 相容渲染；啟用 GPU 液態玻璃材質時會自動使用 Direct3D 12 與 DirectComposition。</p>
+            </details>
+            <details>
+              <summary>之後如何更新到最新版本？</summary>
+              <p>開啟 <strong>設定 → 關於 → 檢查更新</strong> 即可在應用內自動下載、驗證雜湊並重啟更新，也可以隨時回到此頁下載新版覆蓋安裝，所有設定與本機紀錄都會完整保留。</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 隱私與開源承諾 -->
+    <section class="section section-alt" id="privacy">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">隱私與安全</p>
+          <h2 class="section-title">你的資料，留在你的電腦裡。</h2>
+        </div>
+
+        <div class="privacy-grid reveal">
+          <div class="privacy-item">
+            <h4>零自建後台</h4>
+            <p>不蒐集個人資料、不回傳使用紀錄；所有設定、待辦與剪貼簿歷史皆存於本機 <code>%APPDATA%\Daozai</code>。</p>
+          </div>
+          <div class="privacy-item">
+            <h4>系統級憑據加密</h4>
+            <p>信箱授權碼、CWA 金鑰與 API Token 儲存於 Windows 憑據管理器；獨立工作階段使用 Windows DPAPI 加密。</p>
+          </div>
+          <div class="privacy-item">
+            <h4>不回寫第三方用戶端</h4>
+            <p>讀取本機 Claude、Antigravity、Kiro 等 AI 登入資訊時全程唯讀，絕不修改原用戶端設定。</p>
+          </div>
+          <div class="privacy-item">
+            <h4>MIT 透明開源</h4>
+            <p>完整程式碼與建置流程公開於 GitHub，歡迎自由審查、客製編譯、提交 Issue 或開發社群外掛。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/daozai-logo.png" alt="" width="24" height="24" />
+        <span>島仔 Daozai（臺灣在地化版）· MIT License</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/binghao9312/daozai-tw" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/binghao9312/daozai-tw/releases" target="_blank" rel="noopener noreferrer">所有版本</a>
+        <a href="https://github.com/binghao9312/daozai-tw/blob/main/docs/USAGE.md" target="_blank" rel="noopener noreferrer">使用指南</a>
+        <a href="https://github.com/binghao9312/daozai-tw/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer">隱私說明</a>
+        <a href="https://github.com/binghao9312/daozai-tw/issues" target="_blank" rel="noopener noreferrer">回報問題</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
