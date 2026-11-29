@@ -107,7 +107,7 @@
     },
     classic: {
       src: 'assets/screens/skin-classic.webp',
-      mode: 'mode-overlay',
+      mode: 'mode-full',
       wallpaper: 'classic',
       darkCaption: false,
       title: '經典黑',
@@ -115,7 +115,7 @@
     },
     cream: {
       src: 'assets/screens/skin-cream.webp',
-      mode: 'mode-overlay',
+      mode: 'mode-full',
       wallpaper: 'cream',
       darkCaption: false,
       title: '奶油',
@@ -123,7 +123,7 @@
     },
     'glass-light': {
       src: 'assets/screens/skin-glass-light.webp',
-      mode: 'mode-overlay',
+      mode: 'mode-full',
       wallpaper: 'glass-light',
       darkCaption: false,
       title: '毛玻璃・淺',
@@ -131,7 +131,7 @@
     },
     fluid: {
       src: 'assets/screens/skin-fluid.webp',
-      mode: 'mode-overlay',
+      mode: 'mode-full',
       wallpaper: 'fluid',
       darkCaption: true,
       title: '懸浮雲',
@@ -139,7 +139,7 @@
     },
     pill: {
       src: 'assets/screens/skin-pill.webp',
-      mode: 'mode-pill',
+      mode: 'mode-full',
       wallpaper: 'pill',
       darkCaption: false,
       title: '膠囊形態',
@@ -242,25 +242,74 @@
 
   const petGrid = document.getElementById('pet-grid');
   if (petGrid) {
-    const sprites = PET_FILES.map((file) => {
-      const pill = document.createElement('div');
-      pill.className = 'pet-pill';
-      const sprite = document.createElement('div');
-      sprite.className = 'pet-sprite';
-      sprite.style.backgroundImage = `url('assets/pet/expressions/${file}')`;
-      pill.appendChild(sprite);
-      petGrid.appendChild(pill);
-      return sprite;
+    // 以 2x Canvas 繪製深灰膠囊底色與真實動態精靈幀，確保在各種瀏覽器深色模式下絕不反白。
+    const CW = 220;
+    const CH = 128;
+    const drawRoundedPill = (ctx) => {
+      const r = CH / 2;
+      ctx.beginPath();
+      ctx.moveTo(r, 1);
+      ctx.lineTo(CW - r, 1);
+      ctx.arc(CW - r, r, r - 1, -Math.PI / 2, Math.PI / 2);
+      ctx.lineTo(r, CH - 1);
+      ctx.arc(r, r, r - 1, Math.PI / 2, (Math.PI * 3) / 2);
+      ctx.closePath();
+    };
+
+    const items = PET_FILES.map((file, idx) => {
+      const canvas = document.createElement('canvas');
+      canvas.className = 'pet-canvas';
+      canvas.width = CW;
+      canvas.height = CH;
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', `島仔動態表情 ${idx + 1}`);
+      petGrid.appendChild(canvas);
+
+      const img = new Image();
+      img.src = `assets/pet/expressions/${file}`;
+      const ctx = canvas.getContext('2d');
+      const item = { canvas, ctx, img, idx, loaded: false };
+      img.onload = () => {
+        item.loaded = true;
+        renderPet(item, (idx * 2) % 16);
+      };
+      renderPet(item, 0);
+      return item;
     });
+
+    function renderPet(item, frame) {
+      const { ctx, img } = item;
+      ctx.clearRect(0, 0, CW, CH);
+      drawRoundedPill(ctx);
+      const grad = ctx.createLinearGradient(0, 0, 0, CH);
+      grad.addColorStop(0, '#444854');
+      grad.addColorStop(1, '#31343e');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.stroke();
+
+      if (item.loaded && img.naturalWidth > 0) {
+        const fw = img.naturalWidth;
+        const fh = img.naturalHeight / 16;
+        const dw = 176;
+        const dh = dw * (fh / fw);
+        const dx = (CW - dw) / 2;
+        const dy = (CH - dh) / 2;
+        ctx.drawImage(img, 0, frame * fh, fw, fh, dx, dy, dw, dh);
+      }
+    }
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reducedMotion) {
       let tick = 0;
       setInterval(() => {
         tick++;
-        sprites.forEach((sp, i) => {
-          const frame = (tick + i * 2) % 16;
-          sp.style.backgroundPosition = `0 ${-(frame * 60)}px`;
+        items.forEach((item) => {
+          if (item.loaded) {
+            renderPet(item, (tick + item.idx * 2) % 16);
+          }
         });
       }, 135);
     }

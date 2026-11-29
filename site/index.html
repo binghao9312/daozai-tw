@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
   <title>島仔 Daozai — 一座小島，裝下桌面日常</title>
   <meta name="description" content="島仔 Daozai（臺灣在地化版）是以 Rust 原生打造的開源 Windows 桌面資訊島。抬眼看 LINE 與 Discord 訊息、即時歌詞、臺灣天氣、系統效能、無線電量、AI 用量與 Direct3D 12 液態玻璃材質。" />
   <meta property="og:title" content="島仔 Daozai — Windows 桌面資訊島" />
@@ -147,9 +148,8 @@
               <h3>訊息上島，專注不被打斷。</h3>
               <p>LINE 與 Discord 新訊息收起時亮起未讀圓點與橫幅，點一下直接喚起視窗（最小化到系統匣也能叫出）。預設隱藏聊天內文保護隱私，並自動遮罩驗證碼。</p>
             </div>
-            <div class="card-visual visual-stack">
-              <img class="banner-shot" src="assets/screens/messages-banner.webp" alt="LINE 隱私隱藏通知橫幅" loading="lazy" />
-              <img class="banner-shot" src="assets/screens/messages-discord.webp" alt="Discord 新訊息通知橫幅" loading="lazy" />
+            <div class="card-visual">
+              <img class="stage-plate" src="assets/screens/messages-stage.webp" alt="LINE 與 Discord 隱私隱藏通知橫幅" loading="lazy" />
             </div>
           </article>
 
@@ -160,8 +160,8 @@
               <h3>歌繼續放，歌詞留在抬眼處。</h3>
               <p>透過 Windows SMTC 支援 YouTube Music、Spotify 與 Apple Music，搭配 LRCLIB 免金鑰繁體歌詞，收起後也能單行即時滾動。</p>
             </div>
-            <div class="card-visual visual-center visual-tinted">
-              <img class="shot-clean" src="assets/screens/lyrics-pill.webp" alt="收起狀態島上單行歌詞" loading="lazy" />
+            <div class="card-visual visual-tinted">
+              <img class="stage-plate" src="assets/screens/lyrics-pill.webp" alt="收起狀態島上單行歌詞" loading="lazy" />
               <div class="chip-row">
                 <span>YouTube Music</span>
                 <span>Spotify</span>
@@ -178,8 +178,8 @@
               <h3>硬體負載與網速，一目了然。</h3>
               <p>即時追蹤 CPU 單核柱狀圖、GPU 溫度與顯存、記憶體、磁碟讀寫與即時網速，亦可將迷你儀表常駐在收起的小島上。</p>
             </div>
-            <div class="card-visual visual-center">
-              <img class="shot-island" src="assets/screens/performance.webp" alt="島仔系統效能即時監控畫面" loading="lazy" />
+            <div class="card-visual">
+              <img class="stage-plate" src="assets/screens/performance.webp" alt="島仔系統效能即時監控畫面" loading="lazy" />
             </div>
           </article>
 
@@ -190,8 +190,8 @@
               <h3>藍牙＋2.4G 接收器電量整合。</h3>
               <p>同時掌握耳機、滑鼠、鍵盤、手把與 2.4G USB 接收器（Logitech HID++、CompX 等）電量與充電狀態，低電量主動提醒。</p>
             </div>
-            <div class="card-visual visual-center visual-col">
-              <img class="shot-island" src="assets/screens/wireless.webp" alt="藍牙與 2.4G 無線裝置電量監控畫面" loading="lazy" />
+            <div class="card-visual visual-col">
+              <img class="stage-plate" src="assets/screens/wireless.webp" alt="藍牙與 2.4G 無線裝置電量監控畫面" loading="lazy" />
               <div class="device-strip" aria-label="支援的裝置類型圖示">
                 <img src="assets/device-icons/earbuds-stem-tips.svg" alt="真無線耳機" title="真無線耳機" />
                 <img src="assets/device-icons/headphones-round-bold.svg" alt="頭戴耳機" title="頭戴耳機" />
@@ -218,8 +218,8 @@
                 <button data-src="assets/screens/weather-sun.webp">日出日落</button>
               </div>
             </div>
-            <div class="card-visual visual-center">
-              <img class="shot-island" id="card-img-weather" src="assets/screens/weather.webp" alt="臺灣天氣實況與七日預報" loading="lazy" />
+            <div class="card-visual">
+              <img class="stage-plate" id="card-img-weather" src="assets/screens/weather.webp" alt="臺灣天氣實況與七日預報" loading="lazy" />
             </div>
           </article>
 
@@ -236,8 +236,8 @@
                 <button data-src="assets/screens/calendar.webp">農曆日程</button>
               </div>
             </div>
-            <div class="card-visual visual-center">
-              <img class="shot-island" id="card-img-mail" src="assets/screens/mail-otp.webp" alt="郵件驗證碼大卡一鍵複製" loading="lazy" />
+            <div class="card-visual">
+              <img class="stage-plate" id="card-img-mail" src="assets/screens/mail-otp.webp" alt="郵件驗證碼大卡一鍵複製" loading="lazy" />
             </div>
           </article>
 
@@ -248,8 +248,8 @@
               <h3>檔案先放島上，複製紀錄不遺失。</h3>
               <p>跨視窗拖放檔案暫存，並保留最近 30 則本機剪貼簿文字；點選「保持展開」圖釘即可固定面板連續操作。</p>
             </div>
-            <div class="card-visual visual-center">
-              <img class="shot-island" src="assets/screens/shelf.webp" alt="檔案置物架與剪貼簿歷史" loading="lazy" />
+            <div class="card-visual">
+              <img class="stage-plate" src="assets/screens/shelf.webp" alt="檔案置物架與剪貼簿歷史" loading="lazy" />
             </div>
           </article>
 
@@ -260,8 +260,8 @@
               <h3>番茄鐘計時，記得補充水分。</h3>
               <p>內建專注與休息倒數，收起時依然顯示進度；健康飲水支援自訂每日目標、水波動畫與單鍵記錄復原。</p>
             </div>
-            <div class="card-visual visual-center">
-              <img class="shot-island" src="assets/screens/daily-water.webp" alt="番茄專注與健康飲水提醒" loading="lazy" />
+            <div class="card-visual">
+              <img class="stage-plate" src="assets/screens/daily-water.webp" alt="番茄專注與健康飲水提醒" loading="lazy" />
             </div>
           </article>
         </div>
@@ -350,7 +350,7 @@
             <p>社群可利用內建 JS SDK 製作 3D 列印監控、家用伺服器儀表、倒數日與金價卡片等獨立頁面，無須重新編譯主程式。</p>
           </div>
           <div class="sdk-visual">
-            <img src="assets/screens/plugins-status.webp" alt="島仔 JS SDK 獨立狀態頁：3D 列印監控" loading="lazy" />
+            <img class="stage-plate" src="assets/screens/plugins-status.webp" alt="島仔 JS SDK 獨立狀態頁：3D 列印監控" loading="lazy" />
           </div>
         </div>
       </div>
@@ -366,7 +366,7 @@
         </div>
 
         <div class="ai-showcase reveal">
-          <img class="ai-shot" src="assets/screens/quota.webp" alt="島仔 AI Usage 面板展示 Antigravity、Codex 與 Claude 剩餘用量" loading="lazy" />
+          <img class="stage-plate ai-shot" src="assets/screens/quota.webp" alt="島仔 AI Usage 面板展示 Antigravity、Codex 與 Claude 剩餘用量" loading="lazy" />
         </div>
 
         <div class="ai-wall reveal" aria-label="支援的 AI 服務">
@@ -377,10 +377,10 @@
           <div class="ai-chip"><img src="assets/ai-icons/deepseek.svg" alt="" /><span>DeepSeek</span></div>
           <div class="ai-chip"><img src="assets/ai-icons/kiro.svg" alt="" /><span>Kiro</span></div>
           <div class="ai-chip"><img src="assets/ai-icons/glm.svg" alt="" /><span>GLM Coding</span></div>
-          <div class="ai-chip"><img src="assets/ai-icons/kimi.svg" alt="" /><span>Kimi</span></div>
-          <div class="ai-chip"><img src="assets/ai-icons/grokbot.svg" alt="" /><span>Grok Bot</span></div>
+          <div class="ai-chip"><img class="mono-icon" src="assets/ai-icons/kimi.svg" alt="" /><span>Kimi</span></div>
+          <div class="ai-chip"><img class="mono-icon" src="assets/ai-icons/grokbot.svg" alt="" /><span>Grok Bot</span></div>
           <div class="ai-chip"><img src="assets/ai-icons/minimax.svg" alt="" /><span>MiniMax</span></div>
-          <div class="ai-chip"><img src="assets/ai-icons/opencode.svg" alt="" /><span>OpenCode</span></div>
+          <div class="ai-chip"><img class="mono-icon" src="assets/ai-icons/opencode.svg" alt="" /><span>OpenCode</span></div>
           <div class="ai-chip"><img src="assets/ai-icons/workbuddy.svg" alt="" /><span>WorkBuddy</span></div>
           <div class="ai-chip"><img class="round" src="assets/ai-icons/doubao.png" alt="" /><span>豆包</span></div>
           <div class="ai-chip"><img src="assets/ai-icons/newapi.svg" alt="" /><span>New API</span></div>

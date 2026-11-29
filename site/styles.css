@@ -1,7 +1,10 @@
 :root {
+  color-scheme: light dark;
   --bg: #ffffff;
   --bg-alt: #f5f5f7;
   --surface: #ffffff;
+  --surface-subtle: #fbfbfd;
+  --nav-bg: rgba(255, 255, 255, 0.82);
   --ink: #1d1d1f;
   --ink-2: #6e6e73;
   --ink-3: #86868b;
@@ -10,12 +13,38 @@
   --accent-soft: rgba(0, 113, 227, 0.08);
   --line: rgba(0, 0, 0, 0.08);
   --line-strong: rgba(0, 0, 0, 0.14);
+  --code-bg: rgba(0, 0, 0, 0.05);
+  --btn-sec-hover: #ebebef;
+  --seg-bg: rgba(0, 0, 0, 0.06);
   --radius-xl: 28px;
   --radius-lg: 22px;
   --radius-md: 16px;
   --shadow-soft: 0 18px 50px rgba(0, 0, 0, 0.055);
   --shadow-stage: 0 32px 90px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.06);
   --font: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0d11;
+    --bg-alt: #15171e;
+    --surface: #1b1e27;
+    --surface-subtle: #111319;
+    --nav-bg: rgba(12, 13, 17, 0.84);
+    --ink: #f5f5f7;
+    --ink-2: #a1a1aa;
+    --ink-3: #7c7d88;
+    --accent: #2997ff;
+    --accent-hover: #45a6ff;
+    --accent-soft: rgba(41, 151, 255, 0.16);
+    --line: rgba(255, 255, 255, 0.10);
+    --line-strong: rgba(255, 255, 255, 0.18);
+    --code-bg: rgba(255, 255, 255, 0.09);
+    --btn-sec-hover: #252834;
+    --seg-bg: rgba(255, 255, 255, 0.08);
+    --shadow-soft: 0 22px 54px rgba(0, 0, 0, 0.42);
+    --shadow-stage: 0 32px 90px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
 }
 
 *,
@@ -52,7 +81,7 @@ a {
 code {
   font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
   font-size: 0.9em;
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--code-bg);
   padding: 2px 6px;
   border-radius: 6px;
 }
@@ -67,7 +96,7 @@ code {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--nav-bg);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--line);
@@ -198,7 +227,7 @@ code {
 }
 
 .btn-secondary:hover {
-  background: #ebebef;
+  background: var(--btn-sec-hover);
   border-color: var(--line-strong);
 }
 
@@ -212,8 +241,8 @@ code {
 .hero {
   padding: 76px 0 88px;
   background:
-    radial-gradient(960px 440px at 50% 0%, rgba(0, 113, 227, 0.045), transparent 70%),
-    #ffffff;
+    radial-gradient(960px 440px at 50% 0%, rgba(0, 113, 227, 0.06), transparent 70%),
+    var(--bg);
 }
 
 .hero-inner {
@@ -401,18 +430,18 @@ code {
   gap: 10px;
   padding: 8px 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(0, 0, 0, 0.08);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   font-size: 13px;
-  color: var(--ink-2);
+  color: #515154;
   text-align: left;
 }
 
 .stage-caption strong {
-  color: var(--ink);
+  color: #1d1d1f;
   font-weight: 700;
 }
 
@@ -456,16 +485,16 @@ code {
 }
 
 .skin-tab.is-active {
-  background: #ffffff;
+  background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
 }
 
 /* ---- 規格數字條 ---- */
 .metrics-strip {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  background: #fbfbfd;
+  background: var(--surface-subtle);
   padding: 44px 0;
 }
 
@@ -538,7 +567,7 @@ code {
 .card {
   background: var(--bg-alt);
   border-radius: var(--radius-xl);
-  border: 1px solid rgba(0, 0, 0, 0.045);
+  border: 1px solid var(--line);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -590,7 +619,7 @@ code {
   gap: 6px;
   padding: 4px 12px 4px 8px;
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--line);
   font-size: 12.5px;
   font-weight: 700;
@@ -618,7 +647,7 @@ code {
   display: inline-flex;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--seg-bg);
 }
 
 .card-seg button {
@@ -635,57 +664,36 @@ code {
 }
 
 .card-seg button.is-active {
-  background: #ffffff;
+  background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
 .card-visual {
-  padding: 12px 24px 28px;
-}
-
-.visual-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding-top: 8px;
-  padding-bottom: 32px;
-}
-
-.banner-shot {
-  width: 92%;
-  max-width: 500px;
-  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.12));
-}
-
-.visual-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 8px 24px 26px;
 }
 
 .visual-col {
+  display: flex;
   flex-direction: column;
-  gap: 18px;
+  align-items: center;
+  gap: 16px;
 }
 
 .visual-tinted {
+  display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding-bottom: 32px;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 28px;
 }
 
-.shot-clean {
+.stage-plate {
   width: 100%;
-  max-width: 440px;
-  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.12));
-}
-
-.shot-island {
-  width: 100%;
-  max-width: 480px;
-  filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.10));
+  display: block;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
 }
 
 .chip-row {
@@ -698,7 +706,7 @@ code {
 .chip-row span {
   padding: 5px 12px;
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--line);
   font-size: 12.5px;
   font-weight: 600;
@@ -718,8 +726,9 @@ code {
   height: 34px;
   padding: 7px;
   border-radius: 10px;
-  background: #1d1d1f;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  background: #2c2f3a;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 /* ---- 液態玻璃安裝 3 步驟與雙模式對比 ---- */
@@ -745,21 +754,21 @@ code {
   gap: 16px;
   padding: 20px 22px;
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.58);
-  border: 1px solid transparent;
+  background: transparent;
+  border: 1px solid var(--line);
   cursor: pointer;
   font-family: var(--font);
   transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .install-step:hover {
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--surface);
 }
 
 .install-step.is-active {
-  background: #ffffff;
-  border-color: rgba(0, 113, 227, 0.28);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.06);
+  background: var(--surface);
+  border-color: rgba(41, 151, 255, 0.42);
+  box-shadow: var(--shadow-soft);
 }
 
 .step-idx {
@@ -849,7 +858,7 @@ code {
 }
 
 .compare-card {
-  background: #ffffff;
+  background: var(--surface);
   border-radius: var(--radius-xl);
   border: 1px solid var(--line);
   overflow: hidden;
@@ -878,7 +887,7 @@ code {
 }
 
 .sdk-banner {
-  background: #ffffff;
+  background: var(--surface);
   border-radius: var(--radius-xl);
   border: 1px solid var(--line);
   padding: 32px 36px;
@@ -908,24 +917,22 @@ code {
 
 .sdk-visual img {
   width: 100%;
-  max-width: 440px;
-  filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.12));
+  max-width: 460px;
 }
 
 /* ---- AI 用量專區 ---- */
 .ai-showcase {
   background: var(--bg-alt);
   border-radius: var(--radius-xl);
-  padding: 36px 24px;
+  padding: 24px;
   display: flex;
   justify-content: center;
-  border: 1px solid rgba(0, 0, 0, 0.045);
+  border: 1px solid var(--line);
 }
 
 .ai-shot {
   width: 100%;
-  max-width: 680px;
-  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.12));
+  max-width: 780px;
 }
 
 .ai-wall {
@@ -942,9 +949,9 @@ code {
   gap: 9px;
   padding: 10px 16px;
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);
@@ -960,6 +967,12 @@ code {
   border-radius: 50%;
 }
 
+@media (prefers-color-scheme: dark) {
+  .ai-chip img.mono-icon {
+    filter: invert(1);
+  }
+}
+
 /* ---- 四邊停靠與 12 組動態表情 ---- */
 .dock-pills {
   display: grid;
@@ -969,7 +982,7 @@ code {
 }
 
 .dock-feature {
-  background: #ffffff;
+  background: var(--surface);
   border-radius: var(--radius-lg);
   border: 1px solid var(--line);
   padding: 26px 26px 28px;
@@ -988,7 +1001,7 @@ code {
 }
 
 .pet-showcase {
-  background: #ffffff;
+  background: var(--surface);
   border-radius: var(--radius-xl);
   border: 1px solid var(--line);
   padding: 32px;
@@ -1020,22 +1033,12 @@ code {
   gap: 14px;
 }
 
-.pet-pill {
-  height: 62px;
+.pet-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
   border-radius: 999px;
-  background: linear-gradient(180deg, #1b1d24 0%, #0b0c10 100%);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.pet-sprite {
-  width: 96px;
-  height: 60px;
-  background-repeat: no-repeat;
-  background-size: 96px 960px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
 }
 
 /* ---- 下載中心 ---- */
@@ -1055,9 +1058,9 @@ code {
 }
 
 .dl-card-featured {
-  background: #ffffff;
-  border-color: rgba(0, 113, 227, 0.28);
-  box-shadow: 0 24px 64px rgba(0, 113, 227, 0.08);
+  background: var(--surface);
+  border-color: rgba(41, 151, 255, 0.36);
+  box-shadow: 0 24px 64px rgba(0, 113, 227, 0.10);
 }
 
 .dl-badge {
@@ -1072,7 +1075,7 @@ code {
 }
 
 .dl-badge-muted {
-  background: rgba(0, 0, 0, 0.08);
+  background: var(--seg-bg);
   color: var(--ink-2);
 }
 
@@ -1137,7 +1140,7 @@ code {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 8px 10px 8px 14px;
@@ -1168,7 +1171,7 @@ code {
 }
 
 .btn-copy:hover {
-  background: #e4e4e8;
+  background: var(--btn-sec-hover);
 }
 
 .faq-list {
@@ -1227,7 +1230,7 @@ code {
 }
 
 .privacy-item {
-  background: #ffffff;
+  background: var(--surface);
   border-radius: var(--radius-lg);
   border: 1px solid var(--line);
   padding: 26px;
@@ -1249,7 +1252,7 @@ code {
 /* ---- 頁尾 ---- */
 .footer {
   border-top: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--bg);
   padding: 36px 0;
 }
 
