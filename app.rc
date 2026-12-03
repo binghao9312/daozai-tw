@@ -1,8 +1,8 @@
 #pragma code_page(65001)
 1 ICON "assets/daozai.ico"
 1 VERSIONINFO
- FILEVERSION 0,6,78,0
- PRODUCTVERSION 0,6,78,0
+ FILEVERSION 0,6,79,0
+ PRODUCTVERSION 0,6,79,0
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
  FILEOS 0x40004L
@@ -11,18 +11,18 @@
 BEGIN
     BLOCK "StringFileInfo"
     BEGIN
-        BLOCK "080404b0"
+        BLOCK "040404b0"
         BEGIN
-            VALUE "FileDescription", "岛仔"
+            VALUE "FileDescription", "島仔"
             VALUE "InternalName", "Daozai"
             VALUE "OriginalFilename", "daozai.exe"
-            VALUE "ProductName", "岛仔 Daozai"
-            VALUE "ProductVersion", "0.6.78"
-            VALUE "FileVersion", "0.6.78"
+            VALUE "ProductName", "島仔 Daozai"
+            VALUE "ProductVersion", "0.6.79"
+            VALUE "FileVersion", "0.6.79"
         END
     END
     BLOCK "VarFileInfo"
     BEGIN
-        VALUE "Translation", 0x0804, 1200
+        VALUE "Translation", 0x0404, 1200
     END
 END

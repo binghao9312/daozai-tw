@@ -6,7 +6,7 @@ Get-Process daozai -ErrorAction SilentlyContinue | Where-Object {$_.Path -eq $ex
     $null=$_.CloseMainWindow();if(-not $_.WaitForExit(3000)){Stop-Process -Id $_.Id}
 }
 $shell=New-Object -ComObject WScript.Shell
-$links=@((Join-Path $shell.SpecialFolders.Item('Desktop') '岛仔.lnk'),(Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\岛仔.lnk'),(Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\岛仔设置.lnk'),(Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\收集岛仔诊断.lnk'))
+$links=@((Join-Path $shell.SpecialFolders.Item('Desktop') '島仔.lnk'),(Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\島仔.lnk'),(Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\島仔設定.lnk'),(Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\收集島仔診斷.lnk'),(Join-Path $shell.SpecialFolders.Item('Desktop') '岛仔.lnk'),(Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\岛仔.lnk'),(Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\岛仔设置.lnk'),(Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\收集岛仔诊断.lnk'))
 foreach($path in $links){if((Test-Path -LiteralPath $path) -and $shell.CreateShortcut($path).TargetPath -eq $exePath){Remove-Item -LiteralPath $path}}
 $runKey='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 Remove-ItemProperty -Path $runKey -Name Daozai -ErrorAction SilentlyContinue
@@ -17,4 +17,4 @@ foreach($name in @('daozai.exe','daozai-previous.exe','daozai-v0.2-backup.exe','
 $tools=Join-Path $installDir 'scripts'
 if((Test-Path -LiteralPath $tools) -and -not(Get-ChildItem -LiteralPath $tools -Force)){Remove-Item -LiteralPath $tools}
 if(-not(Get-ChildItem -LiteralPath $installDir -Force)){Remove-Item -LiteralPath $installDir}
-Write-Output '岛仔已卸载。待办、饮水记录和设置仍保存在本机用户数据目录中。'
+Write-Output '島仔已解除安裝。待辦、飲水記錄和設定仍保存在本機使用者資料目錄中。'

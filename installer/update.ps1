@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$WorkPath, [Parameter(Mandatory=$true)][string]$TargetExe, [int]$ParentProcessId)
+﻿param([Parameter(Mandatory=$true)][string]$WorkPath, [Parameter(Mandatory=$true)][string]$TargetExe, [int]$ParentProcessId)
 $ErrorActionPreference = 'Stop'
 # 更新只使用当前 PowerShell 自带模块，避免继承其他终端版本的模块路径。
 $env:PSModulePath = [IO.Path]::Combine($PSHOME, 'Modules')
@@ -58,7 +58,9 @@ try {
         if ($sizeKb -gt 0) { Set-ItemProperty -LiteralPath $key -Name EstimatedSize -Value $sizeKb -Type DWord -ErrorAction SilentlyContinue }
         # 将旧版诊断快捷方式统一指向程序的诊断入口。失败不影响更新。
         try {
-            $link = Join-Path ([Environment]::GetFolderPath('Programs')) '收集岛仔诊断.lnk'
+            $oldLink = Join-Path ([Environment]::GetFolderPath('Programs')) '收集岛仔诊断.lnk'
+            if (Test-Path -LiteralPath $oldLink) { Remove-Item -LiteralPath $oldLink -Force }
+            $link = Join-Path ([Environment]::GetFolderPath('Programs')) '收集島仔診斷.lnk'
             $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
             $shortcut.TargetPath = $target; $shortcut.Arguments = '--collect-diagnostics'
             $shortcut.WorkingDirectory = $targetDir; $shortcut.IconLocation = "$target,0"; $shortcut.Save()
@@ -84,6 +86,6 @@ try {
     }
     if ($exited) { Start-Process -FilePath $target -WorkingDirectory $targetDir -WindowStyle Hidden }
     Add-Type -AssemblyName System.Windows.Forms
-    [System.Windows.Forms.MessageBox]::Show("更新未完成：$message`r`n原版本已保留，可稍后重试或通过浏览器下载。", '岛仔更新') | Out-Null
+    [System.Windows.Forms.MessageBox]::Show("更新未完成：$message`r`n原版本已保留，可稍後重試或透過瀏覽器下載。", '島仔更新') | Out-Null
     exit 1
 }

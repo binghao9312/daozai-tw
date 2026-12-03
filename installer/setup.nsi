@@ -10,7 +10,7 @@ Unicode true
   !define APP_ID "Daozai"
 !endif
 !ifndef APP_NAME
-  !define APP_NAME "岛仔"
+  !define APP_NAME "島仔"
 !endif
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_ID}"
 Name "${APP_NAME}"
@@ -21,10 +21,10 @@ RequestExecutionLevel user
 ManifestDPIAware true
 SetCompressor /SOLID lzma
 VIProductVersion "${APP_VERSION}.0"
-VIAddVersionKey /LANG=2052 "ProductName" "${APP_NAME}"
-VIAddVersionKey /LANG=2052 "FileDescription" "${APP_NAME}安装程序"
-VIAddVersionKey /LANG=2052 "FileVersion" "${APP_VERSION}"
-VIAddVersionKey /LANG=2052 "LegalCopyright" "岛仔贡献者"
+VIAddVersionKey /LANG=1028 "ProductName" "${APP_NAME}"
+VIAddVersionKey /LANG=1028 "FileDescription" "${APP_NAME}安裝程式"
+VIAddVersionKey /LANG=1028 "FileVersion" "${APP_VERSION}"
+VIAddVersionKey /LANG=1028 "LegalCopyright" "島仔貢獻者"
 !define MUI_ICON "${PROJECT_DIR}\assets\daozai.ico"
 !define MUI_UNICON "${PROJECT_DIR}\assets\daozai.ico"
 !define MUI_ABORTWARNING
@@ -36,16 +36,16 @@ Var DesktopChoice
 Var AutoStartChoice
 Page custom InstallPage InstallPageLeave
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_TITLE "岛仔已安装"
-!define MUI_FINISHPAGE_TEXT "音乐、提醒和日常小事，现在都在桌面上的小岛里。"
+!define MUI_FINISHPAGE_TITLE "島仔已安裝"
+!define MUI_FINISHPAGE_TEXT "音樂、提醒和日常小事，現在都在桌面上的小島裡。"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\daozai.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "打开岛仔"
+!define MUI_FINISHPAGE_RUN_TEXT "打開島仔"
 !insertmacro MUI_PAGE_FINISH
-!define MUI_UNCONFIRMPAGE_TEXT_TOP "将卸载岛仔。设置、待办和连接记录会保留，重新安装后仍可使用。"
+!define MUI_UNCONFIRMPAGE_TEXT_TOP "將解除安裝島仔。設定、待辦和連線記錄會保留，重新安裝後仍可使用。"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
-!insertmacro MUI_LANGUAGE "SimpChinese"
-BrandingText "岛仔 · Daozai"
+!insertmacro MUI_LANGUAGE "TradChinese"
+BrandingText "島仔 · Daozai"
 SetFont "Microsoft YaHei UI" 9
 
 Function .onInit
@@ -272,13 +272,17 @@ Section "安装"
   ${Else}
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${APP_ID}"
   ${EndIf}
+  Delete "$DESKTOP\岛仔.lnk"
+  Delete "$SMPROGRAMS\岛仔.lnk"
+  Delete "$SMPROGRAMS\岛仔设置.lnk"
+  Delete "$SMPROGRAMS\收集岛仔诊断.lnk"
   CreateShortcut "$SMPROGRAMS\${APP_NAME}.lnk" "$INSTDIR\daozai.exe"
-  CreateShortcut "$SMPROGRAMS\${APP_NAME}设置.lnk" "$INSTDIR\daozai.exe" "--settings"
-  ; 岛仔打不开、卡死时的备用入口；能打开时用「设置 → 关于 → 收集诊断」。
-  CreateShortcut "$SMPROGRAMS\收集${APP_NAME}诊断.lnk" "$INSTDIR\daozai.exe" "--collect-diagnostics" "$INSTDIR\daozai.exe" 0
+  CreateShortcut "$SMPROGRAMS\${APP_NAME}設定.lnk" "$INSTDIR\daozai.exe" "--settings"
+  ; 島仔打不開、卡死時的備用入口；能打開時用「設定 → 關於 → 收集診斷」。
+  CreateShortcut "$SMPROGRAMS\收集${APP_NAME}診斷.lnk" "$INSTDIR\daozai.exe" "--collect-diagnostics" "$INSTDIR\daozai.exe" 0
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP_NAME} Daozai"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${APP_VERSION}"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "岛仔"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "島仔"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\daozai.exe,0"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
@@ -315,8 +319,12 @@ Section "Uninstall"
   Delete "$INSTDIR\Uninstall.exe"
   Delete "$DESKTOP\${APP_NAME}.lnk"
   Delete "$SMPROGRAMS\${APP_NAME}.lnk"
-  Delete "$SMPROGRAMS\${APP_NAME}设置.lnk"
-  Delete "$SMPROGRAMS\收集${APP_NAME}诊断.lnk"
+  Delete "$SMPROGRAMS\${APP_NAME}設定.lnk"
+  Delete "$SMPROGRAMS\收集${APP_NAME}診斷.lnk"
+  Delete "$DESKTOP\岛仔.lnk"
+  Delete "$SMPROGRAMS\岛仔.lnk"
+  Delete "$SMPROGRAMS\岛仔设置.lnk"
+  Delete "$SMPROGRAMS\收集岛仔诊断.lnk"
   ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${APP_ID}"
   ${If} $0 == '"$INSTDIR\daozai.exe"'
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${APP_ID}"
