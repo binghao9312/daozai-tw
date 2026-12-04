@@ -105,9 +105,18 @@ impl RelayIcon {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum AntigravityDisplay { #[default] Both, Gemini, ClaudeGpt }
+impl AntigravityDisplay {
+    pub const ALL:[Self;3]=[Self::Both,Self::Gemini,Self::ClaudeGpt];
+    pub fn key(self)->&'static str{match self{Self::Both=>"both",Self::Gemini=>"gemini",Self::ClaudeGpt=>"claude_gpt"}}
+    pub fn label(self)->&'static str{match self{Self::Both=>"都呈現",Self::Gemini=>"Gemini",Self::ClaudeGpt=>"Claude / GPT"}}
+    fn parse(key:&str)->Self{Self::ALL.into_iter().find(|v|v.key()==key).unwrap_or_default()}
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Config {pub enabled:bool, pub compact:bool, pub selected:String, pub accounts:Vec<Account>, pub colors:HashMap<String,Accent>, pub(crate) relay_icons:HashMap<String,RelayIcon>}
-impl Default for Config {fn default()->Self {Self{enabled:true,compact:true,selected:String::new(),accounts:vec![],colors:HashMap::new(),relay_icons:HashMap::new()}}}
+pub struct Config {pub enabled:bool, pub compact:bool, pub selected:String, pub accounts:Vec<Account>, pub colors:HashMap<String,Accent>, pub(crate) relay_icons:HashMap<String,RelayIcon>, pub antigravity_rings:HashMap<String,AntigravityDisplay>}
+impl Default for Config {fn default()->Self {Self{enabled:true,compact:true,selected:String::new(),accounts:vec![],colors:HashMap::new(),relay_icons:HashMap::new(),antigravity_rings:HashMap::new()}}}
 impl Config {
     pub fn load()->Self {
         let path=crate::model::config_dir().join("ai-quota.json");
@@ -124,13 +133,16 @@ impl Config {
             let icon=RelayIcon::ALL.into_iter().find(|icon|icon.key()==key && *icon!=RelayIcon::Key)?;
             Some((a.id.clone(),icon))
         }).collect();
-        Self{enabled:v["enabled"].as_bool().unwrap_or(true),compact:v["compact"].as_bool().unwrap_or(true),selected:v["selected"].as_str().unwrap_or_default().into(),accounts,colors,relay_icons}
+        let antigravity_rings=v["antigravity_rings"].as_object().into_iter().flatten().filter_map(|(id,value)|{let display=AntigravityDisplay::parse(value.as_str()?);(display!=AntigravityDisplay::default()).then(||(id.clone(),display))}).collect();
+        Self{enabled:v["enabled"].as_bool().unwrap_or(true),compact:v["compact"].as_bool().unwrap_or(true),selected:v["selected"].as_str().unwrap_or_default().into(),accounts,colors,relay_icons,antigravity_rings}
     }
     fn json(&self)->Value {
         let colors:serde_json::Map<String,Value>=self.colors.iter().map(|(id,color)|(id.clone(),json!(color.key()))).collect();
         let relay_icons:serde_json::Map<String,Value>=self.relay_icons.iter().map(|(id,icon)|(id.clone(),json!(icon.key()))).collect();
-        json!({"enabled":self.enabled,"compact":self.compact,"selected":self.selected,"colors":colors,"relay_icons":relay_icons,"accounts":self.accounts.iter().map(|a|json!({"id":a.id,"provider":a.provider.name(),"alias":a.alias,"source":a.source,"slot":a.slot,"enabled":a.enabled,"pinned":a.pinned})).collect::<Vec<_>>()})
+        let antigravity_rings:serde_json::Map<String,Value>=self.antigravity_rings.iter().map(|(id,display)|(id.clone(),json!(display.key()))).collect();
+        json!({"enabled":self.enabled,"compact":self.compact,"selected":self.selected,"colors":colors,"relay_icons":relay_icons,"antigravity_rings":antigravity_rings,"accounts":self.accounts.iter().map(|a|json!({"id":a.id,"provider":a.provider.name(),"alias":a.alias,"source":a.source,"slot":a.slot,"enabled":a.enabled,"pinned":a.pinned})).collect::<Vec<_>>()})
     }
+    pub fn antigravity_display(&self,id:&str)->AntigravityDisplay{self.antigravity_rings.get(id).copied().unwrap_or_default()}
     pub(crate) fn relay_icon(&self, account:&Account)->RelayIcon {
         if account.provider.relay() {self.relay_icons.get(&account.id).copied().unwrap_or_default()}
         else {RelayIcon::Key}
@@ -251,7 +263,7 @@ impl Config {
     }
     pub fn discover(&mut self)->Discovery {
         let home=std::env::var_os("USERPROFILE").or_else(||std::env::var_os("HOME")).map(PathBuf::from).unwrap_or_default();
-        let mut candidates=vec![(Provider::Codex,home.join(".codex/auth.json")),(Provider::Claude,claude::code_path()),(Provider::Kimi,home.join(".kimi/credentials/kimi-code.json")),(Provider::Kimi,home.join(".kimi-code/credentials/kimi-code.json")),(Provider::Kiro,home.join(".aws/sso/cache/kiro-auth-token.json"))];
+        let mut candidates=vec![(Provider::Codex,home.join(".codex/auth.json")),(Provider::Claude,claude::credentials_path()),(Provider::Claude,claude::code_path()),(Provider::Kimi,home.join(".kimi/credentials/kimi-code.json")),(Provider::Kimi,home.join(".kimi-code/credentials/kimi-code.json")),(Provider::Kiro,home.join(".aws/sso/cache/kiro-auth-token.json"))];
         if let Some(dir)=std::env::var_os("CODEX_HOME").filter(|s|!s.is_empty()){candidates.push((Provider::Codex,PathBuf::from(dir).join("auth.json")));}
         candidates.extend(self.accounts.iter().filter(|a|matches!(a.provider,Provider::Codex|Provider::Kimi)||(a.provider==Provider::Claude&&a.slot.is_none())).map(|a|(a.provider,a.source.clone())));
         let before=self.accounts.len();
@@ -541,7 +553,7 @@ fn http_agent_with_connect_timeout(timeout:Duration)->ureq::Agent{
 }
 fn fetch(agent:&ureq::Agent,account:&Account)->Result<Snapshot,(String,u64)>{
     if account.provider.api_key(){return api::fetch(agent,account);}
-    if account.provider==Provider::Claude{return claude::fetch(account).map_err(|e|(e,0));}
+    if account.provider==Provider::Claude{return claude::fetch_with(agent,account).map_err(|e|(e,0));}
     if account.provider==Provider::ZCode{return Err((ZCODE_RECONNECT.into(),0));}
     if account.provider==Provider::WorkBuddy{return workbuddy::fetch(agent,account);}
     if account.provider==Provider::DeepSeek{return deepseek::fetch(agent,account);}
@@ -882,4 +894,15 @@ fn fetch_subscription_at(agent:&ureq::Agent,account:&Account,url:&str)->Result<S
     }
 
     #[test] fn multi_account_config_keeps_sources_and_selection_separate(){let mut c=Config::default();for n in 1..=2{c.accounts.push(Account{id:n.to_string(),provider:Provider::Codex,alias:format!("帳號 {n}"),source:PathBuf::from(format!("profile-{n}/auth.json")),slot:None,enabled:true,pinned:true});}c.selected="2".into();let raw=c.json();assert_eq!(Config::from_json(&raw),c);assert_eq!(c.selected_index(),Some(1));assert_eq!(c.pinned_indices(),vec![0,1]);assert!(!raw.to_string().contains("access_token"));}
+    #[test] fn antigravity_display_preference_persists_and_defaults_to_both(){
+        let mut c=Config::default();
+        assert_eq!(c.antigravity_display("agy"),AntigravityDisplay::Both);
+        c.antigravity_rings.insert("agy".into(),AntigravityDisplay::Gemini);
+        let restored=Config::from_json(&c.json());
+        assert_eq!(restored,c);
+        assert_eq!(restored.antigravity_display("agy"),AntigravityDisplay::Gemini);
+        let mut legacy=c.json();
+        legacy["antigravity_rings"]=json!({"agy":"invalid"});
+        assert_eq!(Config::from_json(&legacy).antigravity_display("agy"),AntigravityDisplay::Both);
+    }
 }

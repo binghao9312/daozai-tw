@@ -225,6 +225,80 @@ pub(super) fn fetch(source: &Path) -> Result<super::Snapshot, (String, u64)> {
 }
 
 #[cfg(test)]
+pub(crate) fn parse_test(v: &serde_json::Value) -> Result<super::Snapshot, String> {
+    let usage = parse::usage(v)?;
+    Ok(super::Snapshot {
+        plan: "當前 CLI 帳號".into(),
+        windows: usage.windows,
+        antigravity: Some(Details {
+            unavailable: usage.unavailable,
+            ..Default::default()
+        }),
+        ..Default::default()
+    })
+}
+
+pub(crate) struct Group<'a> {
+    pub name: &'a str,
+    pub windows: Vec<&'a crate::quota::Window>,
+}
+
+fn group_name(label: &str) -> &str {
+    if label.starts_with("Gemini ") {
+        "Gemini"
+    } else if label.starts_with("Claude/GPT ") || label.starts_with("Claude / GPT ") {
+        "Claude / GPT"
+    } else if label.starts_with("Argon ") {
+        "Argon"
+    } else {
+        label.split_once(" · ").map(|(head, _)| head).unwrap_or("")
+    }
+}
+
+pub(crate) fn groups<'a>(snapshot: &'a crate::quota::Snapshot) -> Vec<Group<'a>> {
+    let mut out: Vec<Group<'a>> = Vec::new();
+    for w in snapshot.windows.iter().chain(snapshot.extra.iter()) {
+        let name = group_name(&w.label);
+        if let Some(group) = out.iter_mut().find(|g| g.name == name) {
+            group.windows.push(w);
+        } else {
+            out.push(Group {
+                name,
+                windows: vec![w],
+            });
+        }
+    }
+    for group in &mut out {
+        group.windows.sort_by_key(|w| w.seconds.unwrap_or(i64::MAX));
+        group.windows.truncate(2);
+    }
+    out.sort_by_key(|g| match g.name {
+        "Gemini" => 0,
+        "Claude / GPT" => 1,
+        "Argon" => 2,
+        _ => 3,
+    });
+    out
+}
+
+pub(crate) fn select_groups(
+    groups: &[Group<'_>],
+    display: super::AntigravityDisplay,
+) -> Vec<usize> {
+    match display {
+        super::AntigravityDisplay::Both => (0..groups.len()).collect(),
+        super::AntigravityDisplay::Gemini => vec![groups
+            .iter()
+            .position(|g| g.name == "Gemini")
+            .unwrap_or(0)],
+        super::AntigravityDisplay::ClaudeGpt => vec![groups
+            .iter()
+            .position(|g| g.name == "Claude / GPT")
+            .unwrap_or(0)],
+    }
+}
+
+#[cfg(test)]
 mod guard_tests {
     use super::*;
     use std::time::Duration;

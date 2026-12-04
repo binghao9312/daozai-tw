@@ -88,10 +88,18 @@ pub(super) fn profiles(path:&Path)->Result<Vec<Profile>,String>{
     let (slot,label)=if is_desktop(&path){(desktop_record(&path,None,&crate::model::config_dir().join("ai-quota-cache.json"))?.0,"Claude · 桌面版本地記錄")}else{(code_slot(&path)?,"Claude · Code 本地記錄")};
     Ok(vec![Profile{slot,label:label.into()}])
 }
-pub(super) fn fetch(account:&Account)->Result<Snapshot,String>{
+pub(super) fn fetch_with(agent:&ureq::Agent,account:&Account)->Result<Snapshot,String>{
     let path=local_source(&account.source);
     let (slot,mut snapshot)=if is_desktop(&path){desktop_record(&path,Some(account),&crate::model::config_dir().join("ai-quota-cache.json"))?}else{
         let slot=code_slot(&path)?;
+        if account.slot.as_deref()!=Some(slot.as_str()){return Err("Claude 本地帳號已變化，請重新連線".into());}
+        let cred_path=path.with_file_name(".credentials.json");
+        if cred_path.is_file(){
+            match fetch_oauth_usage(agent,&cred_path){
+                Ok(mut snapshot)=>{snapshot.windows.sort_by_key(|w|w.seconds);return Ok(snapshot);}
+                Err(oauth_err)=>if !path.is_file(){return Err(oauth_err);}
+            }
+        }
         // 沒有記錄時，先看是不是狀態列被其他工具改回去了，免得使用者以為是 Claude Code 沒送資料。
         let data=read_json(&path).map_err(|error|if collector_connected(&path){error}else{COLLECTOR_LOST.into()})?;
         if data["version"].as_u64()!=Some(1){return Err("Claude Code 本地記錄格式不匹配，請啟用本地採集".into());}
@@ -121,6 +129,72 @@ pub(super) fn fetch(account:&Account)->Result<Snapshot,String>{
         }
     }
     snapshot.windows.sort_by_key(|w|w.seconds);Ok(snapshot)
+}
+#[cfg(test)]
+pub(super) fn fetch(account:&Account)->Result<Snapshot,String>{fetch_with(&ureq::Agent::new(),account)}
+pub(super) fn credentials_path()->PathBuf{code_path().with_file_name(".credentials.json")}
+fn read_oauth_credentials(path:&Path)->Result<(String,Option<i64>,Option<String>),String>{
+    let v=read_json(path).map_err(|_|"無法讀取 Claude Code 登入憑據".to_string())?;
+    let oauth=&v["claudeAiOauth"];
+    let token=oauth["accessToken"].as_str().map(str::trim).filter(|s|!s.is_empty()).ok_or("請先在 Claude Code 登入帳號")?.to_owned();
+    let expires_at=oauth["expiresAt"].as_i64();
+    let plan=oauth["subscriptionType"].as_str().map(str::trim).filter(|s|!s.is_empty()).map(str::to_owned);
+    Ok((token,expires_at,plan))
+}
+fn refresh_cli_credentials()->Result<(),String>{
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        use std::process::{Command,Stdio};
+        const CREATE_NO_WINDOW:u32=0x0800_0000;
+        let mut child=Command::new("cmd.exe").args(["/C","claude","auth","status"]).creation_flags(CREATE_NO_WINDOW).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map_err(|_|"無法啟動 Claude CLI 重新整理憑據".to_string())?;
+        let deadline=std::time::Instant::now()+std::time::Duration::from_secs(15);
+        loop{
+            if let Ok(Some(status))=child.try_wait(){
+                return if status.success(){Ok(())}else{Err("Claude CLI 憑據重新整理失敗，請重新登入".into())};
+            }
+            if std::time::Instant::now()>=deadline{let _=child.kill();let _=child.wait();return Err("Claude CLI 重新整理憑據逾時".into());}
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+    }
+    #[cfg(not(windows))]
+    Err("請先在 Claude Code 更新登入憑據".into())
+}
+fn fetch_oauth_usage(agent:&ureq::Agent,cred_path:&Path)->Result<Snapshot,String>{
+    let (mut token,expires_at,mut plan)=read_oauth_credentials(cred_path)?;
+    let mut refreshed=false;
+    if expires_at.is_some_and(|ms|ms<=chrono::Utc::now().timestamp_millis()+60_000){
+        if refresh_cli_credentials().is_ok(){
+            if let Ok((t,_,p))=read_oauth_credentials(cred_path){token=t;plan=p;}
+            refreshed=true;
+        }
+    }
+    for attempt in 0..2{
+        let resp=agent.get("https://api.anthropic.com/api/oauth/usage")
+            .set("Authorization",&format!("Bearer {token}"))
+            .set("anthropic-beta","oauth-2025-04-20")
+            .set("Accept","application/json")
+            .set("User-Agent","claude-code/2.1.0")
+            .call();
+        match resp{
+            Ok(ok)=>{
+                let text=ok.into_string().map_err(|_|"Claude 用量回應不可讀".to_string())?;
+                let body:Value=serde_json::from_str(&text).map_err(|_|"Claude 用量回應格式無效".to_string())?;
+                let mut snapshot=super::parse(super::Provider::Claude,&body)?;
+                snapshot.at=chrono::Utc::now().timestamp();
+                if let Some(p)=plan{snapshot.plan=p;}
+                return Ok(snapshot);
+            }
+            Err(ureq::Error::Status(401,_)) if attempt==0 && !refreshed=>{
+                refresh_cli_credentials()?;
+                let (t,_,p)=read_oauth_credentials(cred_path)?;
+                token=t;plan=p;refreshed=true;
+            }
+            Err(ureq::Error::Status(code,_))=>return Err(format!("無法取得 Claude 用量（HTTP {code}）")),
+            Err(_)=>return Err("無法連線至 Claude 用量服務".into()),
+        }
+    }
+    Err("Claude 登入已失效，請在 Claude Code 重新登入".into())
 }
 pub(super) fn code_path()->PathBuf{
     std::env::var_os("CLAUDE_CONFIG_DIR").filter(|s|!s.is_empty()).map(PathBuf::from).unwrap_or_else(||std::env::var_os("USERPROFILE").or_else(||std::env::var_os("HOME")).map(PathBuf::from).unwrap_or_default().join(".claude")).join(CODE_USAGE)
@@ -434,5 +508,26 @@ mod tests {
         assert!(super::super::fetch(&agent,&account).unwrap_err().0.contains("本地"),"沒有快取也不能回退聯網");
         assert_eq!(listener.accept().unwrap_err().kind(),std::io::ErrorKind::WouldBlock,"Claude 本地讀取不能發起任何代理連線");
         assert_eq!(fs::read_to_string(&source).unwrap(),identity);let _=fs::remove_dir_all(dir);
+    }
+    #[test] fn oauth_credentials_fetch_usage_without_desktop_or_statusline(){
+        let dir=dir();
+        let source=code_fixture(&dir);
+        let cred_path=source.with_file_name(".credentials.json");
+        let future_ms=chrono::Utc::now().timestamp_millis()+3_600_000;
+        fs::write(&cred_path,json!({"claudeAiOauth":{"accessToken":"test-token","expiresAt":future_ms,"subscriptionType":"team"}}).to_string()).unwrap();
+        let profile=profiles(&cred_path).unwrap().into_iter().next().unwrap();
+        let account=Account{id:"oauth-test".into(),provider:super::super::Provider::Claude,alias:"Claude".into(),source:cred_path.clone(),slot:Some(profile.slot),enabled:true,pinned:true};
+        let agent=ureq::AgentBuilder::new().middleware(|req:ureq::Request,_:ureq::MiddlewareNext|{
+            assert_eq!(req.url(),"https://api.anthropic.com/api/oauth/usage");
+            assert_eq!(req.header("Authorization"),Some("Bearer test-token"));
+            assert_eq!(req.header("anthropic-beta"),Some("oauth-2025-04-20"));
+            Ok(ureq::Response::new(200,"OK",r#"{"five_hour":{"utilization":12.5,"resets_at":"2030-01-01T12:00:00Z"},"seven_day":{"utilization":30.0,"resets_at":"2030-01-07T00:00:00Z"}}"#).unwrap())
+        }).build();
+        let snapshot=fetch_with(&agent,&account).unwrap();
+        assert_eq!(snapshot.plan,"team");
+        assert_eq!(snapshot.windows.len(),2);
+        assert_eq!(snapshot.windows[0].remaining,87.5);
+        assert_eq!(snapshot.windows[1].remaining,70.0);
+        let _=fs::remove_dir_all(dir);
     }
 }

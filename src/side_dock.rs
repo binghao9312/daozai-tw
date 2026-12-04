@@ -27,8 +27,8 @@ pub(crate) enum SideItem {
     Clock, Date(f32), Weather, Battery, Music, Focus, Bell, Wireless, Performance(f32),
     #[cfg(feature="sdk-js")]
     Pinned(usize),
-    /// AI 额度：账号下标（None 为「+N」）与高度。
-    Quota(usize, f32),
+    /// AI 額度：槽位與高度。
+    Quota(crate::quota_ui::BarSlot, f32),
 }
 
 impl SideItem {
@@ -164,7 +164,7 @@ impl App {
                     c.text(cx, mid + 9.0, &format!("{minutes}′"), size::TINY, W::Semibold, theme::WHITE, H::Center);
                 }
                 SideItem::Performance(h) => self.side_performance(c,cx,mid,h),
-                SideItem::Quota(index, h) => self.draw_quota_side(c, cx, mid, h, index),
+                SideItem::Quota(slot, h) => self.draw_quota_side(c, cx, mid, h, slot),
                 #[cfg(feature="sdk-js")]
                 SideItem::Pinned(index) => if let Some(display) = self.pinned_displays.get(index) {
                     let (click, repaint_after, animating) =
