@@ -130,7 +130,6 @@ pub(super) fn fetch_with(agent:&ureq::Agent,account:&Account)->Result<Snapshot,S
     }
     snapshot.windows.sort_by_key(|w|w.seconds);Ok(snapshot)
 }
-#[cfg(test)]
 pub(super) fn fetch(account:&Account)->Result<Snapshot,String>{fetch_with(&ureq::Agent::new(),account)}
 pub(super) fn credentials_path()->PathBuf{code_path().with_file_name(".credentials.json")}
 fn read_oauth_credentials(path:&Path)->Result<(String,Option<i64>,Option<String>),String>{
