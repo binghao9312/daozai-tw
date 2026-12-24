@@ -551,6 +551,8 @@ fn http_agent_with_connect_timeout(timeout:Duration)->ureq::Agent{
     let server=if text.contains('='){text.split(';').find_map(|s|s.trim().strip_prefix("https=")).or_else(||text.split(';').find_map(|s|s.trim().strip_prefix("http=")))?}else{text.trim()};
     if server.is_empty(){None}else if server.contains("://"){Some(server.into())}else{Some(format!("http://{server}"))}
 }
+/// 使用者手動重新整理時呼叫：解除因失敗而暫停的自動查詢（目前只有 Antigravity 會暫停）。
+pub fn resume_paused_queries(){antigravity::resume();}
 fn fetch(agent:&ureq::Agent,account:&Account)->Result<Snapshot,(String,u64)>{
     if account.provider.api_key(){return api::fetch(agent,account);}
     if account.provider==Provider::Claude{return claude::fetch_with(agent,account).map_err(|e|(e,0));}
