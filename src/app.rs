@@ -3323,15 +3323,11 @@ impl App {
         let n=self.pending_messengers[..=i].iter().filter(|u|u.source==self.pending_messengers[i].source).count();
         if n>1{format!("{name}{n}")}else{name.to_string()}
     }
-    /// 展開膠囊高度：一個是圓，兩個是短膠囊，三個及以上與面板等高（多出的滾動）。
-    fn unread_capsule_height(&self,panel_h:f32)->f32 {
-        let n=self.unread_count();
-        if n>=3 {panel_h} else {4.0+UNREAD_SLOT*n as f32}
-    }
+    /// 所有圖示按固定間距排開需要的高度。
+    fn unread_content_height(&self)->f32 {4.0+UNREAD_SLOT*self.unread_count() as f32}
+    /// 展開膠囊高度：一個是圓，多個按固定間距往下長，最高與面板等高（放不下的滾動）。
+    fn unread_capsule_height(&self,panel_h:f32)->f32 {self.unread_content_height().min(panel_h)}
     pub(crate) fn unread_top_inset(&self)->f32 {if self.dock()==model::Dock::Top {UNREAD_GAP}else{0.0}}
-    fn unread_slot(&self,height:f32)->f32 {
-        if self.unread_count()>=3 {(height-4.0)/3.0} else {UNREAD_SLOT}
-    }
     fn unread_count(&self)->usize {
         let count=self.pending_messengers.len()+self.health_badges().len();
         #[cfg(windows)]
@@ -3418,12 +3414,13 @@ impl App {
         Some(Rect::from_min_size(Pos2::new(x,y),Vec2::new(width,height)))
     }
 
-    /// 展開後的未讀膠囊：每個帳號一個圖示，點選跳到對應視窗；超過三個時滾輪翻看。
+    /// 展開後的未讀膠囊：每個帳號一個圖示，點選跳到對應視窗；放不下時滾輪翻看。
     fn draw_unread_capsule(&mut self,ctx:&egui::Context,c:&Card,rect:Rect,cursor:Option<Pos2>,cmds:&mut Vec<Cmd>){
-        let n=self.unread_count();
         let height=rect.height()/c.s;
-        let slot=self.unread_slot(height);
-        let max_scroll=(n as f32-3.0).max(0.0)*slot;
+        let slot=UNREAD_SLOT;
+        let overflow=self.unread_content_height()-height;
+        // 淡入時高度由縮放後的矩形換算回來，會有浮點誤差，不到半點不算放不下。
+        let max_scroll=if overflow>0.5 {overflow}else{0.0};
         if max_scroll>0.0 && cursor.is_some_and(|p|rect.contains(p)) {
             let delta=ctx.input(|i|i.raw_scroll_delta.y);
             self.messenger_scroll-=delta*0.5;

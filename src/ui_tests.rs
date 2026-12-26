@@ -10177,7 +10177,7 @@ fn messenger_accounts_get_number_tags_and_clear_one_by_one(){
     let (a,b,q)=(rect(&h,"微信"),rect(&h,"微信2"),rect(&h,"QQ"));
     assert!(a.bottom()<=b.top()+0.5 && b.bottom()<=q.top()+0.5);
     let inset=h.app.unread_top_inset();assert!(inset>0.0,"頂部停靠時膠囊離開螢幕上沿");
-    assert!((a.top()-panel.top()-inset-2.0).abs()<1.0 && (q.bottom()-panel.bottom()+2.0).abs()<1.0,"三個圖示時膠囊下沿與面板對齊 {a:?} {q:?} {panel:?}");
+    assert!((a.top()-panel.top()-inset-2.0).abs()<1.0 && (q.bottom()-a.top()-crate::app::UNREAD_SLOT*3.0).abs()<1.0,"三個圖示按固定間距排列 {a:?} {q:?} {panel:?}");
     h.cmds.clear();h.click(b.center());
     assert!(h.cmds.contains(&Cmd::ViewMessenger(Unread{source:Messenger::Wechat,pid:200,window:22})));
     h.app.viewed_client(Messenger::Wechat,200);
@@ -10187,17 +10187,98 @@ fn messenger_accounts_get_number_tags_and_clear_one_by_one(){
     assert!(h.app.pending_messengers.contains(&Unread::of(Messenger::Qq)),"檢視其他 QQ 不能清除無法歸屬的提醒");
     h.app.discard_unread(Unread::of(Messenger::Qq));
     assert_eq!(h.app.pending_messengers,[Unread{source:Messenger::Wechat,pid:100,window:12}]);
-    // 四個以上：膠囊仍與面板等高，滾輪翻到後面的圖示。
-    for pid in [300,400,500]{h.app.receive_wechat_reminder_from(pid,0);}
+    // 多到放不下：膠囊以面板高度為上限，滾輪翻到後面的圖示。
+    for pid in [300,400,500,600,700]{h.app.receive_wechat_reminder_from(pid,0);}
     h.hover(Pos2::new(WIN_W/2.0,12.0),0.2);
     let capsule=rect(&h,"微信");
-    let last=|h:&H|rect(h,"微信4");
+    // 離得太遠的圖示整個不畫，沒有回應可讀。
+    let last=|h:&H|h.ctx.read_response(egui::Id::new(("card",true,"微信6".to_string()))).map_or(Rect::NOTHING,|r|r.rect);
     let before=last(&h);
-    assert!(before.height()<1.0 || before.top()>=panel.bottom()-3.0,"第四個先藏在下面");
+    assert!(!before.is_positive(),"最後一個先藏在下面 {before:?}");
     h.hover(Pos2::new(capsule.center().x,panel.top()+30.0),0.1);
     for _ in 0..10{h.wheel(-40.0);}
     h.frame(vec![]);
-    assert!(last(&h).height()>20.0 && last(&h).bottom()<=panel.bottom(),"滾動後露出第四個 {:?}",last(&h));
+    assert!(last(&h).height()>20.0 && last(&h).bottom()<=panel.bottom(),"滾動後露出最後一個 {:?}",last(&h));
+}
+
+/// 展開膠囊的圖示固定間距往下排，放得下就不撐到面板高度；放不下才捲動。
+#[test]
+fn unread_capsule_keeps_fixed_spacing_and_scrolls_only_when_full() {
+    use crate::app::{Messenger,Unread,UNREAD_SLOT};
+    let _g=ENV_LOCK.lock().unwrap_or_else(|e|e.into_inner());
+    let mut h=H::new();
+    h.app.settings.notifications=true;h.app.settings.read_notifications=true;h.app.settings.line_notifications=true;
+    h.app.water.remind=true;h.app.settings.sit_remind=true;h.app.health_pending=[true,true];
+    h.app.settings.pet=false;
+    h.app.show_page(1);
+    let settle=|h:&mut H|{
+        h.app.alerts.clear();h.app.notice=None;h.app.notification_bell_until=0.0;
+        h.hover(Pos2::new(WIN_W/2.0,12.0),1.5);
+    };
+    let card=|name:&str|egui::Id::new(("card",true,name.to_string()));
+    let plugin=|id:&str|egui::Id::new(("card",true,("plugin-capsule","example.client".to_string(),id.to_string())));
+    let rect=|h:&H,id:egui::Id|h.ctx.read_response(id).map_or(Rect::NOTHING,|r|r.rect);
+    // 膠囊內可用範圍：面板高度扣掉頂部停靠的留白。
+    let bounds=|h:&H|{
+        let panel=h.app.island_rect(Rect::from_min_size(Pos2::ZERO,Vec2::new(WIN_W,WIN_H)),crate::app::PW,h.app.expanded_height());
+        let inset=h.app.unread_top_inset();
+        (panel.top()+inset,panel.height()-inset)
+    };
+
+    h.app.receive_notification("Discord".into(),"com.squirrel.Discord.Discord".into(),"在嗎".into());settle(&mut h);
+    assert_eq!(h.app.pending_messengers,[Unread::of(Messenger::Discord)]);
+    let ids=[card("Discord"),card("health-water"),card("health-sit")];
+    let (top,available)=bounds(&h);
+    assert!(available>4.0+UNREAD_SLOT*3.0,"這頁的面板放得下三個圖示 {available}");
+    for (i,id) in ids.into_iter().enumerate(){
+        let r=rect(&h,id);
+        assert!((r.top()-(top+2.0+UNREAD_SLOT*i as f32)).abs()<0.6 && (r.height()-UNREAD_SLOT).abs()<0.6,"第 {i} 個應緊接著排 {r:?}");
+    }
+
+    // 四個：高度是 4+36×4，超過面板就以面板為上限，間距仍不變。
+    h.app.receive_messenger_reminder(Unread::of(Messenger::Line));settle(&mut h);
+    let (top,available)=bounds(&h);
+    let (discord,line,water)=(rect(&h,card("Discord")),rect(&h,card("LINE")),rect(&h,card("health-water")));
+    assert!((line.top()-discord.top()-UNREAD_SLOT).abs()<0.6 && (water.top()-line.top()-UNREAD_SLOT).abs()<0.6);
+    let sit=rect(&h,card("health-sit"));
+    assert!((sit.bottom()-(top+(4.0+UNREAD_SLOT*4.0).min(available)-2.0)).abs()<0.6,"第四個的可點範圍停在膠囊內 {sit:?} {available}");
+
+    // 六個：放不下，只能看到前面幾個，捲到底才看到最後的外掛通知。
+    for id in ["1","2"]{
+        h.app.receive_plugin_notice(crate::plugin_notice::Event::Completed(crate::plugin_notice::Completion{
+            source:"example.client".into(),name:"示例".into(),id:id.into(),session:None,markdown:String::new(),title:None,action_label:None,
+        }));
+    }
+    settle(&mut h);
+    let (top,available)=bounds(&h);
+    assert!(available<4.0+UNREAD_SLOT*6.0);
+    let bottom=top+available-2.0;
+    // 通知新的排前面，"1" 在清單最後。
+    let (first,last)=(card("Discord"),plugin("1"));
+    let hidden=|r:Rect|!r.is_positive();
+    assert!((rect(&h,first).top()-(top+2.0)).abs()<0.6);
+    assert!(hidden(rect(&h,last)),"最後一個先藏在下面 {:?}",rect(&h,last));
+    // 上下緣的捲動提示：12×2 的短橫線。
+    let hints=|h:&H|h.shapes.iter().filter_map(|s|match &s.shape{
+        egui::Shape::Rect(r) if (r.rect.width()-12.0).abs()<0.1 && (r.rect.height()-2.0).abs()<0.1=>Some(r.rect.top()),
+        _=>None,
+    }).collect::<Vec<_>>();
+    let (up,down)=(top+4.0,top+available-6.0);
+    let has=|list:&[f32],y:f32|list.iter().any(|v|(v-y).abs()<0.6);
+    assert!(!has(&hints(&h),up) && has(&hints(&h),down),"在最上面只提示下方還有 {:?}",hints(&h));
+    let inside=Pos2::new(rect(&h,first).center().x,top+40.0);
+    h.hover(inside,0.2);
+    for _ in 0..20{h.wheel(-40.0);}
+    h.hover(inside,0.5);
+    assert!((rect(&h,last).bottom()-bottom).abs()<0.6 && (rect(&h,last).height()-UNREAD_SLOT).abs()<0.6,"捲到底停在最後一個 {:?} {bottom}",rect(&h,last));
+    assert!(hidden(rect(&h,first)),"第一個捲出上緣");
+    assert!(has(&hints(&h),up) && !has(&hints(&h),down),"在最下面只提示上方還有 {:?}",hints(&h));
+    for _ in 0..20{h.wheel(40.0);}
+    h.hover(inside,0.5);
+    assert!((rect(&h,first).top()-(top+2.0)).abs()<0.6,"捲回頂端不越界");
+    // 喝水和久坐仍各自點選確認。
+    h.click(rect(&h,card("health-water")).center());
+    assert_eq!(h.app.health_pending,[false,true]);
 }
 
 #[test]
