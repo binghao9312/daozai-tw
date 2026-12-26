@@ -27,15 +27,14 @@ use windows::{
     },
 };
 
-use super::{Failure, Mode, CLI_MISSING, CLI_OLD, SLASH_DISABLED};
+use super::{
+    Failure, Mode, CLI_MISSING, CLI_OLD, NETWORK, RATE_LIMITED, SLASH_DISABLED, TIMEOUT,
+};
 
 const MAX_REPORT: u64 = 1024 * 1024;
 const MAX_DIAGNOSTICS: u64 = 64 * 1024;
 const UPDATE_KEY: &str = "AGY_CLI_DISABLE_AUTO_UPDATE";
 const START_ERROR: &str = "無法在背景啟動 Antigravity CLI，請檢查安裝或系統原則";
-pub(super) const TIMEOUT: &str = "Antigravity 用量查詢逾時";
-pub(super) const RATE_LIMITED: &str = "Antigravity 用量查詢暫時受限";
-pub(super) const NETWORK: &str = "無法連線 Antigravity 服務，請檢查網路";
 const SETTINGS_ERROR: &str = "無法核對 Antigravity CLI 的斜線指令設定，請檢查 CLI 設定";
 
 pub(super) fn discover() -> Option<PathBuf> {
@@ -225,7 +224,7 @@ fn classify_failure(output: &Output, json: &Value) -> Failure {
         "connectex",
         "dial tcp",
     ]) {
-        // 只認明確的連線失敗訊息，分不清楚的會落到下面的「暫未讀到」，由呼叫端停查。
+        // 只認明確的連線失敗訊息，分不清楚的會落到下面的「暫未讀到」，由呼叫端計次停查。
         Failure::Temporary(NETWORK.into())
     } else {
         Failure::Temporary("暫未讀到 Antigravity 用量，請稍後重試".into())
@@ -238,6 +237,15 @@ struct Output {
     stderr: Vec<u8>,
 }
 
+thread_local! {
+    static LAST_EXIT: std::cell::Cell<Option<u32>> = const { std::cell::Cell::new(None) };
+}
+
+/// 本執行緒最近一次 CLI 程序的結束碼，供診斷紀錄使用；沒跑完（逾時或啟動失敗）時是 `None`。
+pub(super) fn last_exit_code() -> Option<u32> {
+    LAST_EXIT.get()
+}
+
 fn handle(value: &OwnedHandle) -> HANDLE {
     HANDLE(value.as_raw_handle())
 }
@@ -248,8 +256,8 @@ fn handle(value: &OwnedHandle) -> HANDLE {
 ///   彈出 Google 登入。但 agy 1.6.1 每次查詢都會啟動外掛（MCP、hook 的 node、python、npx），沒有主控台可繼承時，
 ///   每個外掛各自建立一個可見的主控台視窗，每 3 分鐘跳出一批。改用隱藏主控台後，外掛繼承同一個看不見的主控台。
 /// - 已知風險：CLI 能開啟隱藏主控台的 CONIN$，登入失效時可能在背景開啟一次 Google 登入頁。agy 1.6.1 上無法在不登出
-///   使用者的情況下驗證（以空的使用者目錄執行仍為登入狀態）。因此未登入、逾時或無法判讀的失敗會停止自動查詢，
-///   直到使用者手動重新整理，登入頁最多開一次（見 `super::pause_at`）。
+///   使用者的情況下驗證（以空的使用者目錄執行仍為登入狀態）。因此確認未登入就停止自動查詢，直到使用者手動
+///   重新整理；逾時或無法判讀連續兩次才停查（見 `super::Files::usage_failed`），登入卡住時最多開兩次。
 /// - 上游版本用 `CreateProcessW` 搭配 `PROC_THREAD_ATTRIBUTE_HANDLE_LIST` 和自組環境區塊，在部分電腦上
 ///   `agy -p /usage` 會一直不結束、每次都逾時；這裡用標準庫建立程序，實測約 2.5 秒完成。
 fn start(
@@ -317,6 +325,7 @@ fn read_pipe(pipe: File, limit: u64) -> io::Result<Receiver<io::Result<Vec<u8>>>
 }
 
 fn run(exe: &Path, arguments: &str, dir: &Path, timeout: Duration) -> Result<Output, Failure> {
+    LAST_EXIT.set(None);
     let deadline = Instant::now() + timeout;
     let start_error = |_| Failure::Message(START_ERROR.into());
     let (job, process, stdout, stderr) = start(exe, arguments, dir).map_err(start_error)?;
@@ -334,6 +343,7 @@ fn run(exe: &Path, arguments: &str, dir: &Path, timeout: Duration) -> Result<Out
     let mut code = 0;
     unsafe { GetExitCodeProcess(handle(&process), &mut code) }
         .map_err(|_| Failure::Temporary("無法讀取 Antigravity CLI 狀態".into()))?;
+    LAST_EXIT.set(Some(code));
     drop(job);
     let receive = |pipe: Receiver<io::Result<Vec<u8>>>| {
         let wait = deadline.saturating_duration_since(Instant::now());

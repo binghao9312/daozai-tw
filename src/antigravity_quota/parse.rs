@@ -45,7 +45,7 @@ fn known_bucket(id: &str) -> Option<(&'static str, i64)> {
 }
 
 pub(super) fn usage(report: &Value) -> Result<Usage, String> {
-    let invalid = "Antigravity CLI 未返回有效的用量報告";
+    let invalid = super::INVALID_REPORT;
     let data = report_data(report, "usage").ok_or(invalid)?;
     let groups = match data.get("groups") {
         None | Some(Value::Null) => &[][..],

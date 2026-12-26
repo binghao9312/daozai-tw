@@ -75,6 +75,8 @@ mod archive {
         "frames.log",
         "frames.previous.log",
         "auto-restart.log",
+        "antigravity.log",
+        "antigravity.previous.log",
         "glass-diagnostics.txt",
     ];
 

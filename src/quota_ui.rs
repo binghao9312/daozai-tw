@@ -8,6 +8,9 @@ use chrono::Datelike;
 
 const CLAUDE_LOCAL_NOTICE:&str="由於 Claude 對網路使用環境要求較高，島仔不會使用登入憑證向 Claude 服務傳送任何請求，只讀取本機用量記錄與快取，自動顯示其中的重置時間；缺少有效記錄時，顯示“重置時間未知”。";
 
+/// 快速欄上保留舊數字時圓環的透明度。
+const STALE_RING_ALPHA:f32=0.45;
+
 #[derive(Default)]
 pub(crate) struct State {
     cache_path:Option<std::path::PathBuf>,
@@ -103,8 +106,10 @@ impl State {
             if all_expired{self.rows.remove(&event.id);}
         }
         if let Err(error)=&event.result{
+            // Antigravity 的報告不含帳號 ID：只有暫時性失敗保留上次數字，未登入或模式改變等仍清掉。
             let is_antigravity=self.config.accounts.iter().any(|a|a.id==event.id&&a.provider==Provider::Antigravity);
-            if !is_antigravity&&matches!(self.rows.get(&event.id),Some(Ok(_))){
+            let keep=!is_antigravity||quota::antigravity::transient_reason(error).is_some();
+            if keep&&matches!(self.rows.get(&event.id),Some(Ok(_))){
                 self.stale.insert(event.id,error.clone());return;
             }
         }
@@ -620,9 +625,13 @@ impl App {
         let group_name=slot.group.and_then(|g|snapshot.and_then(|s|quota::antigravity::groups(s).into_iter().nth(g)).map(|group|group.name)).filter(|name|!name.is_empty());
         let windows=self.quota_slot_windows(slot,snapshot);
         let summary=if windows.is_empty(){if self.quota.busy.contains(&a.id){"正在更新".into()}else{self.quota_ring_summary(a,snapshot)}}else{windows.iter().map(|w|w.summary()).collect::<Vec<_>>().join(" · ")};
-        match group_name{
+        let text=match group_name{
             Some(group)=>format!("{} · {} ({group})\n{summary}",a.provider.name(),a.alias),
             None=>format!("{} · {}\n{summary}",a.provider.name(),a.alias),
+        };
+        match self.quota.stale.get(&a.id).filter(|_|a.provider==Provider::Antigravity){
+            Some(reason)=>format!("{text}\n上次記錄 · {reason}"),
+            None=>text,
         }
     }
     /// 常駐膠囊裡每個額度槽的實際寬度：圖示右側跟數字的帳號需要額外佔位。
@@ -667,7 +676,10 @@ impl App {
             let extra=(layout.widths[crate::bar_layout::quota_slot(position)]-27.0).max(0.0);
             let x=if extra>0.0{x-extra/2.0}else{x};
             let windows=self.quota_slot_windows(slot,snapshot);
-            ring_windows(c,a,&windows,x,15.0,27.0,accent_colors(&self.quota.config,a),false);
+            // Antigravity 保留的上次數字把圓環調暗，和剛查到的區分開。
+            let old=a.provider==Provider::Antigravity&&self.quota.stale.contains_key(&a.id);
+            let ring=if old{c.faded(STALE_RING_ALPHA)}else{c.clone()};
+            ring_windows(&ring,a,&windows,x,15.0,27.0,accent_colors(&self.quota.config,a),false);
             if extra>0.0{let stale=self.quota.stale.contains_key(&a.id);if let Some(text)=self.quota.tail_text(&a.id){c.text(x+15.5,21.0,&text,theme::size::PILL_CLOCK,W::Bold,if stale{theme::GRAY}else{theme::WHITE},H::Left);}}
             if let Some(badge)=self.quota_slot_badge(a,slot,snapshot){c.circle(x+10.0,24.0,4.5,Color32::from_gray(225));c.text(x+10.0,26.8,&badge,6.5,W::Bold,Color32::BLACK,H::Center);}
             let tip=self.quota_slot_tooltip(a,slot,snapshot);
@@ -771,6 +783,7 @@ impl App {
                 let busy=self.quota.busy.contains(&a.id);let stale=self.quota.stale.get(&a.id);
                 let status=if busy{format!("{} · {time}",if a.provider==Provider::Claude{"讀取中…"}else{"正在更新…"})}
                     else if stale.map(String::as_str)==Some(quota::KIMI_RELOGIN){"上次記錄 · 請在 Kimi Code 重新登入".to_owned()}
+                    else if let Some(short)=stale.filter(|_|a.provider==Provider::Antigravity).and_then(|reason|quota::antigravity::transient_reason(reason)){format!("上次記錄 · {time} · {short}")}
                     else if stale.is_some(){format!("上次記錄 · {time}")}
                     else if a.provider==Provider::Claude{format!("本地記錄 · {time}")}
                     else if let Some(wallet)=&s.wallet{let b=wallet.primary();if wallet.balances.len()>1{let other=wallet.balances.iter().find(|other|other.currency!=b.currency).unwrap();format!("另有 {} {} · {time}",other.currency,other.full(other.total))}else{format!("{} · {time} 更新",b.currency)}}
@@ -1585,6 +1598,33 @@ mod tests {
                     }else{for pixel in &image.pixels {let expected=Color32::from_white_alpha(pixel.a());assert_eq!(*pixel,expected,"標識顏色與透明邊緣應保持一致");}}
                 }
             }}
+        }
+    }
+    #[test]
+    fn antigravity_keeps_last_reading_only_for_temporary_failures(){
+        let mut config=Config::default();
+        let id="Antigravity-CLI".to_owned();
+        config.accounts.push(Account{id:id.clone(),provider:Provider::Antigravity,alias:"CLI".into(),source:"agy.exe".into(),slot:None,enabled:true,pinned:false});
+        let mut state=State{config,..Default::default()};
+        let snapshot=Snapshot{at:chrono::Utc::now().timestamp(),antigravity:Some(Default::default()),
+            windows:vec![Window{label:"Gemini · 每週".into(),seconds:None,remaining:40.0,reset:None,amount:None}],..Default::default()};
+        let ok=|state:&mut State|state.receive(quota::Event{id:id.clone(),result:Ok(snapshot.clone())});
+        let err=|state:&mut State,message:&str|state.receive(quota::Event{id:id.clone(),result:Err(message.into())});
+        for message in ["Antigravity 用量查詢逾時，30 分鐘後自動再試","無法判讀 Antigravity 查詢結果，已暫停自動查詢，請確認 agy 已登入後手動重新整理",
+            "Antigravity CLI 版本核對逾時，稍後自動再試","無法連線 Antigravity 服務，請檢查網路"]{
+            ok(&mut state);err(&mut state,message);
+            assert_eq!(state.rows[&id].as_ref().unwrap().windows,snapshot.windows,"{message}");
+            assert_eq!(state.stale[&id],message);
+        }
+        ok(&mut state);assert!(!state.stale.contains_key(&id),"成功後取消上次記錄標示");
+        for message in ["agy 未登入或登入已失效，已暫停自動查詢，請確認 agy 已登入後手動重新整理",
+            "CLI 登入狀態已變化，請確認當前帳號後重新整理","Antigravity CLI 位置已變化，請重新連線",quota::antigravity::CLI_OLD]{
+            ok(&mut state);err(&mut state,message);
+            assert_eq!(state.rows[&id].as_ref().err().map(String::as_str),Some(message));
+            assert!(!state.stale.contains_key(&id));
+            // 舊數字清掉之後，接著的暫時性失敗不能把它帶回來。
+            err(&mut state,"Antigravity 用量查詢逾時，30 分鐘後自動再試");
+            assert!(state.rows[&id].is_err());
         }
     }
     #[test]
